@@ -1,0 +1,71 @@
+# Linux Unlocked — *Your computer. Your freedom.*
+
+A vendor-neutral, interactive Linux educational platform covering computing fundamentals from ATX motherboard hardware to the Linux kernel, distributions, browser-safe terminal & desktop sandboxes, hardware compatibility, and safe migration planning.
+
+## Features & 10 Routes
+
+| Route | Title | Highlights |
+| --- | --- | --- |
+| `/` | Home | Kinetic Awwwards editorial tour, spotlight bento with live desktop look-switcher, sticky 3D Three.js ATX motherboard ("Inside the Machine") with CAD workbench floor grid, scroll-choreographed 4-stage walkthrough + Auto-Tour 3D, X-Ray Blueprint edges, 3D-projected callout pins, explode scrub slider + 2D SVG fallback, 7-layer stack explorer synced with 3D signals, live mini-terminal, and quick distro matcher |
+| `/discover` | Discover Linux | 12 structured modules with live Beginner / Practical / Technical depth switching, interactive architecture diagrams, misconceptions, citations, and local progress persistence |
+| `/learn` | Linux Atlas | 14-category technical encyclopedia with search, depth toggle, scrollspy Table of Contents, reading progress bar, bookmarks, and recently viewed tracking |
+| `/experience` | Desktop Simulator | Browser-safe multi-window desktop environment with draggable/resizable windows, auto-tiling layout mode (`Tiling / COSMIC`), `WS1`/`WS2` workspace switcher, `Alt+Tab` window cycling, GNOME topbar clock, switchable desktop presets (Cinnamon, GNOME, KDE, Tiling), and 6 apps sharing an in-memory VFS with live Software Center ↔ Launcher / System Monitor sync |
+| `/terminal` | Terminal Playground | In-memory VFS shell supporting 28 safe POSIX & hardware-sim commands (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `grep`, `head`, `tail`, `wc`, `tree`, `cp`, `mv`, `rm`, `chmod`, `whoami`, `uname`, `history`, `fastfetch`, `lspci`, `lscpu`, `lsblk`, `free`, `ps`, `help`, `clear`, `reset`), pipes (`\|`), chaining (`&&`), Tab completion, history, live command breakdown, 6-step beginner tutorial, and 4 intermediate missions |
+| `/distributions` | Distribution Explorer | 8 mainstream distributions with custom SVG emblems, tag & search filters, technical dossiers, up-to-4 comparison matrix, and a 6-question weighted recommendation quiz |
+| `/compatibility` | Compatibility Guide | 10 hardware & software categories, 4 explicit evidence statuses (icon + color + text), offline deterministic Hardware Probe Decoder (`lspci -nnk`, `lsusb`, Windows Hardware IDs) with sample presets, real upstream links, and a 4-step Live USB self-check guide |
+| `/migration` | Migration Planner | Mandatory safety banner, 8 persisted steps, interactive disk partition layout visualizer, automatic hardware compatibility cross-check, honest trade-offs (Adobe CC, Excel VBA, kernel anti-cheat), backup & readiness checklists, Print & Markdown (`.md`) export, plus SSE-streamed Deep-Thinking AI Migration Audit |
+| `/about` | About & Privacy | Neutrality policy, WCAG 2.2 AA accessibility statement, live inspectable `localStorage` viewer, JSON export/import, and one-click reset |
+| `/sources` | Source Registry | Filterable catalog of 16 primary upstream documentation sources (kernel.org, GNU, ArchWiki, Debian, Fedora, Ubuntu, freedesktop.org, ProtonDB, LVFS, etc.) |
+
+Additional global capabilities:
+- **Global Search (`Ctrl+K` / `Cmd+K`)**: Lazy-loaded Fuse.js fuzzy search across all 6 content domains with full keyboard (`↑`/`↓`/`Enter`/`Esc`) navigation.
+- **Linux Mentor AI Drawer**: Server-proxied streaming (SSE) Gemini assistant with XSS-safe Markdown rendering, supporting Fast (`gemini-3.1-flash-lite`), Balanced (`gemini-4-hydrogen`), and Deep Thinking (`gemini-4-hydrogen` with `ThinkingLevel.HIGH`) modes.
+- **100% Self-Hosted Fonts & Offline PWA**: `@fontsource` Inter, Space Grotesk, and JetBrains Mono bundled locally with zero external font CDN calls, paired with `vite-plugin-pwa` offline app-shell caching (`/api/*` routes excluded).
+
+## Local Development Setup
+
+### Prerequisites
+- Node.js 22.18+ (or Bun 1.x / `tsx`)
+
+### Environment Variables
+Copy `.env.example` to `.env` and configure:
+```env
+GEMINI_API_KEY="your-gemini-api-key"
+APP_URL="http://localhost:3000"
+```
+> Note: `GEMINI_API_KEY` is read strictly on the Node.js server (`server.ts`) and never exposed to client bundles. All educational content, 3D visuals, terminal, desktop simulator, quiz, and migration planner work offline/locally without an API key; only the optional Linux Mentor / Quick Explainer / Deep Audit endpoints require `GEMINI_API_KEY`.
+
+### Commands
+```bash
+# Install dependencies (using Bun or npm)
+bun install
+
+# Run full-stack development server (Express + Vite middleware on port 3000)
+bun run dev
+
+# Run pure-logic & server API unit tests (16 tests)
+bun run test
+
+# Type-check with TypeScript strict mode & lint with ESLint (React Hooks + jsx-a11y)
+bun run lint
+
+# Build production client bundle (with PWA & self-hosted fonts) + bundled dist/server.js
+bun run build
+
+# Start compiled production server on Node 20+
+NODE_ENV=production bun run start
+
+# Run headless Chromium/Brave CDP end-to-end QA suite across all 10 routes & 4 viewports
+bun run qa
+```
+
+## Architecture Overview
+
+- **Frontend**: React 19, TypeScript (`strict: true`), Tailwind CSS v4, Motion (`motion/react` `LazyMotion`), React Router v7, Three.js (`MotherboardScene.ts` async-loaded after WebGL probe), Fuse.js (`search.ts` lazy-loaded on `Ctrl+K`), Lucide icons, self-hosted `@fontsource` typography, and `vite-plugin-pwa`.
+- **Pure Logic & API Engines**:
+  - `src/engines/vfs.ts`: Deterministic in-memory virtual filesystem, quoted shell tokenizer, pipe (`|`) & `&&` execution, `grep` & hardware-probe commands, root/self-nesting guardrails, Tab autocomplete, beginner tutorials, and intermediate mission verifiers.
+  - `src/engines/hardwareDecoder.ts`: Offline deterministic parser for `lspci -nnk`, `lsusb`, and Windows Device Manager Hardware IDs.
+  - `src/data/distributions.ts`: Pure weighted distribution scoring engine (`scoreDistributions`).
+  - `src/engines/MotherboardScene.ts`: Procedural 8-component 3D ATX motherboard with procedural CanvasTextures, CAD workbench grid/ring, `RoomEnvironment` IBL, X-Ray CAD Blueprint edges, 3D-to-2D projected callout anchors, exploded view damping & scrubbing, idle render pause, and explicit GPU resource disposal.
+- **Backend (`server.ts` -> `dist/server.js`)**: Express server on port 3000 serving Vite in development (or `dist/` with immutable asset caching & security headers in production) and rate-limited `/api/ai/*` endpoints supporting SSE streaming.
+- **Persistence**: Typed client-side `localStorage` under `linux-unlocked-state-v1` with live inspection, JSON export/import, and reset on `/about`.

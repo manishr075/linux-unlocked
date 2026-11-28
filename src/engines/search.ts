@@ -1,0 +1,140 @@
+import Fuse from 'fuse.js';
+import type { SearchDocument } from '../types';
+import { DISCOVER_MODULES } from '../data/discover';
+import { ATLAS_ARTICLES } from '../data/atlas';
+import { DISTRIBUTIONS } from '../data/distributions';
+import { COMPATIBILITY_ENTRIES } from '../data/compatibility';
+import { TERMINAL_COMMAND_DOCS, TERMINAL_COMMANDS_LIST } from './vfs';
+import { BACKUP_CHECKLIST_ITEMS, INSTALL_OPTIONS, MIGRATION_SOFTWARE_CATALOG } from '../data/migration';
+
+export function buildSearchCorpus(): SearchDocument[] {
+  const docs: SearchDocument[] = [];
+
+  for (const m of DISCOVER_MODULES) {
+    docs.push({
+      id: `discover-${m.id}`,
+      domain: 'Discover Lessons',
+      title: `${String(m.number).padStart(2, '0')}. ${m.title}`,
+      subtitle: m.intro,
+      keywords: [m.title, m.intro, ...m.keyConcepts.map((k) => k.term)].join(' '),
+      route: `/discover?module=${m.id}`,
+    });
+  }
+
+  for (const a of ATLAS_ARTICLES) {
+    docs.push({
+      id: `atlas-${a.id}`,
+      domain: 'Linux Atlas',
+      title: a.title,
+      subtitle: `${a.category} — ${a.summary}`,
+      keywords: [a.title, a.category, a.summary, ...a.keyTakeaways].join(' '),
+      route: `/learn?article=${a.id}`,
+    });
+  }
+
+  for (const d of DISTRIBUTIONS) {
+    docs.push({
+      id: `distro-${d.id}`,
+      domain: 'Distributions',
+      title: d.name,
+      subtitle: `${d.difficulty} · ${d.tagline}`,
+      keywords: [
+        d.name,
+        d.lineage,
+        d.packageManager,
+        d.releaseModel,
+        ...d.tags,
+        ...d.desktopEnvironments,
+      ].join(' '),
+      route: `/distributions?inspect=${d.id}`,
+    });
+  }
+
+  for (const cmd of TERMINAL_COMMANDS_LIST) {
+    const info = TERMINAL_COMMAND_DOCS[cmd];
+    docs.push({
+      id: `cmd-${cmd}`,
+      domain: 'Terminal Commands',
+      title: `${cmd} (${info.usage})`,
+      subtitle: info.description,
+      keywords: `${cmd} ${info.usage} ${info.description} shell terminal`,
+      route: `/terminal?run=${encodeURIComponent(cmd === 'cat' ? 'cat welcome.txt' : cmd)}`,
+    });
+  }
+
+  for (const c of COMPATIBILITY_ENTRIES) {
+    docs.push({
+      id: `compat-${c.id}`,
+      domain: 'Compatibility',
+      title: c.name,
+      subtitle: `${c.category} · ${c.status}`,
+      keywords: `${c.name} ${c.category} ${c.status} ${c.notes}`,
+      route: `/compatibility?category=${encodeURIComponent(c.category)}`,
+    });
+  }
+
+  for (const sw of MIGRATION_SOFTWARE_CATALOG) {
+    docs.push({
+      id: `mig-sw-${sw.id}`,
+      domain: 'Migration Resources',
+      title: sw.name,
+      subtitle: `${sw.linuxStatus} — ${sw.alternative}`,
+      keywords: `${sw.name} ${sw.alternative} ${sw.honestNote} migration switch`,
+      route: '/migration',
+    });
+  }
+
+  for (const b of BACKUP_CHECKLIST_ITEMS) {
+    docs.push({
+      id: `mig-bk-${b.id}`,
+      domain: 'Migration Resources',
+      title: b.title,
+      subtitle: b.detail,
+      keywords: `${b.title} ${b.detail} backup bitlocker recovery`,
+      route: '/migration',
+    });
+  }
+
+  for (const opt of INSTALL_OPTIONS) {
+    docs.push({
+      id: `mig-opt-${opt.id}`,
+      domain: 'Migration Resources',
+      title: opt.title,
+      subtitle: `${opt.riskLevel} — ${opt.bestFor}`,
+      keywords: `${opt.title} ${opt.bestFor} install dual boot live usb vm`,
+      route: '/migration',
+    });
+  }
+
+  return docs;
+}
+
+const CORPUS = buildSearchCorpus();
+const FUSE = new Fuse(CORPUS, {
+  keys: [
+    { name: 'title', weight: 0.45 },
+    { name: 'subtitle', weight: 0.3 },
+    { name: 'keywords', weight: 0.25 },
+  ],
+  threshold: 0.38,
+  ignoreLocation: true,
+});
+
+export function searchAllDomains(query: string): Record<SearchDocument['domain'], SearchDocument[]> {
+  const trimmed = query.trim();
+  const hits = trimmed ? FUSE.search(trimmed, { limit: 24 }).map((r) => r.item) : [];
+
+  const grouped: Record<SearchDocument['domain'], SearchDocument[]> = {
+    'Discover Lessons': [],
+    'Linux Atlas': [],
+    Distributions: [],
+    'Terminal Commands': [],
+    Compatibility: [],
+    'Migration Resources': [],
+  };
+
+  for (const item of hits) {
+    grouped[item.domain].push(item);
+  }
+  return grouped;
+}

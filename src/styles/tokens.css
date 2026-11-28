@@ -1,0 +1,25 @@
+:root {
+  --bg-primary: #0A0C10;
+  --surface-primary: #11151C;
+  --surface-secondary: #171C26;
+  --border-subtle: #232B3A;
+  --border-active: #354156;
+
+  --accent-primary: #3B82F6;
+  --accent-primary-light: #60A5FA;
+  --accent-secondary: #8B5CF6;
+  --accent-secondary-light: #A78BFA;
+
+  --status-verified: #10B981;
+  --status-reported: #06B6D4;
+  --status-issues: #F59E0B;
+  --status-unknown: #94A3B8;
+
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
