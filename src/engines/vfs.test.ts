@@ -142,3 +142,38 @@ test('INTERMEDIATE_MISSIONS verify grep, hardware probes, chmod +x, and wc -l pi
     );
   }
 });
+
+test('Simulated apt/flatpak, systemctl, and dmesg execute cleanly and emit packageChange events', () => {
+  let vfs = createInitialVfs();
+  let cwd = '/home/learner';
+  const history: string[] = [];
+  let pkgs = ['firefox', 'libreoffice', 'vscode', 'vlc'];
+
+  const run = (cmd: string) => {
+    const res = executeShellCommand(cmd, { vfs, cwd, history, installedPackages: pkgs });
+    vfs = res.nextVfs;
+    cwd = res.nextCwd;
+    if (res.result.packageChange) {
+      const { action, pkgId } = res.result.packageChange;
+      pkgs = action === 'install' ? [...pkgs, pkgId] : pkgs.filter((id) => id !== pkgId);
+    }
+    history.push(cmd);
+    return res.result;
+  };
+
+  const searchRes = run('apt search obs');
+  assert.ok(searchRes.output[0].includes('obs'));
+
+  const installRes = run('flatpak install obs');
+  assert.deepEqual(installRes.packageChange, { action: 'install', pkgId: 'obs' });
+  assert.ok(pkgs.includes('obs'));
+
+  const listRes = run('apt list');
+  assert.ok(listRes.output.some((l) => l.includes('obs')));
+
+  const sysRes = run('systemctl status pipewire');
+  assert.ok(sysRes.output.some((l) => l.includes('active (running)')));
+
+  const dmesgRes = run('dmesg | grep -i amdgpu');
+  assert.ok(dmesgRes.output[0].includes('amdgpu'));
+});

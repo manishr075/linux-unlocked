@@ -7,6 +7,8 @@ import { Footer } from './components/Footer';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { LinuxMentorDrawer } from './components/LinuxMentorDrawer';
 import { ScrollProgressRail } from './components/MotionPrimitives';
+import { PwaStatusBanner } from './components/PwaStatusBanner';
+import { useDocumentRouteMeta } from './utils/routeMeta';
 import { HomePage } from './pages/HomePage';
 
 const DiscoverPage = lazy(() =>
@@ -39,6 +41,7 @@ const SourcesPage = lazy(() =>
 
 const ScrollToTop: React.FC = () => {
   const { pathname, hash } = useLocation();
+  useDocumentRouteMeta();
 
   useEffect(() => {
     if (hash) {
@@ -102,6 +105,7 @@ export default function App() {
               <Footer />
               <GlobalSearchModal />
               <LinuxMentorDrawer />
+              <PwaStatusBanner />
             </div>
           </BrowserRouter>
         </AppStoreProvider>

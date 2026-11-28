@@ -73,6 +73,11 @@ export default defineConfig(() => {
                 priority: 25,
               },
               {
+                name: 'vendor-three-core',
+                test: /node_modules\/three\/build\/three\.core/,
+                priority: 22,
+              },
+              {
                 name: 'vendor-three',
                 test: /node_modules\/three/,
                 priority: 20,

@@ -26,6 +26,7 @@ import type { MigrationPlanState } from '../types';
 import { useAppStore } from '../store/AppStoreContext';
 import { DistroEmblem } from '../components/SharedVisuals';
 import { SafeMarkdown } from '../components/SafeMarkdown';
+import { LiveUsbBootSimulator } from '../components/LiveUsbBootSimulator';
 import { postJsonOrSse } from '../utils/aiStream';
 
 const STEP_LABELS = [
@@ -1031,6 +1032,9 @@ export const MigrationPage: React.FC = () => {
           </div>
         </aside>
       </div>
+
+      {/* Interactive UEFI & Live USB Boot Simulator */}
+      <LiveUsbBootSimulator defaultWindowsUser={plan.currentOs.startsWith('Windows')} />
     </div>
   );
 };

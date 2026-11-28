@@ -224,6 +224,7 @@ export interface TerminalResult {
   reset?: boolean;
   breakdown: CommandBreakdown;
   error?: boolean;
+  packageChange?: { action: 'install' | 'remove'; pkgId: string };
 }
 
 export interface HardwareComponentSpec {

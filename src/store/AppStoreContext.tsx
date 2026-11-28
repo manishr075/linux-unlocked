@@ -130,12 +130,14 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const vfsRef = useRef(vfs);
   const cwdRef = useRef(cwd);
   const historyRef = useRef(terminalHistory);
+  const installedPkgsRef = useRef(state.desktopPrefs.installedPackages);
 
   useEffect(() => {
     vfsRef.current = vfs;
     cwdRef.current = cwd;
     historyRef.current = terminalHistory;
-  }, [vfs, cwd, terminalHistory]);
+    installedPkgsRef.current = state.desktopPrefs.installedPackages;
+  }, [vfs, cwd, terminalHistory, state.desktopPrefs.installedPackages]);
 
   useEffect(() => {
     try {
@@ -278,11 +280,19 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       vfs: vfsRef.current,
       cwd: cwdRef.current,
       history: prevHistory,
+      installedPackages: installedPkgsRef.current,
     });
 
     vfsRef.current = nextVfs;
     cwdRef.current = nextCwd;
     historyRef.current = nextHistory;
+    if (result.packageChange) {
+      const { action, pkgId } = result.packageChange;
+      installedPkgsRef.current =
+        action === 'install'
+          ? Array.from(new Set([...installedPkgsRef.current, pkgId]))
+          : installedPkgsRef.current.filter((id) => id !== pkgId);
+    }
 
     setVfs(nextVfs);
     setCwd(nextCwd);
@@ -297,16 +307,23 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       mission.verify({ history: nextHistory, cwd: nextCwd, vfs: nextVfs }),
     ).map((m) => m.id);
 
-    if (newlyCompleted.length > 0 || newlyCompletedMissions.length > 0) {
+    if (newlyCompleted.length > 0 || newlyCompletedMissions.length > 0 || result.packageChange) {
       setState((prev) => {
         const mergedTutorials = Array.from(
           new Set([...prev.completedTutorialSteps, ...newlyCompleted]),
         );
         const prevMissions = prev.completedMissionIds ?? [];
         const mergedMissions = Array.from(new Set([...prevMissions, ...newlyCompletedMissions]));
+        const nextPkgs = result.packageChange
+          ? result.packageChange.action === 'install'
+            ? Array.from(new Set([...prev.desktopPrefs.installedPackages, result.packageChange.pkgId]))
+            : prev.desktopPrefs.installedPackages.filter((id) => id !== result.packageChange!.pkgId)
+          : prev.desktopPrefs.installedPackages;
+
         if (
           mergedTutorials.length === prev.completedTutorialSteps.length &&
-          mergedMissions.length === prevMissions.length
+          mergedMissions.length === prevMissions.length &&
+          nextPkgs.length === prev.desktopPrefs.installedPackages.length
         ) {
           return prev;
         }
@@ -314,6 +331,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ...prev,
           completedTutorialSteps: mergedTutorials,
           completedMissionIds: mergedMissions,
+          desktopPrefs: { ...prev.desktopPrefs, installedPackages: nextPkgs },
         };
       });
     }

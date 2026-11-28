@@ -27,6 +27,11 @@ export const TERMINAL_COMMANDS_LIST = [
   'lsblk',
   'free',
   'ps',
+  'dmesg',
+  'apt',
+  'dnf',
+  'flatpak',
+  'systemctl',
   'clear',
   'reset',
 ] as const;
@@ -174,6 +179,31 @@ export const TERMINAL_COMMAND_DOCS: Record<
     usage: 'reset',
     description: 'Restores the in-memory virtual filesystem back to its clean initial state.',
     safety: 'Resets only this browser sandbox.',
+  },
+  dmesg: {
+    usage: 'dmesg',
+    description: 'Displays simulated kernel ring-buffer messages from UEFI handoff through driver probe.',
+    safety: 'Read-only simulated kernel boot log.',
+  },
+  apt: {
+    usage: 'apt <search|list|install|remove> [package]',
+    description: 'Simulates Debian/Ubuntu APT signed repository operations synced with Software Center.',
+    safety: 'Safe in-memory simulation; installs zero files on your host.',
+  },
+  dnf: {
+    usage: 'dnf <search|list|install|remove> [package]',
+    description: 'Simulates Fedora DNF repository package management synced with Software Center.',
+    safety: 'Safe in-memory simulation; modifies only browser sandbox state.',
+  },
+  flatpak: {
+    usage: 'flatpak <search|list|install|uninstall> [package]',
+    description: 'Simulates sandboxed Flathub application management synced with Desktop Simulator.',
+    safety: 'Safe in-memory simulation highlighting sandboxed app isolation.',
+  },
+  systemctl: {
+    usage: 'systemctl <list-units|status|restart|enable> [unit]',
+    description: 'Inspects and toggles simulated systemd services such as pipewire and NetworkManager.',
+    safety: 'Safe simulation of Linux PID 1 service management.',
   },
 };
 
@@ -912,6 +942,27 @@ function isSelfContainedPath(srcAbs: string, destAbs: string): boolean {
   return destAbs === srcAbs || destAbs.startsWith(`${srcAbs}/`);
 }
 
+const SIMULATED_SOFTWARE_REPO: Record<
+  string,
+  { id: string; label: string; origin: string; size: string; summary: string }
+> = {
+  firefox: { id: 'firefox', label: 'Firefox Web Browser', origin: 'Flathub / Repo', size: '94 MB', summary: 'Open-source privacy-focused web browser' },
+  libreoffice: { id: 'libreoffice', label: 'LibreOffice Suite', origin: 'Native Repo', size: '210 MB', summary: 'Writer, Calc, and Impress productivity suite' },
+  vscode: { id: 'vscode', label: 'Visual Studio Code', origin: 'Official Repo', size: '132 MB', summary: 'Code editor & systems debugger' },
+  vlc: { id: 'vlc', label: 'VLC Media Player', origin: 'Flathub', size: '52 MB', summary: 'Cross-format media player' },
+  blender: { id: 'blender', label: 'Blender 3D Studio', origin: 'Flathub', size: '318 MB', summary: '3D modeling, Sculpting & Cycles rendering' },
+  obs: { id: 'obs', label: 'OBS Studio', origin: 'Flathub', size: '112 MB', summary: 'PipeWire screen capture & live streaming' },
+};
+
+const SIMULATED_SYSTEMD_UNITS = [
+  { unit: 'systemd-journald.service', active: 'active (running)', sub: 'Flush & structured logging daemon' },
+  { unit: 'NetworkManager.service', active: 'active (running)', sub: 'Wi-Fi (iwlwifi) & wired link orchestration' },
+  { unit: 'pipewire.service', active: 'active (running)', sub: 'Low-latency multimedia audio & screen-cast graph' },
+  { unit: 'wayland-compositor.service', active: 'active (running)', sub: 'Desktop display compositor' },
+  { unit: 'bluetooth.service', active: 'active (running)', sub: 'BlueZ wireless peripheral stack' },
+  { unit: 'firewalld.service', active: 'active (running)', sub: 'Dynamic nftables packet filter' },
+];
+
 const PROTECTED_PATHS = new Set([
   '/',
   '/home',
@@ -926,7 +977,13 @@ const PROTECTED_PATHS = new Set([
 function executeSingleSegment(
   tokens: ParsedToken[],
   rawSegment: string,
-  state: { vfs: VfsNode; cwd: string; history: string[]; stdin?: string[] },
+  state: {
+    vfs: VfsNode;
+    cwd: string;
+    history: string[];
+    stdin?: string[];
+    installedPackages?: string[];
+  },
 ): { result: TerminalResult; nextVfs: VfsNode; nextCwd: string } {
   if (tokens.length === 0) {
     return {
@@ -1968,6 +2025,240 @@ function executeSingleSegment(
       };
     }
 
+    case 'dmesg': {
+      return {
+        result: {
+          output: [
+            '[    0.000000] Linux version 6.12.8-unlocked (gcc 14.2.0) #1 SMP PREEMPT_DYNAMIC',
+            '[    0.194210] DMI: ATX Motherboard Educational Hardware Sim/OpenBoard v2.4',
+            '[    0.412104] nvme nvme0: pci function 0000:01:00.0 (Samsung NVMe PM9A1)',
+            '[    0.628910] [drm] amdgpu 0000:03:00.0: RADV Vulkan / KMS display ready',
+            '[    0.845220] iwlwifi 0000:04:00.0: loaded firmware iwlwifi-ty-a0-gf-a0-89.ucode',
+            '[    1.024110] systemd[1]: Mounted /home & started PipeWire Multimedia Service.',
+          ],
+          breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+        },
+        nextVfs,
+        nextCwd,
+      };
+    }
+
+    case 'apt':
+    case 'dnf':
+    case 'flatpak': {
+      const action = (nonFlagArgs[0] || '').toLowerCase();
+      const rawPkg = (nonFlagArgs[1] || '').toLowerCase().replace(/^org\.|^com\./, '');
+      const installed = state.installedPackages ?? ['firefox', 'libreoffice', 'vscode', 'vlc'];
+      const entries = Object.values(SIMULATED_SOFTWARE_REPO);
+
+      if (!action || action === 'list') {
+        const lines = [
+          `Listing installed packages (${cmd} simulated view):`,
+          ...entries
+            .filter((e) => installed.includes(e.id))
+            .map((e) => `  ${e.id.padEnd(14)} ${e.origin.padEnd(16)} ${e.size.padEnd(9)} [installed]`),
+        ];
+        return {
+          result: { output: lines, breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs) },
+          nextVfs,
+          nextCwd,
+        };
+      }
+
+      if (action === 'search') {
+        const needle = (nonFlagArgs[1] || '').toLowerCase();
+        const matches = entries.filter(
+          (e) =>
+            !needle ||
+            e.id.includes(needle) ||
+            e.label.toLowerCase().includes(needle) ||
+            e.summary.toLowerCase().includes(needle),
+        );
+        return {
+          result: {
+            output:
+              matches.length > 0
+                ? matches.map(
+                    (e) =>
+                      `${e.id.padEnd(14)} ${e.origin.padEnd(16)} ${installed.includes(e.id) ? '[installed] ' : ''}${e.summary}`,
+                  )
+                : [`No repository matches found for '${needle}' in simulated catalog.`],
+            breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+          },
+          nextVfs,
+          nextCwd,
+        };
+      }
+
+      if (action === 'install' || action === 'remove' || action === 'uninstall') {
+        const pkg = SIMULATED_SOFTWARE_REPO[rawPkg];
+        if (!pkg) {
+          return {
+            result: {
+              output: [
+                `${cmd}: package '${rawPkg || '(missing)'}' not in simulated desktop catalog.`,
+                `Available packages: ${Object.keys(SIMULATED_SOFTWARE_REPO).join(', ')}`,
+              ],
+              error: true,
+              breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+            },
+            nextVfs,
+            nextCwd,
+          };
+        }
+        const normalizedAction: 'install' | 'remove' = action === 'install' ? 'install' : 'remove';
+        const already = installed.includes(pkg.id);
+        if (normalizedAction === 'install' && already) {
+          return {
+            result: {
+              output: [`${pkg.id} (${pkg.label}) is already installed at latest sandbox version.`],
+              breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+            },
+            nextVfs,
+            nextCwd,
+          };
+        }
+        if (normalizedAction === 'remove' && !already) {
+          return {
+            result: {
+              output: [`Package '${pkg.id}' is not currently installed.`],
+              breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+            },
+            nextVfs,
+            nextCwd,
+          };
+        }
+        return {
+          result: {
+            output:
+              normalizedAction === 'install'
+                ? [
+                    `Fetching ${pkg.label} (${pkg.size}) from signed ${pkg.origin} metadata...`,
+                    `Verifying SHA-256 signature [OK]`,
+                    `Installed ${pkg.id}. Desktop Software Center & System Monitor updated.`,
+                  ]
+                : [`Removed ${pkg.id} cleanly from simulated system packages.`],
+            packageChange: { action: normalizedAction, pkgId: pkg.id },
+            breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+          },
+          nextVfs,
+          nextCwd,
+        };
+      }
+
+      return {
+        result: {
+          output: [`Usage: ${cmd} <search|list|install|remove> [package] (try: ${cmd} search obs)`],
+          error: true,
+          breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+        },
+        nextVfs,
+        nextCwd,
+      };
+    }
+
+    case 'systemctl': {
+      const subCmd = (nonFlagArgs[0] || 'list-units').toLowerCase();
+      const targetUnitRaw = (nonFlagArgs[1] || '').toLowerCase();
+
+      if (subCmd === 'list-units') {
+        return {
+          result: {
+            output: [
+              'UNIT                         LOAD   ACTIVE SUB       DESCRIPTION',
+              ...SIMULATED_SYSTEMD_UNITS.map(
+                (u) => `${u.unit.padEnd(29)} loaded active running   ${u.sub}`,
+              ),
+            ],
+            breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+          },
+          nextVfs,
+          nextCwd,
+        };
+      }
+
+      if (subCmd === 'status') {
+        if (!targetUnitRaw) {
+          return {
+            result: {
+              output: [
+                '● linux-unlocked-sandbox (PID 1 systemd · Wayland session)',
+                '    State: running',
+                '    Units: 6 simulated services loaded & active (try: systemctl status pipewire)',
+              ],
+              breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+            },
+            nextVfs,
+            nextCwd,
+          };
+        }
+        const match = SIMULATED_SYSTEMD_UNITS.find((u) =>
+          u.unit.toLowerCase().includes(targetUnitRaw),
+        );
+        if (!match) {
+          return {
+            result: {
+              output: [
+                `Unit ${targetUnitRaw}.service could not be found in simulated systemd.`,
+                `Available units: ${SIMULATED_SYSTEMD_UNITS.map((u) => u.unit).join(', ')}`,
+              ],
+              error: true,
+              breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+            },
+            nextVfs,
+            nextCwd,
+          };
+        }
+        return {
+          result: {
+            output: [
+              `● ${match.unit} — ${match.sub}`,
+              `     Loaded: loaded (/usr/lib/systemd/system/${match.unit}; enabled)`,
+              `     Active: ${match.active}`,
+            ],
+            breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+          },
+          nextVfs,
+          nextCwd,
+        };
+      }
+
+      if (subCmd === 'restart' || subCmd === 'enable') {
+        const match = SIMULATED_SYSTEMD_UNITS.find((u) =>
+          u.unit.toLowerCase().includes(targetUnitRaw),
+        );
+        if (!match) {
+          return {
+            result: {
+              output: [`systemctl ${subCmd}: specify a simulated unit (e.g. pipewire, NetworkManager)`],
+              error: true,
+              breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+            },
+            nextVfs,
+            nextCwd,
+          };
+        }
+        return {
+          result: {
+            output: [`[sandbox] Simulated systemctl ${subCmd} ${match.unit}: OK (active).`],
+            breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+          },
+          nextVfs,
+          nextCwd,
+        };
+      }
+
+      return {
+        result: {
+          output: ['Usage: systemctl <list-units|status|restart|enable> [unit]'],
+          error: true,
+          breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+        },
+        nextVfs,
+        nextCwd,
+      };
+    }
+
     default:
       return {
         result: {
@@ -1986,7 +2277,7 @@ function executeSingleSegment(
 
 export function executeShellCommand(
   rawInput: string,
-  state: { vfs: VfsNode; cwd: string; history: string[] },
+  state: { vfs: VfsNode; cwd: string; history: string[]; installedPackages?: string[] },
 ): { result: TerminalResult; nextVfs: VfsNode; nextCwd: string } {
   const trimmed = rawInput.trim();
   if (!trimmed) {
@@ -2005,6 +2296,10 @@ export function executeShellCommand(
 
   let currentVfs = state.vfs;
   let currentCwd = state.cwd;
+  let currentPackages = state.installedPackages
+    ? [...state.installedPackages]
+    : ['firefox', 'libreoffice', 'vscode', 'vlc'];
+  let lastPackageChange: TerminalResult['packageChange'];
   const combinedOut: string[] = [];
   let lastResult: TerminalResult = {
     output: [],
@@ -2024,11 +2319,21 @@ export function executeShellCommand(
         cwd: currentCwd,
         history: state.history,
         stdin: pipeBuffer,
+        installedPackages: currentPackages,
       });
 
       currentVfs = stepRes.nextVfs;
       currentCwd = stepRes.nextCwd;
       lastResult = stepRes.result;
+      if (stepRes.result.packageChange) {
+        lastPackageChange = stepRes.result.packageChange;
+        const { action, pkgId } = stepRes.result.packageChange;
+        if (action === 'install' && !currentPackages.includes(pkgId)) {
+          currentPackages = [...currentPackages, pkgId];
+        } else if (action === 'remove') {
+          currentPackages = currentPackages.filter((id) => id !== pkgId);
+        }
+      }
 
       if (stepRes.result.clear || stepRes.result.reset) {
         return {
@@ -2071,6 +2376,7 @@ export function executeShellCommand(
     result: {
       output: combinedOut,
       error: lastResult.error,
+      packageChange: lastPackageChange,
       breakdown: {
         ...lastResult.breakdown,
         raw: trimmed,

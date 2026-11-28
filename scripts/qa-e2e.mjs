@@ -198,6 +198,7 @@ async function main() {
           const h1 = document.querySelector('h1');
           return {
             path: window.location.pathname,
+            title: document.title,
             h1Text: h1 ? h1.textContent.trim() : '',
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
@@ -206,6 +207,9 @@ async function main() {
         })()`);
         routeAudit.push({ viewport: vp.name, route, ...check });
         if (!check.h1Text) throw new Error(`Missing <h1> on ${route} (${vp.name})`);
+        if (route !== '/' && !check.title.includes('Linux Unlocked')) {
+          throw new Error(`Invalid route title on ${route}: ${check.title}`);
+        }
         if (check.overflow) {
           throw new Error(
             `Horizontal overflow on ${route} (${vp.name}): scrollWidth=${check.scrollWidth} > innerWidth=${check.innerWidth}`,
@@ -310,7 +314,11 @@ async function main() {
       await runCmd('cat qa_lab/msg.txt | grep kernel');
       await runCmd('rm -r qa_lab');
       await runCmd('cat /var/log/syslog | grep -i pipewire');
-      await runCmd('chmod +x projects/check-usb.sh');
+      await runCmd('flatpak install obs');
+      await runCmd('systemctl status pipewire');
+      const chmodBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Run chmod 755 projects/check-usb.sh'));
+      chmodBtn?.click();
+      await new Promise(r => setTimeout(r, 100));
       const interTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Intermediate'));
       interTab?.click();
       await new Promise(r => setTimeout(r, 120));
@@ -318,15 +326,21 @@ async function main() {
       const stored = JSON.parse(localStorage.getItem('linux-unlocked-state-v1') || '{}');
       return {
         matchedKernel: outText.includes('hello kernel world'),
+        hasObsInstall: outText.includes('Installed obs'),
+        hasSystemctl: outText.includes('pipewire.service'),
         interTabText: interTab?.textContent?.trim() || '',
         completedMissionIds: stored.completedMissionIds || [],
+        installedPackages: stored.desktopPrefs?.installedPackages || [],
       };
     })()`);
     await client.captureIfRequested('terminal-1440.png');
     if (
       !terminalCheck.matchedKernel ||
+      !terminalCheck.hasObsInstall ||
+      !terminalCheck.hasSystemctl ||
       !terminalCheck.completedMissionIds.includes('mis-1-grep-pipewire') ||
-      !terminalCheck.completedMissionIds.includes('mis-3-chmod')
+      !terminalCheck.completedMissionIds.includes('mis-3-chmod') ||
+      !terminalCheck.installedPackages.includes('obs')
     ) {
       throw new Error(`Terminal & Intermediate Missions check failed: ${JSON.stringify(terminalCheck)}`);
     }
@@ -395,11 +409,40 @@ async function main() {
       step8Btn?.click();
       await new Promise(r => setTimeout(r, 150));
       const hasMd = document.body.textContent.includes('# Linux Unlocked — Personal Migration Plan');
-      return { hasLayout, hasMd };
+      const rstBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Storage Controller'));
+      rstBtn?.click();
+      const nextStageBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Next Stage');
+      nextStageBtn?.click();
+      nextStageBtn?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const liveUsbLog = document.querySelector('[data-testid="live-usb-console"]')?.textContent || '';
+      document.getElementById('live-usb-lab')?.scrollIntoView({ behavior: 'instant' });
+      await new Promise(r => setTimeout(r, 120));
+      return {
+        hasLayout,
+        hasMd,
+        hasRstWarning: liveUsbLog.includes('Intel VMD/RST'),
+      };
     })()`);
-    await client.captureIfRequested('migration-1440.png');
-    if (!migCheck.hasLayout || !migCheck.hasMd) {
-      throw new Error(`Migration planner check failed: ${JSON.stringify(migCheck)}`);
+    await client.captureIfRequested('migration-live-usb-1440.png');
+    if (!migCheck.hasLayout || !migCheck.hasMd || !migCheck.hasRstWarning) {
+      throw new Error(`Migration planner / Live USB Lab check failed: ${JSON.stringify(migCheck)}`);
+    }
+
+    // 6b. Shareable Distributions Compare URL (?compare=arch-linux,fedora) & dynamic title check
+    await client.send('Page.navigate', { url: `${BASE_URL}/distributions?compare=arch-linux,fedora#compare` });
+    await sleep(750);
+    const distroShareCheck = await client.evalJs(`(() => {
+      const compareText = document.getElementById('compare')?.textContent || '';
+      return {
+        title: document.title,
+        hasArch: compareText.includes('Arch Linux'),
+        hasFedora: compareText.includes('Fedora Workstation'),
+        hasShareBtn: compareText.includes('Copy Shareable Link'),
+      };
+    })()`);
+    if (!distroShareCheck.hasArch || !distroShareCheck.hasFedora || !distroShareCheck.hasShareBtn) {
+      throw new Error(`Distributions shareable compare check failed: ${JSON.stringify(distroShareCheck)}`);
     }
 
     // 7. Ctrl+K Global Search modal + navigation
@@ -419,7 +462,19 @@ async function main() {
       throw new Error(`Global Search check failed: ${JSON.stringify(searchCheck)}`);
     }
 
-    // 8. Mobile 390px Home Screenshot
+    // 8. Check no JS bundle exceeds 500 kB & capture Mobile 390px Home Screenshot
+    const bundleSizes = fs
+      .readdirSync(path.join(WORKDIR, 'dist', 'assets'))
+      .filter((f) => f.endsWith('.js'))
+      .map((f) => ({
+        file: f,
+        bytes: fs.statSync(path.join(WORKDIR, 'dist', 'assets', f)).size,
+      }));
+    const oversizedChunks = bundleSizes.filter((b) => b.bytes > 500 * 1024);
+    if (oversizedChunks.length > 0) {
+      throw new Error(`Oversized JS chunks >500kB: ${JSON.stringify(oversizedChunks)}`);
+    }
+
     await client.send('Emulation.setDeviceMetricsOverride', {
       width: 390,
       height: 844,
@@ -449,6 +504,7 @@ async function main() {
           expCheck,
           compatCheck,
           migCheck,
+          distroShareCheck,
           searchCheck,
           runtimeErrors,
         },

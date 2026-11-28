@@ -48,14 +48,49 @@ export const DistributionsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTags, setSelectedTags] = useState<DistroTag[]>([]);
   const [migrationSavedId, setMigrationSavedId] = useState<string | null>(null);
+  const [shareCopied, setShareCopied] = useState(false);
 
   const inspectIdParam = searchParams.get('inspect');
+  const sharedCompareParam = searchParams.get('compare');
   const activeInspectDistro = useMemo(() => {
     return (
       DISTRIBUTIONS.find((d) => d.id === inspectIdParam) ??
       DISTRIBUTIONS[0]
     );
   }, [inspectIdParam]);
+
+  const effectiveCompareIds = useMemo(() => {
+    if (sharedCompareParam) {
+      const parsed = sharedCompareParam
+        .split(',')
+        .map((id) => id.trim())
+        .filter((id) => DISTRIBUTIONS.some((d) => d.id === id))
+        .slice(0, 4);
+      if (parsed.length > 0) return parsed;
+    }
+    return state.compareDistroIds;
+  }, [sharedCompareParam, state.compareDistroIds]);
+
+  const handleToggleCompare = (distroId: string) => {
+    if (sharedCompareParam) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('compare');
+      setSearchParams(nextParams, { replace: true });
+    }
+    toggleCompareDistro(distroId);
+  };
+
+  const handleCopyShareLink = async () => {
+    const compareList = effectiveCompareIds.join(',');
+    const url = `${window.location.origin}/distributions?inspect=${encodeURIComponent(activeInspectDistro.id)}&compare=${encodeURIComponent(compareList)}#compare`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 1800);
+    } catch {
+      // Ignore restricted clipboard contexts
+    }
+  };
 
   useEffect(() => {
     setMentorContextHint(`Inspecting Distribution: ${activeInspectDistro.name}`);
@@ -88,10 +123,10 @@ export const DistributionsPage: React.FC = () => {
 
   const comparedDistros = useMemo(
     () =>
-      state.compareDistroIds
+      effectiveCompareIds
         .map((id) => DISTRIBUTIONS.find((d) => d.id === id))
         .filter((d): d is NonNullable<typeof d> => Boolean(d)),
-    [state.compareDistroIds],
+    [effectiveCompareIds],
   );
 
   const answeredCount = Object.keys(state.quizAnswers).length;
@@ -271,7 +306,7 @@ export const DistributionsPage: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => toggleCompareDistro(distro.id)}
+                      onClick={() => handleToggleCompare(distro.id)}
                       aria-pressed={isCompared}
                       className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors inline-flex items-center gap-1 ${
                         isCompared
@@ -447,9 +482,28 @@ export const DistributionsPage: React.FC = () => {
               Distribution Comparison Table
             </h2>
           </div>
-          <p className="text-xs text-[#9CA3AF]">
-            Toggle “Compare” on any card above to customize columns ({comparedDistros.length}/4 active).
-          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void handleCopyShareLink()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#11151C] hover:bg-[#171C26] border border-[#354156] text-xs font-medium text-[#F3F4F6] transition-colors"
+            >
+              {shareCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#34D399]" />
+                  <span>Comparison Link Copied</span>
+                </>
+              ) : (
+                <>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#60A5FA]" />
+                  <span>Copy Shareable Link</span>
+                </>
+              )}
+            </button>
+            <p className="text-xs text-[#9CA3AF]">
+              Toggle “Compare” above to customize columns ({comparedDistros.length}/4 active).
+            </p>
+          </div>
         </div>
 
         {comparedDistros.length === 0 ? (
@@ -473,7 +527,7 @@ export const DistributionsPage: React.FC = () => {
                         </div>
                         <button
                           type="button"
-                          onClick={() => toggleCompareDistro(d.id)}
+                          onClick={() => handleToggleCompare(d.id)}
                           className="text-[11px] text-[#6B7280] hover:text-[#F3F4F6]"
                           aria-label={`Remove ${d.name} from comparison`}
                         >

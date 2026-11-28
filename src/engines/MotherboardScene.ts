@@ -215,14 +215,18 @@ export class MotherboardSceneEngine {
       wireframes: THREE.LineSegments[];
     }
   >();
+  private boardRoot = new THREE.Group();
   private interactables: THREE.Object3D[] = [];
   private signalPulses?: THREE.InstancedMesh;
+  private busShaderMat?: THREE.ShaderMaterial;
   private signalCurves: THREE.CatmullRomCurve3[] = [];
   private fanRotors: THREE.Group[] = [];
   private solidMeshes: THREE.Mesh[] = [];
   private blueprintMode = false;
   private signalBoost = false;
   private needsIdleRender = true;
+  private parallaxTarget = { x: 0, y: 0 };
+  private parallaxCurrent = { x: 0, y: 0 };
 
   private explodedTarget = 0;
   private explodedCurrent = 0;
@@ -339,6 +343,7 @@ export class MotherboardSceneEngine {
       if (this.isSoftwareGl) this.requestRender();
     });
 
+    this.scene.add(this.boardRoot);
     this.buildHardwareAssembly();
     this.applyComponentHighlight();
     this.bindEvents();
@@ -423,7 +428,7 @@ export class MotherboardSceneEngine {
       anchor,
       wireframes,
     });
-    this.scene.add(group);
+    this.boardRoot.add(group);
   }
 
   private buildHardwareAssembly() {
@@ -968,13 +973,56 @@ export class MotherboardSceneEngine {
       ],
     ];
 
+    this.busShaderMat = this.trackMat(
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uBoost: { value: 0 },
+          uBlueprint: { value: 0 },
+          uSelected: { value: 0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform float uTime;
+          uniform float uBoost;
+          uniform float uBlueprint;
+          uniform float uSelected;
+          void main() {
+            float speed = 1.6 + uBoost * 2.4;
+            float wave = 0.5 + 0.5 * sin((vUv.x * 14.0 - uTime * speed) * 3.14159265);
+            float pulse = smoothstep(0.62, 0.99, wave);
+            vec3 baseCol = mix(vec3(0.145, 0.388, 0.922), vec3(0.220, 0.741, 0.973), uBlueprint);
+            vec3 pulseCol = vec3(0.878, 0.949, 0.996);
+            float alpha = 0.28 + 0.52 * pulse + 0.18 * uBoost + 0.16 * uSelected;
+            vec3 col = mix(baseCol, pulseCol, pulse * (0.65 + 0.35 * uBoost));
+            gl_FragColor = vec4(col, min(alpha, 0.95));
+          }
+        `,
+      }),
+    );
+
     this.signalCurves = paths.map((pts) => new THREE.CatmullRomCurve3(pts));
     for (const curve of this.signalCurves) {
       const tube = new THREE.Mesh(
-        this.trackGeo(new THREE.TubeGeometry(curve, 20, 0.022, 6, false)),
+        this.trackGeo(new THREE.TubeGeometry(curve, 20, 0.02, 6, false)),
         busMat,
       );
       busGroup.add(tube);
+
+      const pulseSheath = new THREE.Mesh(
+        this.trackGeo(new THREE.TubeGeometry(curve, 24, 0.031, 8, false)),
+        this.busShaderMat,
+      );
+      busGroup.add(pulseSheath);
     }
 
     // Animated signal packets (InstancedMesh)
@@ -999,6 +1047,9 @@ export class MotherboardSceneEngine {
   }
 
   private updateSignalPulses(elapsed: number) {
+    if (this.busShaderMat) {
+      this.busShaderMat.uniforms.uTime.value = elapsed;
+    }
     if (!this.signalPulses) return;
     const speed = this.signalBoost ? 0.95 : 0.42;
     const scaleVal = this.signalBoost ? 1.45 : 1;
@@ -1019,13 +1070,14 @@ export class MotherboardSceneEngine {
 
   private projectAnchorsToHud() {
     if (!this.callbacks.onProjectAnchors) return;
+    this.boardRoot.updateMatrixWorld(true);
     const anchors: ProjectedAnchor[] = [];
     this.componentGroups.forEach((entry, id) => {
       SCRATCH_VEC3.set(
         entry.anchor[0],
-        entry.anchor[1] + entry.explodedY * this.explodedCurrent,
+        entry.anchor[1] - entry.baseY,
         entry.anchor[2],
-      );
+      ).applyMatrix4(entry.group.matrixWorld);
       SCRATCH_VEC3.project(this.camera);
       const visible =
         SCRATCH_VEC3.z >= -1 &&
@@ -1067,11 +1119,17 @@ export class MotherboardSceneEngine {
         }
       }
     });
+    if (this.busShaderMat) {
+      this.busShaderMat.uniforms.uSelected.value = this.selectedId === 'bus' ? 1 : 0;
+    }
     this.needsIdleRender = true;
   }
 
   public setBlueprintMode(enabled: boolean) {
     this.blueprintMode = enabled;
+    if (this.busShaderMat) {
+      this.busShaderMat.uniforms.uBlueprint.value = enabled ? 1 : 0;
+    }
     this.componentGroups.forEach((entry) => {
       for (const seg of entry.wireframes) {
         seg.visible = enabled;
@@ -1092,6 +1150,9 @@ export class MotherboardSceneEngine {
 
   public setSignalBoost(active: boolean) {
     this.signalBoost = active;
+    if (this.busShaderMat) {
+      this.busShaderMat.uniforms.uBoost.value = active ? 1 : 0;
+    }
     this.applyComponentHighlight();
     if (this.isSoftwareGl) this.requestRender();
   }
@@ -1193,6 +1254,11 @@ export class MotherboardSceneEngine {
 
   private onPointerMove = (e: PointerEvent) => {
     const now = performance.now();
+    this.updatePointer(e);
+    if (!this.prefersReducedMotion && !this.isSoftwareGl) {
+      this.parallaxTarget.x = THREE.MathUtils.clamp(-this.pointer.y * 0.028, -0.032, 0.032);
+      this.parallaxTarget.y = THREE.MathUtils.clamp(this.pointer.x * 0.038, -0.042, 0.042);
+    }
     if (now - this.lastHoverRaycast < 45) return;
     this.lastHoverRaycast = now;
 
@@ -1204,6 +1270,11 @@ export class MotherboardSceneEngine {
       this.callbacks.onHoverComponent(hit);
       if (this.isSoftwareGl) this.requestRender();
     }
+  };
+
+  private onPointerLeave = () => {
+    this.parallaxTarget.x = 0;
+    this.parallaxTarget.y = 0;
   };
 
   private onPointerDown = (e: PointerEvent) => {
@@ -1223,6 +1294,7 @@ export class MotherboardSceneEngine {
   private bindEvents() {
     const dom = this.renderer.domElement;
     dom.addEventListener('pointermove', this.onPointerMove);
+    dom.addEventListener('pointerleave', this.onPointerLeave);
     dom.addEventListener('pointerdown', this.onPointerDown);
     dom.addEventListener('pointerup', this.onPointerUp);
 
@@ -1339,8 +1411,22 @@ export class MotherboardSceneEngine {
         }
       }
 
-      // Subtle motion for GPU fans & signal packets unless reduced motion is set
+      // Subtle motion for GPU fans, micro-parallax tilt & signal packets unless reduced motion is set
       if (!this.prefersReducedMotion) {
+        this.parallaxCurrent.x = THREE.MathUtils.damp(
+          this.parallaxCurrent.x,
+          this.parallaxTarget.x,
+          5.5,
+          delta,
+        );
+        this.parallaxCurrent.y = THREE.MathUtils.damp(
+          this.parallaxCurrent.y,
+          this.parallaxTarget.y,
+          5.5,
+          delta,
+        );
+        this.boardRoot.rotation.x = this.parallaxCurrent.x;
+        this.boardRoot.rotation.y = this.parallaxCurrent.y;
         this.updateSignalPulses(this.elapsedTime);
         const fanSpeed = this.signalBoost ? 5.6 : 3.4;
         for (const rotor of this.fanRotors) {
@@ -1368,6 +1454,7 @@ export class MotherboardSceneEngine {
 
     if (this.renderer?.domElement) {
       this.renderer.domElement.removeEventListener('pointermove', this.onPointerMove);
+      this.renderer.domElement.removeEventListener('pointerleave', this.onPointerLeave);
       this.renderer.domElement.removeEventListener('pointerdown', this.onPointerDown);
       this.renderer.domElement.removeEventListener('pointerup', this.onPointerUp);
     }

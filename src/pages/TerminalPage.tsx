@@ -26,6 +26,9 @@ const QUICK_CHIPS = [
   'ls -la',
   'cat /etc/os-release | grep NAME',
   'lspci -nnk | grep amdgpu',
+  'apt search obs',
+  'systemctl status pipewire',
+  'dmesg | head -n 4',
   'mkdir lab',
   'echo "Linux unlocked" > lab/note.txt',
   'tree',
@@ -39,6 +42,18 @@ export const TerminalPage: React.FC = () => {
   const [input, setInput] = useState('');
   const [historyIdx, setHistoryIdx] = useState<number | null>(null);
   const [missionTrack, setMissionTrack] = useState<'beginner' | 'intermediate'>('beginner');
+  const [permBits, setPermBits] = useState<[number, number, number]>([7, 5, 5]);
+  const octalMode = permBits.join('');
+  const symbolicMode = permBits
+    .map((v) => `${v & 4 ? 'r' : '-'}${v & 2 ? 'w' : '-'}${v & 1 ? 'x' : '-'}`)
+    .join('');
+  const togglePermBit = (groupIdx: 0 | 1 | 2, bit: 4 | 2 | 1) => {
+    setPermBits((prev) => {
+      const next: [number, number, number] = [...prev];
+      next[groupIdx] = next[groupIdx] ^ bit;
+      return next;
+    });
+  };
   const [transcript, setTranscript] = useState<TranscriptEntry[]>([
     {
       id: 'init-banner',
@@ -276,6 +291,75 @@ export const TerminalPage: React.FC = () => {
                   {cmd}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* Interactive chmod Visual Permission Calculator */}
+          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-semibold text-[#F3F4F6]">
+                  Visual POSIX Permission (<code className="text-[#60A5FA]">chmod</code>) Matrix
+                </div>
+                <p className="text-[11px] text-[#9CA3AF]">
+                  Toggle Owner / Group / Others bits to see why Linux permissions map to octal digits.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 font-mono text-xs">
+                <span className="px-2 py-1 rounded bg-[#0A0C10] border border-[#232B3A] text-[#34D399]">
+                  -{symbolicMode}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => execute(`chmod ${octalMode} projects/check-usb.sh`)}
+                  className="px-2.5 py-1 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white font-sans font-medium"
+                >
+                  Run chmod {octalMode} projects/check-usb.sh
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              {(['Owner (u)', 'Group (g)', 'Others (o)'] as const).map((label, gi) => {
+                const idx = gi as 0 | 1 | 2;
+                const val = permBits[idx];
+                return (
+                  <div
+                    key={label}
+                    className="rounded-lg bg-[#0A0C10] border border-[#232B3A] p-2.5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between font-mono text-[11px] text-[#9CA3AF]">
+                      <span>{label}</span>
+                      <span className="text-[#60A5FA] font-semibold">{val}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {(
+                        [
+                          [4, 'r'],
+                          [2, 'w'],
+                          [1, 'x'],
+                        ] as const
+                      ).map(([bit, ch]) => {
+                        const on = (val & bit) !== 0;
+                        return (
+                          <button
+                            key={ch}
+                            type="button"
+                            onClick={() => togglePermBit(idx, bit)}
+                            aria-pressed={on}
+                            className={`flex-1 py-1 rounded font-mono text-[11px] border transition-colors ${
+                              on
+                                ? 'bg-[#3B82F6]/20 border-[#3B82F6] text-[#60A5FA]'
+                                : 'bg-[#11151C] border-[#232B3A] text-[#6B7280]'
+                            }`}
+                          >
+                            {ch}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
