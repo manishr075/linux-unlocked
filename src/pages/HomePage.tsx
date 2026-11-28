@@ -29,44 +29,6 @@ import {
   SpotlightCard,
 } from '../components/MotionPrimitives';
 
-const KNOWLEDGE_GAPS = [
-  {
-    num: '01',
-    barrier: 'Opaque Technical Jargon',
-    reality: 'Terms like kernel, Wayland, initramfs, and mount points are rarely explained in plain English.',
-    solutionLabel: 'Start with Discover (12 Modules)',
-    to: '/discover',
-  },
-  {
-    num: '02',
-    barrier: 'The Distro Paradox of Choice',
-    reality: 'Dozens of Linux names hide the fact that most belong to just 3 core families.',
-    solutionLabel: 'Compare Distributions & Quiz',
-    to: '/distributions',
-  },
-  {
-    num: '03',
-    barrier: 'Command-Line Intimidation',
-    reality: 'Everyday desktop Linux does not require a terminal — and learning basic CLI is safe in a sandbox.',
-    solutionLabel: 'Try the Terminal Playground',
-    to: '/terminal',
-  },
-  {
-    num: '04',
-    barrier: 'Hardware & App Anxiety',
-    reality: 'Unsure if Wi-Fi, NVIDIA GPUs, Adobe CC, or favorite games work before switching.',
-    solutionLabel: 'Verify Compatibility Evidence',
-    to: '/compatibility',
-  },
-  {
-    num: '05',
-    barrier: 'Fear of Losing Personal Files',
-    reality: 'Partitioning without backups causes avoidable disasters; a Live USB lets you test with zero disk risk.',
-    solutionLabel: 'Build an 8-Step Migration Plan',
-    to: '/migration',
-  },
-];
-
 const ECOSYSTEM_ROWS = [
   {
     layer: 'Distributions',
@@ -442,9 +404,9 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Scroll-Choreographed 3D Hardware Walkthrough Strip */}
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C]/90 p-4 space-y-3">
+          <div className="rounded-lg border border-[#27272A] bg-[#101012]/90 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#9CA3AF]">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
                 <Layers className="w-3.5 h-3.5 text-[#60A5FA]" />
                 <span>3D Hardware Walkthrough · Click a stage or scroll to scrub</span>
               </div>
@@ -453,7 +415,7 @@ export const HomePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setScrollTourPaused(false)}
-                    className="px-2.5 py-1 text-[11px] font-mono rounded bg-[#171C26] border border-[#354156] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                    className="px-2.5 py-1 text-[11px] font-mono rounded bg-[#18181B] border border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]"
                   >
                     Resume Scroll Sync
                   </button>
@@ -474,7 +436,7 @@ export const HomePage: React.FC = () => {
                   className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-mono rounded border transition-colors ${
                     autoTourActive
                       ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
-                      : 'bg-[#171C26] border-[#354156] text-[#60A5FA] hover:bg-[#232B3A]'
+                      : 'bg-[#18181B] border-[#3F3F46] text-[#60A5FA] hover:bg-[#27272A]'
                   }`}
                 >
                   <Play className="w-3 h-3" />
@@ -501,16 +463,16 @@ export const HomePage: React.FC = () => {
                     }}
                     className={`text-left p-3 rounded-lg border transition-all ${
                       active
-                        ? 'bg-[#171C26] border-[#3B82F6] shadow-md'
-                        : 'bg-[#0A0C10] border-[#232B3A] hover:border-[#354156]'
+                        ? 'bg-[#18181B] border-[#3B82F6] shadow-md'
+                        : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[10px] font-mono text-[#60A5FA]">
                       <span>STAGE {beat.num}</span>
                       <span>{Math.round(beat.explode * 100)}% EXPLODED</span>
                     </div>
-                    <div className="text-xs font-semibold text-[#F3F4F6] mt-1">{beat.title}</div>
-                    <p className="text-[11px] text-[#9CA3AF] mt-1 leading-relaxed">{beat.detail}</p>
+                    <div className="text-xs font-semibold text-[#FAFAFA] mt-1">{beat.title}</div>
+                    <p className="text-[11px] text-[#A1A1AA] mt-1 leading-relaxed">{beat.detail}</p>
                   </button>
                 );
               })}
@@ -545,10 +507,10 @@ export const HomePage: React.FC = () => {
                   <span className="text-[#A1A1AA]">Interchangeable Desktop Looks</span>
                   <span className="text-[#71717A]">{activeLookSpec.distro}</span>
                 </div>
-                <h3 className="text-xl font-semibold text-[#F3F4F6]">
+                <h3 className="text-xl font-semibold text-[#FAFAFA]">
                   Choose how your OS feels — from familiar to futuristic
                 </h3>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
                   Unlike locked-in operating systems, Linux separates the kernel from the graphical
                   shell. Prefer a classic taskbar, minimal Mac-style gestures, or keyboard-driven
                   auto-tiling? Click below to preview.
@@ -564,7 +526,7 @@ export const HomePage: React.FC = () => {
                       type="button"
                       onClick={() => setDesktopLook(look.id)}
                       className={`relative px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                        active ? 'text-white' : 'text-[#9CA3AF] hover:text-[#F3F4F6] bg-[#0A0C10]'
+                        active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#09090B]'
                       }`}
                     >
                       {active && (
@@ -581,9 +543,9 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Interactive Miniature Desktop Mockup */}
-              <div className="rounded-lg border border-[#232B3A] bg-[#0A0C10] p-3 h-36 flex flex-col justify-between relative overflow-hidden cad-grid-bg">
+              <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-3 h-36 flex flex-col justify-between relative overflow-hidden cad-grid-bg">
                 {desktopLook === 'gnome' && (
-                  <div className="h-5 px-2.5 rounded bg-[#11151C]/95 border border-[#232B3A] flex items-center justify-between text-[10px] font-mono text-[#9CA3AF]">
+                  <div className="h-5 px-2.5 rounded bg-[#101012]/95 border border-[#27272A] flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
                     <span className="text-[#60A5FA]">Activities</span>
                     <span>17:58</span>
                     <span>Wi-Fi · Vol</span>
@@ -593,21 +555,21 @@ export const HomePage: React.FC = () => {
                 <div className="flex-1 flex items-center justify-center gap-2 py-2">
                   {desktopLook === 'tiling' ? (
                     <>
-                      <div className="flex-1 h-full rounded border border-[#3B82F6]/60 bg-[#11151C] p-2 font-mono text-[10px] text-[#60A5FA]">
+                      <div className="flex-1 h-full rounded border border-[#3B82F6]/60 bg-[#101012] p-2 font-mono text-[10px] text-[#60A5FA]">
                         tile 1 · nvim
                       </div>
                       <div className="flex-1 h-full flex flex-col gap-1.5">
-                        <div className="flex-1 rounded border border-[#8B5CF6]/60 bg-[#11151C] p-1.5 font-mono text-[10px] text-[#A78BFA]">
+                        <div className="flex-1 rounded border border-[#A1A1AA]/60 bg-[#101012] p-1.5 font-mono text-[10px] text-[#D4D4D8]">
                           tile 2 · terminal
                         </div>
-                        <div className="flex-1 rounded border border-[#232B3A] bg-[#11151C] p-1.5 font-mono text-[10px] text-[#9CA3AF]">
+                        <div className="flex-1 rounded border border-[#27272A] bg-[#101012] p-1.5 font-mono text-[10px] text-[#A1A1AA]">
                           tile 3 · browser
                         </div>
                       </div>
                     </>
                   ) : (
-                    <div className="w-4/5 h-20 rounded-md border border-[#354156] bg-[#11151C]/95 p-2.5 flex flex-col justify-between shadow-lg">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-[#9CA3AF]">
+                    <div className="w-4/5 h-20 rounded-md border border-[#3F3F46] bg-[#101012]/95 p-2.5 flex flex-col justify-between shadow-lg">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
                         <span>{activeLookSpec.label}</span>
                         <span className="text-[#10B981]">Wayland</span>
                       </div>
@@ -617,7 +579,7 @@ export const HomePage: React.FC = () => {
                 </div>
 
                 {(desktopLook === 'cinnamon' || desktopLook === 'kde') && (
-                  <div className="h-6 px-2.5 rounded bg-[#11151C]/95 border border-[#232B3A] flex items-center justify-between text-[10px] font-mono text-[#9CA3AF]">
+                  <div className="h-6 px-2.5 rounded bg-[#101012]/95 border border-[#27272A] flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
                     <span className="text-[#60A5FA]">Menu · Files · Term</span>
                     <span>{desktopLook === 'kde' ? 'Plasma 6 · Tray' : 'Cinnamon · 17:58'}</span>
                   </div>
@@ -625,7 +587,7 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1">
-                <span className="text-[#9CA3AF]">Try this layout live in the browser</span>
+                <span className="text-[#A1A1AA]">Try this layout live in the browser</span>
                 <Link
                   to="/experience"
                   onClick={() => updateDesktopPrefs({ layoutPreset: desktopLook })}
@@ -719,114 +681,18 @@ export const HomePage: React.FC = () => {
         </section>
       </RevealBlock>
 
-      {/* SECTION 2: THE KNOWLEDGE GAP (Asymmetrical Editorial Breakdown) */}
-      <RevealBlock>
-        <section aria-labelledby="gap-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-12 border-t border-[#27272A]">
-          <div className="lg:col-span-4 space-y-3">
-            <p className="text-xs font-mono text-[#71717A]">Why Linux Feels Harder Than It Is</p>
-            <h2 id="gap-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
-              Closing the five real barriers to understanding Linux
-            </h2>
-            <p className="text-sm text-[#9CA3AF] leading-relaxed">
-              Most people bounce off Linux not because the system is broken, but because explanations
-              skip straight to jargon. Every tool in Linux Unlocked targets one concrete barrier.
-            </p>
-          </div>
-          <div className="lg:col-span-8 divide-y divide-[#232B3A] border-t border-b border-[#232B3A]">
-            {KNOWLEDGE_GAPS.map((item) => (
-              <div
-                key={item.num}
-                className="py-4 px-2 -mx-2 rounded-lg hover:bg-[#11151C] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
-              >
-                <div className="flex items-start gap-4">
-                  <span className="font-mono text-xs text-[#60A5FA] pt-1 tabular-nums">{item.num}</span>
-                  <div>
-                    <h3 className="text-base font-semibold text-[#F3F4F6] group-hover:text-[#60A5FA] transition-colors">
-                      {item.barrier}
-                    </h3>
-                    <p className="text-sm text-[#9CA3AF] mt-0.5">{item.reality}</p>
-                  </div>
-                </div>
-                <Link
-                  to={item.to}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#60A5FA] hover:text-[#93C5FD] whitespace-nowrap shrink-0"
-                >
-                  <span>{item.solutionLabel}</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-      </RevealBlock>
-
-      {/* SECTION 3: WHAT IS LINUX? (Kernel vs Complete Distribution) */}
-      <RevealBlock>
-        <section aria-labelledby="what-is-linux-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-mono text-[#71717A]">Core Mental Model</p>
-              <h2 id="what-is-linux-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
-                Linux Kernel vs. Linux Distribution
-              </h2>
-            </div>
-            <Link
-              to="/discover?module=what-is-linux"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A1A1AA] hover:text-[#FAFAFA] whitespace-nowrap transition-colors"
-            >
-              Read Module 01 <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-6 space-y-4">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#60A5FA]">Ring 0 · Privileged Core</span>
-                <span className="text-[#71717A]">kernel.org · GPLv2</span>
-              </div>
-              <h3 className="text-xl font-semibold text-[#FAFAFA]">The Linux Kernel</h3>
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                One shared core program that talks directly to your CPU, RAM, NVMe drive, Wi-Fi card,
-                and GPU. It does not draw windows, taskbars, or web browsers on its own.
-              </p>
-              <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs font-mono text-[#FAFAFA]">
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">CPU Scheduler</div>
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Virtual Memory</div>
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">VFS &amp; ext4 / Btrfs</div>
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">In-Tree Drivers</div>
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-6 space-y-4">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#D4D4D8]">Ring 3 · Complete System</span>
-                <span className="text-[#71717A]">Ubuntu · Fedora · Mint · Arch</span>
-              </div>
-              <h3 className="text-xl font-semibold text-[#FAFAFA]">A Linux Distribution</h3>
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                A ready-to-install operating system combining the Linux kernel with user-space utilities,
-                a graphical desktop (GNOME, KDE, Cinnamon), an installer, and signed software repositories.
-              </p>
-              <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs font-mono text-[#FAFAFA]">
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Desktop Environment</div>
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Package Manager</div>
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">systemd &amp; Wayland</div>
-                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Pre-tested Defaults</div>
-              </div>
-            </SpotlightCard>
-          </div>
-        </section>
-      </RevealBlock>
-
-      {/* SECTION 4: INSIDE THE MACHINE — INTERACTIVE 7-LAYER STACK WITH SIGNAL TRACING */}
+      {/* INTERACTIVE 7-LAYER STACK WITH 3D SIGNAL TRACING */}
       <RevealBlock>
         <section aria-labelledby="stack-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <p className="text-xs font-mono text-[#71717A]">Inside the Machine</p>
-              <h2 id="stack-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-mono text-[#71717A]">Kernel &amp; User Space Stack</p>
+              <h2 id="stack-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 Interactive 7-layer stack: trace open() from Ring 3 to NVMe DMA
               </h2>
+              <p className="text-xs sm:text-sm text-[#A1A1AA]">
+                Every distribution (Ubuntu, Fedora, Mint, Arch) shares the Linux kernel at Ring 0 and swaps user-space desktops, package formats, and defaults above it.
+              </p>
             </div>
             <button
               type="button"
@@ -845,7 +711,7 @@ export const HomePage: React.FC = () => {
                 const isSelected = idx === activeLayerIdx;
                 const spaceTone =
                   layer.space === 'User Space (Ring 3)'
-                    ? 'text-[#A78BFA]'
+                    ? 'text-[#D4D4D8]'
                     : layer.space === 'Kernel Space (Ring 0)'
                       ? 'text-[#60A5FA]'
                       : 'text-[#10B981]';
@@ -861,15 +727,15 @@ export const HomePage: React.FC = () => {
                     }}
                     className={`w-full text-left px-4 py-3 rounded-lg border transition-all flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-[#171C26] border-[#3B82F6] translate-x-1'
-                        : 'bg-[#11151C] border-[#232B3A] hover:border-[#354156]'
+                        ? 'bg-[#18181B] border-[#3B82F6] translate-x-1'
+                        : 'bg-[#101012] border-[#27272A] hover:border-[#3F3F46]'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-xs text-[#6B7280] tabular-nums w-5 shrink-0">
+                      <span className="font-mono text-xs text-[#71717A] tabular-nums w-5 shrink-0">
                         L{layer.level}
                       </span>
-                      <span className="text-sm font-medium text-[#F3F4F6] truncate">{layer.name}</span>
+                      <span className="text-sm font-medium text-[#FAFAFA] truncate">{layer.name}</span>
                     </div>
                     <span className={`text-[11px] font-mono whitespace-nowrap shrink-0 ${spaceTone}`}>
                       {layer.space}
@@ -879,28 +745,28 @@ export const HomePage: React.FC = () => {
               })}
             </div>
 
-            <SpotlightCard className="lg:col-span-6 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 flex flex-col justify-between gap-5">
+            <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
               <div className="space-y-4">
-                <div className="flex items-center justify-between text-xs font-mono text-[#6B7280]">
+                <div className="flex items-center justify-between text-xs font-mono text-[#71717A]">
                   <span>Layer {activeLayer.level} of 7</span>
                   <span className="text-[#60A5FA]">{activeLayer.space}</span>
                 </div>
-                <h3 className="text-xl font-semibold text-[#F3F4F6]">{activeLayer.name}</h3>
-                <p className="text-sm text-[#9CA3AF] leading-relaxed">{activeLayer.summary}</p>
+                <h3 className="text-xl font-semibold text-[#FAFAFA]">{activeLayer.name}</h3>
+                <p className="text-sm text-[#A1A1AA] leading-relaxed">{activeLayer.summary}</p>
 
-                <div className="rounded-lg bg-[#0A0C10] border border-[#232B3A] p-4 space-y-1.5">
+                <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 space-y-1.5">
                   <div className="text-[11px] font-mono text-[#60A5FA]">Active Signal Event</div>
-                  <p className="text-sm font-mono text-[#F3F4F6] leading-relaxed">
+                  <p className="text-sm font-mono text-[#FAFAFA] leading-relaxed">
                     {activeLayer.traceEvent}
                   </p>
                 </div>
 
-                <p className="text-sm text-[#9CA3AF] leading-relaxed">{activeLayer.detail}</p>
+                <p className="text-sm text-[#A1A1AA] leading-relaxed">{activeLayer.detail}</p>
               </div>
 
-              <div className="pt-4 border-t border-[#232B3A] space-y-1.5">
-                <div className="text-[11px] font-mono text-[#6B7280]">Inspect this layer on Linux</div>
-                <pre className="rounded-md bg-[#0A0C10] border border-[#232B3A] px-3 py-2 text-xs font-mono text-[#60A5FA] overflow-x-auto">
+              <div className="pt-4 border-t border-[#27272A] space-y-1.5">
+                <div className="text-[11px] font-mono text-[#71717A]">Inspect this layer on Linux</div>
+                <pre className="rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 text-xs font-mono text-[#60A5FA] overflow-x-auto">
                   $ {activeLayer.command}
                 </pre>
               </div>
@@ -914,27 +780,27 @@ export const HomePage: React.FC = () => {
         <section aria-labelledby="ecosystem-heading" className="space-y-5 pt-12 border-t border-[#27272A]">
           <div className="space-y-1.5">
             <p className="text-xs font-mono text-[#71717A]">Ecosystem Architecture</p>
-            <h2 id="ecosystem-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
+            <h2 id="ecosystem-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
               How the pieces of the Linux ecosystem fit together
             </h2>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#232B3A] bg-[#11151C]">
+          <div className="overflow-x-auto rounded-lg border border-[#27272A] bg-[#101012]">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#232B3A] text-xs font-mono text-[#6B7280] bg-[#0D1016]">
+                <tr className="border-b border-[#27272A] text-xs font-mono text-[#71717A] bg-[#0C0C0F]">
                   <th className="py-3.5 px-5 font-medium">Layer</th>
                   <th className="py-3.5 px-5 font-medium">Responsibility</th>
                   <th className="py-3.5 px-5 font-medium">Key Examples</th>
                   <th className="py-3.5 px-5 font-medium text-right">Explore</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#232B3A]">
+              <tbody className="divide-y divide-[#27272A]">
                 {ECOSYSTEM_ROWS.map((row) => (
-                  <tr key={row.layer} className="hover:bg-[#171C26]/60 transition-colors">
-                    <td className="py-4 px-5 font-medium text-[#F3F4F6] whitespace-nowrap">{row.layer}</td>
-                    <td className="py-4 px-5 text-[#9CA3AF]">{row.role}</td>
-                    <td className="py-4 px-5 font-mono text-xs text-[#9CA3AF]">{row.examples}</td>
+                  <tr key={row.layer} className="hover:bg-[#18181B]/60 transition-colors">
+                    <td className="py-4 px-5 font-medium text-[#FAFAFA] whitespace-nowrap">{row.layer}</td>
+                    <td className="py-4 px-5 text-[#A1A1AA]">{row.role}</td>
+                    <td className="py-4 px-5 font-mono text-xs text-[#A1A1AA]">{row.examples}</td>
                     <td className="py-4 px-5 text-right whitespace-nowrap">
                       <Link
                         to={row.route}
@@ -957,27 +823,27 @@ export const HomePage: React.FC = () => {
           <SpotlightCard className="lg:col-span-5 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-6">
             <div className="space-y-3">
               <p className="text-xs font-mono text-[#71717A]">Browser Desktop Simulator</p>
-              <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-[#F3F4F6]">
+              <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-[#FAFAFA]">
                 Experience a Linux desktop without installing anything
               </h2>
-              <p className="text-sm text-[#9CA3AF] leading-relaxed">
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
                 Launch a safe educational desktop right in your browser: drag, minimize, and maximize
                 windows, switch desktop styles, edit shared virtual files, and inspect processes.
               </p>
             </div>
 
-            <div className="rounded-lg border border-[#232B3A] bg-[#0A0C10] p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#6B7280] border-b border-[#232B3A] pb-2">
+            <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-3 space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#71717A] border-b border-[#27272A] pb-2">
                 <span>Linux Unlocked Desktop Demo</span>
                 <span>6 Interactive Apps</span>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-xs font-mono text-[#9CA3AF]">
-                <div className="p-2 rounded bg-[#11151C] border border-[#232B3A]">Files (VFS)</div>
-                <div className="p-2 rounded bg-[#11151C] border border-[#232B3A]">Terminal</div>
-                <div className="p-2 rounded bg-[#11151C] border border-[#232B3A]">Text Editor</div>
-                <div className="p-2 rounded bg-[#11151C] border border-[#232B3A]">Sys Monitor</div>
-                <div className="p-2 rounded bg-[#11151C] border border-[#232B3A]">Software</div>
-                <div className="p-2 rounded bg-[#11151C] border border-[#232B3A]">Settings</div>
+              <div className="grid grid-cols-3 gap-2 text-xs font-mono text-[#A1A1AA]">
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Files (VFS)</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Terminal</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Text Editor</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Sys Monitor</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Software</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Settings</div>
               </div>
             </div>
 
@@ -990,11 +856,11 @@ export const HomePage: React.FC = () => {
             </Link>
           </SpotlightCard>
 
-          <SpotlightCard className="lg:col-span-7 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 flex flex-col justify-between gap-4">
+          <SpotlightCard className="lg:col-span-7 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-mono text-[#71717A]">Live Safe Terminal Preview</p>
-                <h2 className="font-display font-semibold text-2xl text-[#F3F4F6] mt-1">
+                <h2 className="font-display font-semibold text-2xl text-[#FAFAFA] mt-1">
                   Try real Linux commands right now
                 </h2>
               </div>
@@ -1012,23 +878,23 @@ export const HomePage: React.FC = () => {
                   key={preset}
                   type="button"
                   onClick={() => executeMini(preset)}
-                  className="px-2.5 py-1 text-xs font-mono rounded-md bg-[#171C26] hover:bg-[#232B3A] border border-[#232B3A] text-[#60A5FA] transition-colors"
+                  className="px-2.5 py-1 text-xs font-mono rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#60A5FA] transition-colors"
                 >
                   {preset}
                 </button>
               ))}
             </div>
 
-            <div className="rounded-lg bg-[#0A0C10] border border-[#232B3A] p-4 font-mono text-xs space-y-2.5 min-h-[190px] max-h-[240px] overflow-y-auto">
+            <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 font-mono text-xs space-y-2.5 min-h-[190px] max-h-[240px] overflow-y-auto">
               {miniLines.map((entry, i) => (
                 <div key={`${entry.cmd}-${i}`} className="space-y-1">
                   <div className="text-[#60A5FA]">
-                    learner@sandbox:<span className="text-[#A78BFA]">{entry.cwd}</span>$ {entry.cmd}
+                    learner@sandbox:<span className="text-[#D4D4D8]">{entry.cwd}</span>$ {entry.cmd}
                   </div>
                   {entry.out.map((line, j) => (
                     <div
                       key={j}
-                      className={`whitespace-pre-wrap ${entry.error ? 'text-[#F59E0B]' : 'text-[#F3F4F6]'}`}
+                      className={`whitespace-pre-wrap ${entry.error ? 'text-[#F59E0B]' : 'text-[#FAFAFA]'}`}
                     >
                       {line}
                     </div>
@@ -1044,7 +910,7 @@ export const HomePage: React.FC = () => {
               }}
               className="flex items-center gap-2"
             >
-              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0A0C10] border border-[#232B3A] focus-within:border-[#3B82F6]">
+              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#09090B] border border-[#27272A] focus-within:border-[#3B82F6]">
                 <Terminal className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
                 <input
                   type="text"
@@ -1055,12 +921,12 @@ export const HomePage: React.FC = () => {
                   spellCheck={false}
                   placeholder="Try fastfetch, cat /etc/os-release | grep NAME, or Tab..."
                   aria-label="Run a safe command in the mini terminal"
-                  className="w-full bg-transparent font-mono text-xs text-[#F3F4F6] placeholder-[#6B7280] focus:outline-none"
+                  className="w-full bg-transparent font-mono text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-xs font-medium text-[#F3F4F6] transition-colors whitespace-nowrap"
+                className="px-4 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors whitespace-nowrap"
               >
                 Run
               </button>
@@ -1075,7 +941,7 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
               <p className="text-xs font-mono text-[#71717A]">Choose Without Guesswork</p>
-              <h2 id="distro-matcher-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
+              <h2 id="distro-matcher-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 Quick distribution matcher by goal
               </h2>
             </div>
@@ -1099,7 +965,7 @@ export const HomePage: React.FC = () => {
                   className={`relative px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                     active
                       ? 'border-[#3B82F6] text-white'
-                      : 'bg-[#11151C] border-[#232B3A] text-[#9CA3AF] hover:text-[#F3F4F6]'
+                      : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
                   {active && (
@@ -1115,8 +981,8 @@ export const HomePage: React.FC = () => {
             })}
           </div>
 
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-6 space-y-5">
-            <p className="text-sm text-[#9CA3AF]">{currentGoal.reason}</p>
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-6 space-y-5">
+            <p className="text-sm text-[#A1A1AA]">{currentGoal.reason}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {currentGoal.recommended.map((id) => {
                 const distro = DISTRIBUTIONS.find((d) => d.id === id);
@@ -1129,9 +995,9 @@ export const HomePage: React.FC = () => {
                     <div className="flex items-start gap-3">
                       <DistroEmblem id={distro.id} size={36} />
                       <div>
-                        <h3 className="text-base font-semibold text-[#F3F4F6]">{distro.name}</h3>
-                        <p className="text-xs text-[#9CA3AF] mt-0.5">{distro.tagline}</p>
-                        <p className="text-[11px] font-mono text-[#6B7280] mt-2">
+                        <h3 className="text-base font-semibold text-[#FAFAFA]">{distro.name}</h3>
+                        <p className="text-xs text-[#A1A1AA] mt-0.5">{distro.tagline}</p>
+                        <p className="text-[11px] font-mono text-[#71717A] mt-2">
                           {distro.difficulty} · {distro.packageManager}
                         </p>
                       </div>
@@ -1156,39 +1022,39 @@ export const HomePage: React.FC = () => {
           <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2">
               <p className="text-xs font-mono text-[#71717A]">Honest Hardware &amp; App Evidence</p>
-              <h2 className="font-display font-semibold text-2xl text-[#F3F4F6]">
+              <h2 className="font-display font-semibold text-2xl text-[#FAFAFA]">
                 Verify compatibility before you switch
               </h2>
-              <p className="text-sm text-[#9CA3AF] leading-relaxed">
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
                 Every device and application entry carries an explicit evidence status and clickable
                 upstream reference — never fabricated compatibility claims.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3.5 rounded-lg bg-[#0A0C10] border border-[#232B3A]">
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
                 <div className="font-mono text-xl font-semibold text-[#10B981] tabular-nums">
                   {statusCounts.verified}
                 </div>
-                <div className="text-[#9CA3AF] mt-0.5">Verified compatible</div>
+                <div className="text-[#A1A1AA] mt-0.5">Verified compatible</div>
               </div>
-              <div className="p-3.5 rounded-lg bg-[#0A0C10] border border-[#232B3A]">
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
                 <div className="font-mono text-xl font-semibold text-[#06B6D4] tabular-nums">
                   {statusCounts.reported}
                 </div>
-                <div className="text-[#9CA3AF] mt-0.5">Reported compatible</div>
+                <div className="text-[#A1A1AA] mt-0.5">Reported compatible</div>
               </div>
-              <div className="p-3.5 rounded-lg bg-[#0A0C10] border border-[#232B3A]">
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
                 <div className="font-mono text-xl font-semibold text-[#F59E0B] tabular-nums">
                   {statusCounts.issues}
                 </div>
-                <div className="text-[#9CA3AF] mt-0.5">Known issues / blockers</div>
+                <div className="text-[#A1A1AA] mt-0.5">Known issues / blockers</div>
               </div>
-              <div className="p-3.5 rounded-lg bg-[#0A0C10] border border-[#232B3A]">
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
                 <div className="font-mono text-xl font-semibold text-[#94A3B8] tabular-nums">
                   {statusCounts.unknown}
                 </div>
-                <div className="text-[#9CA3AF] mt-0.5">Insufficient evidence</div>
+                <div className="text-[#A1A1AA] mt-0.5">Insufficient evidence</div>
               </div>
             </div>
 
@@ -1203,10 +1069,10 @@ export const HomePage: React.FC = () => {
           <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2">
               <p className="text-xs font-mono text-[#71717A]">Backup-First Switching</p>
-              <h2 className="font-display font-semibold text-2xl text-[#F3F4F6]">
+              <h2 className="font-display font-semibold text-2xl text-[#FAFAFA]">
                 Four safe stages to migrate with confidence
               </h2>
-              <p className="text-sm text-[#9CA3AF] leading-relaxed">
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
                 Never format a drive blindly. Follow our structured 8-step planner with BitLocker
                 warnings, blocker checks, and printable Markdown export.
               </p>
@@ -1220,12 +1086,12 @@ export const HomePage: React.FC = () => {
                 { n: '4', t: 'Choose VM, No-USB Partition, Dual Boot, or Clean Install', d: 'Match partition layout and risk profile to your workflow.' },
               ].map((s) => (
                 <li key={s.n} className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-md bg-[#171C26] border border-[#232B3A] font-mono text-xs text-[#60A5FA] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-6 h-6 rounded-md bg-[#18181B] border border-[#27272A] font-mono text-xs text-[#60A5FA] flex items-center justify-center shrink-0 mt-0.5">
                     {s.n}
                   </span>
                   <div>
-                    <div className="font-medium text-[#F3F4F6]">{s.t}</div>
-                    <div className="text-xs text-[#9CA3AF]">{s.d}</div>
+                    <div className="font-medium text-[#FAFAFA]">{s.t}</div>
+                    <div className="text-xs text-[#A1A1AA]">{s.d}</div>
                   </div>
                 </li>
               ))}

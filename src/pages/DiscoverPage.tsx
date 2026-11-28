@@ -55,7 +55,7 @@ export const DiscoverPage: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#27272A]">
         <div className="space-y-2 max-w-2xl">
           <div className="text-xs font-mono text-[#71717A]">
-            Goal 01 · Discover Linux · 12 Structured Modules
+            Discover Linux · 12 Structured Modules
           </div>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
             Discover how Linux & operating systems actually work

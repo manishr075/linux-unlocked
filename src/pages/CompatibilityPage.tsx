@@ -12,7 +12,6 @@ import {
   HelpCircle,
   Info,
   Search,
-  Sparkles,
   Terminal,
   Trash2,
 } from 'lucide-react';
@@ -190,6 +189,134 @@ export const CompatibilityPage: React.FC = () => {
         </div>
       </header>
 
+      {/* Offline Hardware Probe Decoder (lspci / lsusb / Windows HW IDs) — Tool First */}
+      <section
+        aria-labelledby="hardware-decoder-heading"
+        className="rounded-lg border border-[#3F3F46] bg-[#101012] p-5 sm:p-6 space-y-5"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#27272A] pb-4">
+          <div className="space-y-1">
+            <p className="text-xs font-mono text-[#10B981] flex items-center gap-1.5">
+              <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Offline Hardware Probe Parser</span>
+            </p>
+            <h2 id="hardware-decoder-heading" className="text-xl font-semibold text-[#FAFAFA]">
+              Decode <code className="text-[#60A5FA]">lspci</code>, <code className="text-[#60A5FA]">lsusb</code>, or Windows Hardware IDs
+            </h2>
+            <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-2xl">
+              Paste device IDs (<code className="text-[#60A5FA]">lspci -nnk</code>, <code className="text-[#60A5FA]">lsusb</code>, or <code className="text-[#60A5FA]">PCI\VEN_...&amp;DEV_...</code>) to inspect expected Linux kernel drivers locally without uploading anything.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setProbeInput(SAMPLE_LSPCI_AMD_INTEL)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-[#34D399]" />
+              AMD / Intel Sample
+            </button>
+            <button
+              type="button"
+              onClick={() => setProbeInput(SAMPLE_LSPCI_NVIDIA_REALTEK)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-[#F59E0B]" />
+              NVIDIA / Realtek Sample
+            </button>
+            <button
+              type="button"
+              onClick={() => setProbeInput('')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-xs font-medium text-[#A1A1AA] transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-5 space-y-2">
+            <label htmlFor="hardware-probe-input" className="block text-xs font-mono text-[#A1A1AA]">
+              Paste lspci -nnk, lsusb, or Windows PCI\VEN_xxxx&amp;DEV_xxxx lines:
+            </label>
+            <textarea
+              id="hardware-probe-input"
+              value={probeInput}
+              onChange={(e) => setProbeInput(e.target.value)}
+              rows={8}
+              spellCheck={false}
+              placeholder="Example: 03:00.0 VGA compatible controller [0300]: AMD Radeon RX 7800 XT [1002:747e]&#10;  Kernel driver in use: amdgpu"
+              className="w-full rounded-lg bg-[#09090B] border border-[#27272A] p-3 font-mono text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-[#3B82F6] leading-relaxed"
+            />
+          </div>
+
+          <div className="lg:col-span-7 space-y-2.5 max-h-[340px] overflow-y-auto pr-1" data-testid="hardware-decoder-results">
+            {decodedHardware.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-[#3F3F46] bg-[#09090B] p-6 text-xs text-[#A1A1AA] space-y-2">
+                <p className="font-medium text-[#FAFAFA]">No recognized PCI, USB, or driver lines detected yet.</p>
+                <p>
+                  Click a sample preset or paste lines with PCI IDs (<code className="text-[#60A5FA]">[8086:2725]</code>), USB IDs (<code className="text-[#60A5FA]">ID 0bda:8153</code>), or Windows strings (<code className="text-[#60A5FA]">PCI\VEN_10DE&amp;DEV_25A0</code>).
+                </p>
+              </div>
+            ) : (
+              decodedHardware.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-lg border border-[#27272A] bg-[#09090B] p-3.5 space-y-2"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#71717A]">
+                        <span className="px-2 py-0.5 rounded bg-[#18181B] text-[#A1A1AA]">
+                          {item.subsystem}
+                        </span>
+                        {item.vendorId && (
+                          <span className="px-2 py-0.5 rounded bg-[#18181B] text-[#60A5FA]">
+                            {item.deviceId ? `${item.vendorId}:${item.deviceId}` : item.vendorId}
+                          </span>
+                        )}
+                        <span className="text-[#A1A1AA]">
+                          Driver: <code className="text-[#34D399]">{item.kernelDriver}</code>
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#FAFAFA]">{item.deviceLabel}</h3>
+                    </div>
+                    <StatusIndicator status={item.status} />
+                  </div>
+
+                  <p className="text-xs text-[#A1A1AA] leading-relaxed">{item.guidance}</p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#18181B] text-xs">
+                    <a
+                      href={item.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#60A5FA] hover:underline"
+                    >
+                      {item.sourceLabel}
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        askMentor(
+                          `Analyze this decoded hardware entry for Linux driver support and Live USB checks:\n${item.rawLine}`,
+                        )
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[11px] text-[#FAFAFA] transition-colors"
+                    >
+                      <Terminal className="w-3 h-3 text-[#60A5FA]" />
+                      Ask Mentor
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
       {/* Category Tabs & Search */}
       <section className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -317,139 +444,6 @@ export const CompatibilityPage: React.FC = () => {
             ))}
           </div>
         )}
-      </section>
-
-      {/* Offline Hardware Probe Decoder (lspci / lsusb / Windows HW IDs) */}
-      <section
-        aria-labelledby="hardware-decoder-heading"
-        className="rounded-lg border border-[#3F3F46] bg-[#101012] p-6 sm:p-8 space-y-5"
-      >
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#27272A] pb-5">
-          <div className="space-y-1.5">
-            <p className="text-xs font-mono uppercase tracking-wider text-[#10B981] flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>100% Offline Deterministic Parser</span>
-            </p>
-            <h2 id="hardware-decoder-heading" className="text-2xl font-semibold text-[#FAFAFA]">
-              Hardware Probe Decoder (<code className="text-[#60A5FA]">lspci</code> /{' '}
-              <code className="text-[#60A5FA]">lsusb</code> / Windows IDs)
-            </h2>
-            <p className="text-sm text-[#A1A1AA] max-w-2xl">
-              Paste output from a Linux Live USB (<code className="text-[#60A5FA]">lspci -nnk</code> or{' '}
-              <code className="text-[#60A5FA]">lsusb</code>) or Windows Device Manager Hardware IDs (
-              <code className="text-[#60A5FA]">PCI\VEN_...&amp;DEV_...</code>) to map exact PCI/USB vendors and drivers
-              without uploading anything.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setProbeInput(SAMPLE_LSPCI_AMD_INTEL)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors"
-            >
-              <FlaskConical className="w-3.5 h-3.5 text-[#34D399]" />
-              AMD / Intel Sample
-            </button>
-            <button
-              type="button"
-              onClick={() => setProbeInput(SAMPLE_LSPCI_NVIDIA_REALTEK)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors"
-            >
-              <FlaskConical className="w-3.5 h-3.5 text-[#F59E0B]" />
-              NVIDIA / Realtek Sample
-            </button>
-            <button
-              type="button"
-              onClick={() => setProbeInput('')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-xs font-medium text-[#A1A1AA] transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Clear
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-5 space-y-2">
-            <label htmlFor="hardware-probe-input" className="block text-xs font-mono text-[#A1A1AA]">
-              Paste lspci -nnk, lsusb, or Windows PCI\VEN_xxxx&amp;DEV_xxxx lines:
-            </label>
-            <textarea
-              id="hardware-probe-input"
-              value={probeInput}
-              onChange={(e) => setProbeInput(e.target.value)}
-              rows={9}
-              spellCheck={false}
-              placeholder="Example: 03:00.0 VGA compatible controller [0300]: AMD Radeon RX 7800 XT [1002:747e]&#10;  Kernel driver in use: amdgpu"
-              className="w-full rounded-lg bg-[#09090B] border border-[#27272A] p-3 font-mono text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-[#3B82F6] leading-relaxed"
-            />
-          </div>
-
-          <div className="lg:col-span-7 space-y-3" data-testid="hardware-decoder-results">
-            {decodedHardware.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#3F3F46] bg-[#09090B] p-6 text-xs text-[#A1A1AA] space-y-2">
-                <p className="font-medium text-[#FAFAFA]">No recognized PCI, USB, or driver lines detected yet.</p>
-                <p>
-                  Click one of the sample presets above or paste output containing vendor brackets like{' '}
-                  <code className="text-[#60A5FA]">[8086:2725]</code>, USB IDs (<code className="text-[#60A5FA]">ID 0bda:8153</code>), or Windows Device Manager strings (<code className="text-[#60A5FA]">PCI\VEN_10DE&amp;DEV_25A0</code>).
-                </p>
-              </div>
-            ) : (
-              decodedHardware.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 space-y-2.5"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#71717A]">
-                        <span className="px-2 py-0.5 rounded bg-[#18181B] text-[#A1A1AA]">
-                          {item.subsystem}
-                        </span>
-                        {item.vendorId && (
-                          <span className="px-2 py-0.5 rounded bg-[#18181B] text-[#60A5FA]">
-                            {item.deviceId ? `${item.vendorId}:${item.deviceId}` : item.vendorId}
-                          </span>
-                        )}
-                        <span className="text-[#A1A1AA]">
-                          Driver: <code className="text-[#34D399]">{item.kernelDriver}</code>
-                        </span>
-                      </div>
-                      <h3 className="text-sm font-semibold text-[#FAFAFA]">{item.deviceLabel}</h3>
-                    </div>
-                    <StatusIndicator status={item.status} />
-                  </div>
-
-                  <p className="text-xs text-[#A1A1AA] leading-relaxed">{item.guidance}</p>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#18181B] text-xs">
-                    <a
-                      href={item.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#60A5FA] hover:underline"
-                    >
-                      {item.sourceLabel}
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        askMentor(
-                          `Analyze this decoded hardware entry for Linux driver support and Live USB checks:\n${item.rawLine}`,
-                        )
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[11px] text-[#FAFAFA] transition-colors"
-                    >
-                      <Sparkles className="w-3 h-3 text-[#60A5FA]" />
-                      Ask Mentor
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
       </section>
 
       {/* Hardware Self-Check Guide */}

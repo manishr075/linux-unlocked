@@ -92,7 +92,7 @@ export const LearnPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Thin top reading progress bar */}
-      <div className="sticky top-16 z-30 h-0.5 bg-[#18181B] -mx-4 sm:-mx-6 lg:-mx-8">
+      <div className="sticky top-14 z-30 h-0.5 bg-[#18181B] -mx-4 sm:-mx-6 lg:-mx-8">
         <div
           className="h-full bg-[#3B82F6] transition-all duration-150"
           style={{ width: `${readProgress}%` }}
@@ -103,7 +103,7 @@ export const LearnPage: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#27272A]">
         <div className="space-y-2 max-w-2xl">
           <div className="text-xs font-mono text-[#71717A]">
-            Goal 03 · Linux Atlas · 14 Technical Categories
+            Linux Atlas · 14 Technical Categories
           </div>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
             The Linux Knowledge Atlas
@@ -153,7 +153,7 @@ export const LearnPage: React.FC = () => {
           onClick={() => setSelectedCategory('Bookmarked')}
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             selectedCategory === 'Bookmarked'
-              ? 'bg-[#8B5CF6] text-white'
+              ? 'bg-[#FAFAFA] text-[#09090B] font-semibold'
               : 'bg-[#101012] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#27272A]'
           }`}
         >

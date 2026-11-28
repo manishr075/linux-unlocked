@@ -201,35 +201,45 @@ export const MigrationPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
       {/* Header */}
-      <header className="space-y-3">
-        <p className="text-xs font-mono uppercase tracking-wider text-[#60A5FA]">
-          8-Step Migration Planner · Persisted Locally
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
-          Plan a Safe, Zero-Regret Transition to Linux
-        </h1>
-        <p className="text-sm sm:text-base text-[#A1A1AA] max-w-3xl leading-relaxed">
-          Work through hardware checks, software blockers, offline backups, and installation paths at your
-          own pace. Export a clean Markdown checklist or print your plan before touching any disk partition.
-        </p>
+      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#27272A] pb-6">
+        <div className="space-y-2">
+          <p className="text-xs font-mono text-[#71717A]">
+            8-Step Migration Planner · Saved Locally
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
+            Plan a Safe, Zero-Regret Transition to Linux
+          </h1>
+          <p className="text-sm text-[#A1A1AA] max-w-2xl leading-relaxed">
+            Audit hardware, software blockers, backups, and partition paths (Live USB or No-USB FAT32), then export your Markdown checklist.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0 print:hidden">
+          <button
+            type="button"
+            onClick={() => setStep(6)}
+            className="px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors"
+          >
+            Step 6: Partitions &amp; No-USB
+          </button>
+          <a
+            href="#live-usb-lab"
+            className="px-3 py-1.5 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-xs font-medium text-white transition-colors"
+          >
+            Boot Simulator (USB / FAT32)
+          </a>
+        </div>
       </header>
 
       {/* Mandatory Prominent Safety Warning Banner */}
       <aside
         aria-label="Migration safety warning"
-        className="rounded-lg border border-[#F59E0B]/50 bg-[#F59E0B]/10 p-5 flex items-start gap-3.5"
+        className="rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/8 px-4 py-3 flex items-start sm:items-center gap-3"
       >
-        <ShieldAlert className="w-6 h-6 text-[#F59E0B] shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="space-y-1">
-          <h2 className="text-sm font-semibold text-[#FAFAFA]">
-            Safety First: Partitioning & OS Installation Carry Real Data-Loss Risk
-          </h2>
-          <p className="text-xs sm:text-sm text-[#FAFAFA]/90 leading-relaxed">
-            Never install or resize partitions without verified offline backups (physically unplugged before
-            installing) and your Windows BitLocker recovery key if dual-booting. Always test Wi-Fi, audio,
-            display scaling, and sleep inside a zero-risk <strong>Live USB</strong> session first.
-          </p>
-        </div>
+        <ShieldAlert className="w-5 h-5 text-[#F59E0B] shrink-0" aria-hidden="true" />
+        <p className="text-xs text-[#FAFAFA]/90 leading-relaxed">
+          <strong className="text-[#F59E0B]">Safety First:</strong> Back up offline and unplug external backup drives + save your Windows BitLocker key before shrinking or formatting partitions. Test hardware via Live Session first.
+        </p>
       </aside>
 
       {/* 8-Step Horizontal Stepper */}
