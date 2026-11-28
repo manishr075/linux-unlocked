@@ -322,9 +322,9 @@ export const COMPATIBILITY_ENTRIES: CompatibilityEntry[] = [
 export const SELF_CHECK_STEPS = [
   {
     step: '01',
-    title: 'Test Zero-Risk Using a Live USB Session',
+    title: 'Test Zero-Risk via Live USB or No-USB FAT32 Partition',
     detail:
-      'Boot Ubuntu, Linux Mint, or Fedora directly from a USB stick ("Try without installing"). Test Wi-Fi, Bluetooth headphones, speakers, trackpad gestures, sleep/wake, and external monitors before touching your internal SSD.',
+      'Boot Ubuntu, Linux Mint, or Fedora from a USB stick ("Try without installing") — OR create an 8–12 GB temporary FAT32 partition on your internal drive and extract/loopback the ISO if you have no USB stick. Test Wi-Fi, speakers, trackpad, sleep, and monitors before altering OS volumes.',
     command: 'uname -r && ip -brief addr',
   },
   {

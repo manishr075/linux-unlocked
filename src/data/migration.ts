@@ -159,6 +159,22 @@ export const INSTALL_OPTIONS: InstallOptionSpec[] = [
     ],
   },
   {
+    id: 'No-USB Partition Install',
+    title: 'No-USB Partition Install (Internal FAT32 Staging Partition — No Flash Drive)',
+    riskLevel: 'Moderate Risk',
+    bestFor:
+      'Installing or dual-booting without a USB stick by shrinking space for a temporary FAT32 installer partition plus a separate Linux root partition.',
+    pros: [
+      'Requires zero physical USB drive — copies/extracts the ISO onto an internal FAT32 partition at NVMe SSD speed.',
+      'Formats ONLY the dedicated target Linux partition (ext4/Btrfs) while keeping your source OS and EFI partition.',
+      'Reclaim or delete the temporary 8–12 GB FAT32 installer partition once Linux boots cleanly.',
+    ],
+    cons: [
+      'Must save BitLocker keys and disable Windows Fast Startup before shrinking NTFS.',
+      'CRITICAL: Never format the active FAT32 staging partition during live installation; UEFI firmware lacking "Boot From File" needs Grub2Win, EasyUEFI, or existing GRUB.',
+    ],
+  },
+  {
     id: 'Dual Boot',
     title: 'Dual Boot Alongside Windows (Separate Partition or Second SSD)',
     riskLevel: 'Moderate Risk',
@@ -188,11 +204,13 @@ export const INSTALL_OPTIONS: InstallOptionSpec[] = [
 export const READINESS_CHECKLIST_ITEMS = [
   {
     id: 'ready-live-usb',
-    label: 'Flashed chosen distribution ISO (e.g., via Ventoy, Fedora Media Writer, or BalenaEtcher) and verified SHA-256 checksum',
+    label:
+      'Verified ISO SHA-256 checksum AND prepared boot media (flashed a Live USB OR formatted an 8–12 GB internal FAT32 staging partition for No-USB boot)',
   },
   {
     id: 'ready-hardware-test',
-    label: 'Booted Live USB and verified Wi-Fi, audio, webcam, brightness, suspend/resume, and external monitors',
+    label:
+      'Booted Live Session (from USB or internal FAT32 partition) and verified Wi-Fi, audio, webcam, brightness, suspend/resume, and external monitors',
   },
   {
     id: 'ready-backups-unplugged',
@@ -274,7 +292,7 @@ export function generateMigrationMarkdown(plan: MigrationPlanState): string {
       (item) => `- [${plan.readinessChecklist[item.id] ? 'x' : ' '}] ${item.label}`,
     ),
     '',
-    '## 5. Recommended Live USB Verification Commands',
+    '## 5. Recommended Live Session Verification Commands',
     '```bash',
     'uname -a',
     'lspci -nnk | grep -A3 -E "VGA|3D|Network|Audio"',
@@ -282,6 +300,16 @@ export function generateMigrationMarkdown(plan: MigrationPlanState): string {
     'ip -brief addr',
     '```',
   ];
+
+  if (plan.installMethod === 'No-USB Partition Install') {
+    lines.push(
+      '',
+      '## 6. No-USB Disk Partition & Formatting Notes',
+      '- Shrink existing storage to carve out an **8–12 GB temporary FAT32** installer partition (`LIVE_ISO`) + separate **50+ GB Linux target** space (`ext4` / `Btrfs`).',
+      '- Verify ISO SHA-256 first, then extract ISO files to `LIVE_ISO` (note FAT32 `4 GiB` file ceiling) or add a GRUB loopback menu entry (`Grub2Win` / `/etc/grub.d/40_custom`).',
+      '- Boot the FAT32 EFI path (`\\EFI\\BOOT\\BOOTX64.EFI`), install Linux ONLY onto the separate target partition (leaving Windows/source OS and `LIVE_ISO` untouched during install), then reclaim `LIVE_ISO` afterward.',
+    );
+  }
 
   return lines.join('\n');
 }

@@ -466,8 +466,9 @@ export const CompatibilityPage: React.FC = () => {
               4-Step Hardware Self-Check Guide
             </h2>
             <p className="text-sm text-[#9CA3AF] max-w-2xl">
-              Because laptop OEMs often change internal Wi-Fi or webcam chipsets mid-generation, the gold standard
-              is testing your exact machine with a Live USB before touching your internal drive.
+              Because laptop OEMs often change internal Wi-Fi or webcam chipsets mid-generation, the gold standard is
+              testing your exact machine in a live environment—via a Live USB stick or a temporary internal FAT32
+              staging partition (no USB required)—before touching your main OS volume.
             </p>
           </div>
           <button

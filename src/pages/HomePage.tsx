@@ -1266,8 +1266,8 @@ export const HomePage: React.FC = () => {
               {[
                 { n: '1', t: 'Audit Daily Software & Blockers', d: 'Identify Adobe CC, VBA, or anti-cheat dependencies early.' },
                 { n: '2', t: 'Verify 3-2-1 Backups & Recovery Keys', d: 'Save offline copies and record Windows BitLocker keys.' },
-                { n: '3', t: 'Test Hardware Zero-Risk on Live USB', d: 'Verify Wi-Fi, audio, sleep, and GPU before partitioning.' },
-                { n: '4', t: 'Choose VM, Dual Boot, or Clean Install', d: 'Match installation risk profile to your workflow.' },
+                { n: '3', t: 'Boot via Live USB OR No-USB FAT32 Partition', d: 'Verify Wi-Fi, audio, sleep, and GPU zero-risk—even without a flash drive via a temporary FAT32 partition.' },
+                { n: '4', t: 'Choose VM, No-USB Partition, Dual Boot, or Clean Install', d: 'Match partition layout and risk profile to your workflow.' },
               ].map((s) => (
                 <li key={s.n} className="flex items-start gap-3">
                   <span className="w-6 h-6 rounded-md bg-[#171C26] border border-[#232B3A] font-mono text-xs text-[#60A5FA] flex items-center justify-center shrink-0 mt-0.5">

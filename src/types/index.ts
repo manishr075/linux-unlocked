@@ -192,7 +192,12 @@ export interface MigrationPlanState {
   selectedSoftware: string[];
   targetDistroId: string;
   backupChecklist: Record<string, boolean>;
-  installMethod: 'Live USB' | 'Virtual Machine' | 'Dual Boot' | 'Full Clean Install';
+  installMethod:
+    | 'Live USB'
+    | 'Virtual Machine'
+    | 'No-USB Partition Install'
+    | 'Dual Boot'
+    | 'Full Clean Install';
   readinessChecklist: Record<string, boolean>;
 }
 

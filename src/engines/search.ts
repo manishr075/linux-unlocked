@@ -101,7 +101,7 @@ export function buildSearchCorpus(): SearchDocument[] {
       domain: 'Migration Resources',
       title: opt.title,
       subtitle: `${opt.riskLevel} — ${opt.bestFor}`,
-      keywords: `${opt.title} ${opt.bestFor} install dual boot live usb vm`,
+      keywords: `${opt.title} ${opt.bestFor} ${opt.pros.join(' ')} install dual boot live usb vm no usb no-usb partition fat32 format shrink grub2win internal`,
       route: '/migration',
     });
   }

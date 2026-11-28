@@ -37,9 +37,10 @@ test('Quiz scoring surfaces Arch / openSUSE / Fedora for rolling power customize
   assert.ok(topTwo.includes('arch-linux') || topTwo.includes('opensuse'));
 });
 
-test('Migration Markdown generator includes safety warning, blockers, and checklist items', () => {
+test('Migration Markdown generator includes safety warning, blockers, No-USB partition notes, and checklist items', () => {
   const md = generateMigrationMarkdown({
     ...DEFAULT_MIGRATION_STATE,
+    installMethod: 'No-USB Partition Install',
     selectedSoftware: ['adobe-cc', 'anticheat-games', 'dev-tools'],
     backupChecklist: { ...DEFAULT_MIGRATION_STATE.backupChecklist, 'backup-321': true },
   });
@@ -47,14 +48,18 @@ test('Migration Markdown generator includes safety warning, blockers, and checkl
   assert.ok(md.includes('Safety Notice'));
   assert.ok(md.includes('Adobe Creative Cloud'));
   assert.ok(md.includes('Blockers Flagged (2)'));
+  assert.ok(md.includes('No-USB Disk Partition & Formatting Notes'));
   assert.ok(md.includes('- [x] **Follow the 3-2-1 Backup Rule'));
 });
 
-test('Global search indexes all 6 domains and returns grouped hits for "kernel"', () => {
+test('Global search indexes all 6 domains including No-USB partition install guidance', () => {
   const grouped = searchAllDomains('kernel');
   const totalHits = Object.values(grouped).reduce((acc, list) => acc + list.length, 0);
   assert.ok(totalHits >= 4, `Expected >= 4 search hits for kernel, got ${totalHits}`);
   assert.ok(grouped['Discover Lessons'].length >= 1);
+
+  const noUsbHits = searchAllDomains('fat32 partition');
+  assert.ok(noUsbHits['Migration Resources'].some((item) => item.title.includes('No-USB')));
 });
 
 test('Atlas featured previews match first 4 entries in ATLAS_ARTICLES', () => {

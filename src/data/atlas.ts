@@ -168,6 +168,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             heading: 'UEFI, Secure Boot & the EFI System Partition',
             body: [
               'Modern PCs boot via UEFI from a small FAT32 EFI System Partition (ESP, mounted at /boot/efi). Major distributions like Ubuntu, Fedora, and openSUSE sign their shim bootloaders so UEFI Secure Boot works out of the box.',
+              'Installing Without a USB Drive (Internal FAT32 Partition Method): Because UEFI natively reads FAT32 partitions on internal drives too, users without a flash drive can shrink ~10 GB in Disk Management or GParted, format that staging volume as FAT32, extract the Linux ISO (or configure GRUB loopback via Grub2Win / /etc/grub.d/40_custom), boot its EFI file, and install onto a separate ext4/Btrfs partition—keeping the active FAT32 staging partition untouched until reboot.',
             ],
           },
           {

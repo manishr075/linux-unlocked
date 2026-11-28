@@ -394,13 +394,18 @@ async function main() {
       throw new Error(`Compatibility Hardware Decoder check failed: ${JSON.stringify(compatCheck)}`);
     }
 
-    // 6. Migration Step 6 Disk Layout Visualizer + Step 8 Markdown
+    // 6. Migration Step 6 Disk Layout Visualizer (Dual Boot + No-USB Partition) + Step 8 Markdown + Live Boot Lab
     await client.send('Page.navigate', { url: `${BASE_URL}/migration` });
     await sleep(900);
     const migCheck = await client.evalJs(`(async () => {
       const step6Btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Install Path'));
       step6Btn?.click();
       await new Promise(r => setTimeout(r, 150));
+      const noUsbBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('No-USB Partition Install'));
+      noUsbBtn?.click();
+      await new Promise(r => setTimeout(r, 150));
+      const hasNoUsbLayout = document.body.textContent.includes('Simulated Disk Layout (No-USB Partition Install)');
+      const hasNoUsbGuide = document.body.textContent.includes('5-Step No-USB Partition');
       const dualBootBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Dual Boot Alongside Windows'));
       dualBootBtn?.click();
       await new Promise(r => setTimeout(r, 150));
@@ -409,6 +414,8 @@ async function main() {
       step8Btn?.click();
       await new Promise(r => setTimeout(r, 150));
       const hasMd = document.body.textContent.includes('# Linux Unlocked — Personal Migration Plan');
+      const partBootBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Internal FAT32 Partition (No USB)'));
+      partBootBtn?.click();
       const rstBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Storage Controller'));
       rstBtn?.click();
       const nextStageBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Next Stage');
@@ -419,13 +426,23 @@ async function main() {
       document.getElementById('live-usb-lab')?.scrollIntoView({ behavior: 'instant' });
       await new Promise(r => setTimeout(r, 120));
       return {
+        hasNoUsbLayout,
+        hasNoUsbGuide,
         hasLayout,
         hasMd,
+        hasNoUsbBootLog: liveUsbLog.includes('NO-USB Boot Target'),
         hasRstWarning: liveUsbLog.includes('Intel VMD/RST'),
       };
     })()`);
     await client.captureIfRequested('migration-live-usb-1440.png');
-    if (!migCheck.hasLayout || !migCheck.hasMd || !migCheck.hasRstWarning) {
+    if (
+      !migCheck.hasNoUsbLayout ||
+      !migCheck.hasNoUsbGuide ||
+      !migCheck.hasLayout ||
+      !migCheck.hasMd ||
+      !migCheck.hasNoUsbBootLog ||
+      !migCheck.hasRstWarning
+    ) {
       throw new Error(`Migration planner / Live USB Lab check failed: ${JSON.stringify(migCheck)}`);
     }
 

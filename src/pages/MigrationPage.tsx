@@ -91,6 +91,9 @@ export const MigrationPage: React.FC = () => {
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditResult, setAuditResult] = useState<string | null>(null);
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [simMediaOverride, setSimMediaOverride] = useState<'usb' | 'partition' | null>(null);
+  const effectiveSimMedia: 'usb' | 'partition' =
+    simMediaOverride ?? (plan.installMethod === 'No-USB Partition Install' ? 'partition' : 'usb');
 
   const selectedDistro = useMemo(
     () => DISTRIBUTIONS.find((d) => d.id === plan.targetDistroId) ?? DISTRIBUTIONS[0],
@@ -591,14 +594,28 @@ export const MigrationPage: React.FC = () => {
           {/* STEP 6 */}
           {plan.currentStep === 6 && (
             <div className="space-y-5">
-              <div>
-                <div className="text-xs font-mono text-[#60A5FA]">STEP 06 OF 08</div>
-                <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
-                  Choose Your Installation Path
-                </h2>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
-                  Start with the lowest-risk option that meets your needs. If you flagged Adobe CC or anti-cheat blockers, Dual Boot or VM is strongly advised.
-                </p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="text-xs font-mono text-[#60A5FA]">STEP 06 OF 08</div>
+                  <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                    Choose Your Installation Path
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                    No flash drive on hand? Choose the <strong>No-USB Partition Install</strong> method below alongside Live USB, VM, Dual Boot, or Clean Install.
+                  </p>
+                </div>
+                {plan.installMethod !== 'No-USB Partition Install' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimMediaOverride(null);
+                      updateMigration({ installMethod: 'No-USB Partition Install' });
+                    }}
+                    className="px-3 py-1.5 rounded-md bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-xs font-mono text-[#60A5FA] transition-colors shrink-0"
+                  >
+                    No USB? Use Partition Method
+                  </button>
+                )}
               </div>
 
               <div className="space-y-3">
@@ -608,7 +625,10 @@ export const MigrationPage: React.FC = () => {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => updateMigration({ installMethod: opt.id })}
+                      onClick={() => {
+                        setSimMediaOverride(null);
+                        updateMigration({ installMethod: opt.id });
+                      }}
                       aria-pressed={selected}
                       className={`w-full text-left rounded-lg border p-5 space-y-2.5 transition-colors ${
                         selected
@@ -687,6 +707,26 @@ export const MigrationPage: React.FC = () => {
                       </div>
                     </div>
                   )}
+                  {plan.installMethod === 'No-USB Partition Install' && (
+                    <>
+                      <div className="w-24 p-2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B]">
+                        <div>/boot/efi</div>
+                        <div className="text-[10px]">FAT32 · 512M</div>
+                      </div>
+                      <div className="flex-[2] min-w-[120px] p-2 rounded border border-[#232B3A] bg-[#11151C] text-[#9CA3AF]">
+                        <div className="text-[#F3F4F6]">{plan.currentOs}</div>
+                        <div className="text-[10px]">NTFS / OS (Shrunk)</div>
+                      </div>
+                      <div className="flex-[1] min-w-[125px] p-2 rounded border border-[#10B981]/50 bg-[#10B981]/10 text-[#34D399]">
+                        <div>LIVE_ISO Staging</div>
+                        <div className="text-[10px]">FAT32 · 8–12G (No USB)</div>
+                      </div>
+                      <div className="flex-[2] min-w-[130px] p-2 rounded border border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
+                        <div className="text-[#F3F4F6]">Linux Target /</div>
+                        <div className="text-[10px]">ext4 / Btrfs + zram</div>
+                      </div>
+                    </>
+                  )}
                   {plan.installMethod === 'Dual Boot' && (
                     <>
                       <div className="w-24 p-2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B]">
@@ -720,6 +760,30 @@ export const MigrationPage: React.FC = () => {
                     </>
                   )}
                 </div>
+                {plan.installMethod === 'No-USB Partition Install' && (
+                  <div className="mt-2 pt-3 border-t border-[#232B3A] space-y-2 text-xs text-[#9CA3AF]">
+                    <div className="font-mono text-[11px] uppercase text-[#10B981]">
+                      5-Step No-USB Partition &amp; Formatting Sequence
+                    </div>
+                    <ol className="space-y-1.5 list-decimal list-inside leading-relaxed">
+                      <li>
+                        <strong className="text-[#F3F4F6]">Shrink source drive safely:</strong> Disable Fast Startup, save BitLocker key, then shrink volume in Windows Disk Management (<code className="text-[#60A5FA]">diskmgmt.msc</code>) or <code className="text-[#60A5FA]">GParted</code> to free ~10 GB staging + 50+ GB Linux space.
+                      </li>
+                      <li>
+                        <strong className="text-[#F3F4F6]">Format staging partition as FAT32:</strong> Create a simple 10 GB <code className="text-[#34D399]">FAT32</code> partition (<code className="text-[#60A5FA]">LIVE_ISO</code>) so UEFI firmware reads EFI boot files natively.
+                      </li>
+                      <li>
+                        <strong className="text-[#F3F4F6]">Stage verified ISO:</strong> Check SHA-256, then extract ISO files to <code className="text-[#60A5FA]">LIVE_ISO</code> (ensure no single file &gt; 4 GiB) or configure GRUB loopback (<code className="text-[#60A5FA]">Grub2Win</code> / <code className="text-[#60A5FA]">/etc/grub.d/40_custom</code>).
+                      </li>
+                      <li>
+                        <strong className="text-[#F3F4F6]">Boot UEFI path &amp; format Linux target:</strong> Pick <code className="text-[#60A5FA]">\EFI\BOOT\BOOTX64.EFI</code> via UEFI Boot Menu (&ldquo;Boot From File&rdquo;) or GRUB. In the installer, format <em>only</em> the separate target space as <code className="text-[#60A5FA]">ext4</code>/<code className="text-[#60A5FA]">Btrfs</code>—never delete <code className="text-[#34D399]">LIVE_ISO</code> while it is running.
+                      </li>
+                      <li>
+                        <strong className="text-[#F3F4F6]">Reclaim staging partition later:</strong> Once booted into installed Linux, verify dual-boot entries and delete/reclaim the 10 GB <code className="text-[#34D399]">LIVE_ISO</code> partition cleanly.
+                      </li>
+                    </ol>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -733,7 +797,7 @@ export const MigrationPage: React.FC = () => {
                   Pre-Install Readiness Checklist ({readinessDone}/{READINESS_CHECKLIST_ITEMS.length})
                 </h2>
                 <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
-                  Final pre-flight confirmation before booting your installation USB.
+                  Final pre-flight confirmation before booting your installation USB or internal FAT32 partition.
                 </p>
               </div>
 
@@ -1033,8 +1097,12 @@ export const MigrationPage: React.FC = () => {
         </aside>
       </div>
 
-      {/* Interactive UEFI & Live USB Boot Simulator */}
-      <LiveUsbBootSimulator defaultWindowsUser={plan.currentOs.startsWith('Windows')} />
+      {/* Interactive UEFI & Live Media Boot Simulator */}
+      <LiveUsbBootSimulator
+        defaultWindowsUser={plan.currentOs.startsWith('Windows')}
+        controlledMediaSource={effectiveSimMedia}
+        onMediaSourceChange={setSimMediaOverride}
+      />
     </div>
   );
 };

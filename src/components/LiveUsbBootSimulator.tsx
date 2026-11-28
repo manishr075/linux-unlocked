@@ -11,27 +11,37 @@ import {
   Usb,
 } from 'lucide-react';
 
+interface BootLogOpts {
+  mediaSource: 'usb' | 'partition';
+  rstMode: boolean;
+  fastStartup: boolean;
+  secureBootIssue: boolean;
+}
+
 interface BootStage {
   id: string;
   label: string;
   title: string;
   summary: string;
-  logs: (opts: { rstMode: boolean; fastStartup: boolean; secureBootIssue: boolean }) => string[];
-  hasWarning: (opts: { rstMode: boolean; fastStartup: boolean; secureBootIssue: boolean }) => boolean;
+  logs: (opts: BootLogOpts) => string[];
+  hasWarning: (opts: BootLogOpts) => boolean;
 }
 
 const BOOT_STAGES: BootStage[] = [
   {
     id: 'uefi',
     label: '01 · UEFI Firmware',
-    title: 'POST & F12 One-Time Boot Menu',
-    summary: 'Firmware initializes CPU/RAM, scans EFI System Partitions, and lets you boot from USB without altering existing OS entries.',
+    title: 'POST & Boot Target Selection',
+    summary:
+      'Firmware initializes CPU/RAM and boots either a flash stick OR an internal FAT32 staging partition (\\EFI\\BOOT\\BOOTX64.EFI) without touching Windows.',
     hasWarning: () => false,
-    logs: ({ rstMode, secureBootIssue }) => [
+    logs: ({ mediaSource, rstMode, secureBootIssue }) => [
       '[UEFI] Lenovo/Generic System Firmware rev 2.18 POST OK (32768 MB DDR5)',
-      '[UEFI] Boot Next override -> USB: SanDisk Ultra 32GB (UEFI, Partition 1)',
+      mediaSource === 'partition'
+        ? '[UEFI] NO-USB Boot Target -> Internal NVMe0n1 Partition 4 (LIVE_ISO FAT32 · \\EFI\\BOOT\\BOOTX64.EFI)'
+        : '[UEFI] Boot Next override -> USB: SanDisk Ultra 32GB (UEFI, Partition 1)',
       secureBootIssue
-        ? '[UEFI] Secure Boot ENABLED (strict Microsoft-only CA profile; custom DKMS unsigned warning pending)'
+        ? '[UEFI] Secure Boot ENABLED (strict Microsoft-only CA profile; custom DKMS/Grub2Win unsigned warning pending)'
         : '[UEFI] Secure Boot ENABLED (Shim 15.8 signed by Microsoft 3rd Party UEFI CA)',
       rstMode
         ? '[UEFI] WARNING: SATA/NVMe controller mode set to Intel VMD / RST RAID.'
@@ -41,11 +51,14 @@ const BOOT_STAGES: BootStage[] = [
   {
     id: 'bootloader',
     label: '02 · Bootloader',
-    title: 'GRUB / systemd-boot Live Menu',
-    summary: 'Select "Try or Install" from USB. This loads the compressed kernel (vmlinuz) and initial RAM disk directly into system memory.',
+    title: 'GRUB / UEFI Live ISO Handoff',
+    summary:
+      'Loads vmlinuz and initramfs from USB or your internal FAT32 partition (or GRUB loopback with toram) into system memory at NVMe speed.',
     hasWarning: () => false,
-    logs: () => [
-      '[GRUB] Loading linux /casper/vmlinuz quiet splash ---',
+    logs: ({ mediaSource }) => [
+      mediaSource === 'partition'
+        ? '[GRUB] loopback loop (hd0,gpt4)/linux.iso -> loading /casper/vmlinuz quiet splash toram ---'
+        : '[GRUB] Loading linux /casper/vmlinuz quiet splash ---',
       '[GRUB] Loading initial ramdisk /casper/initrd.zst into RAM (118 MB)',
       '[GRUB] Root filesystem image verified via SHA-256 squashfs loopback',
     ],
@@ -54,30 +67,37 @@ const BOOT_STAGES: BootStage[] = [
     id: 'kernel',
     label: '03 · Linux Kernel + initramfs',
     title: 'Ring 0 Driver Enumeration',
-    summary: 'The Linux kernel probes PCIe, USB, NVMe, and graphics adapters while keeping your internal drive unmounted by default.',
+    summary:
+      'The Linux kernel probes PCIe, USB, NVMe, and graphics adapters cleanly before formatting ONLY your chosen target Linux partition.',
     hasWarning: ({ rstMode }) => rstMode,
-    logs: ({ rstMode }) => [
+    logs: ({ mediaSource, rstMode }) => [
       '[0.000000] Linux version 6.12.8-unlocked (gcc 14.2.0) #1 SMP PREEMPT_DYNAMIC',
       '[0.318204] amdgpu 0000:03:00.0: DRM/KMS framebuffer initialized cleanly',
       rstMode
         ? '[0.412990] nvme: Internal SSD hidden behind Intel VMD/RST controller! Live installer will list 0 internal disks until UEFI switches RST -> AHCI.'
-        : '[0.412104] nvme nvme0: pci function 0000:01:00.0 (p1:EFI, p2:Reserved, p3:Windows NTFS - NOT MOUNTED)',
+        : mediaSource === 'partition'
+          ? '[0.412104] nvme nvme0: (p1:EFI, p3:Windows NTFS untouched, p4:LIVE_ISO FAT32 active source, p5:Free Target for ext4/Btrfs)'
+          : '[0.412104] nvme nvme0: pci function 0000:01:00.0 (p1:EFI, p2:Reserved, p3:Windows NTFS - NOT MOUNTED)',
       '[0.519440] iwlwifi 0000:04:00.0: loaded firmware iwlwifi-ty-a0-gf-a0-89.ucode',
     ],
   },
   {
     id: 'systemd',
     label: '04 · systemd PID 1 & Modules',
-    title: 'Service Startup & Partition Inspection',
-    summary: 'PID 1 starts networking, audio (PipeWire), and checks internal filesystem cleanliness before any optional dual-boot resize.',
+    title: 'Service Startup & Partition Safety Check',
+    summary:
+      'PID 1 starts networking, audio (PipeWire), and checks internal filesystem cleanliness before any optional dual-boot or target formatting.',
     hasWarning: ({ fastStartup, secureBootIssue }) => fastStartup || secureBootIssue,
-    logs: ({ fastStartup, secureBootIssue }) => [
+    logs: ({ mediaSource, fastStartup, secureBootIssue }) => [
       '[1.024110] systemd[1]: Reached target NetworkManager & PipeWire Multimedia.',
       fastStartup
-        ? '[1.184002] ntfs3: ALERT — Windows Fast Startup left hiberfil.sys dirty flag on /dev/nvme0n1p3! Read-only safe; shut down Windows completely before resizing.'
-        : '[1.184002] ntfs3: /dev/nvme0n1p3 is clean (hiberfil.sys absent). Safe to test or resize later.',
+        ? '[1.184002] ntfs3: ALERT — Windows Fast Startup left hiberfil.sys dirty flag on /dev/nvme0n1p3! Shut down Windows cleanly before shrinking or resizing NTFS.'
+        : '[1.184002] ntfs3: /dev/nvme0n1p3 is clean (hiberfil.sys absent). Safe for partition shrink & install.',
+      mediaSource === 'partition'
+        ? '[1.240000] guard-rule: Keep /dev/nvme0n1p4 (LIVE_ISO FAT32) unformatted during installation; format ONLY /dev/nvme0n1p5 (/)!'
+        : '[1.240000] guard-rule: Host SSD mounted read-only while booted from USB.',
       secureBootIssue
-        ? '[1.298114] module: Third-party out-of-tree Wi-Fi/NVIDIA DKMS module rejected until MOK key enrolled or Secure Boot temporarily toggled.'
+        ? '[1.298114] module: Unsigned DKMS/Grub2Win chainloader rejected until MOK key enrolled or Secure Boot temporarily toggled.'
         : '[1.298114] module: All in-tree & signed kernel modules verified cleanly.',
     ],
   },
@@ -85,24 +105,43 @@ const BOOT_STAGES: BootStage[] = [
     id: 'desktop',
     label: '05 · Live Desktop Ready',
     title: 'RAM-Backed Zero-Risk Test Session',
-    summary: 'You now have a real browser, terminal, and installer preview running purely in RAM. Powering off removes all Live session changes.',
+    summary:
+      'Full Live Session ready in memory. Format ONLY your target Linux partition (ext4/Btrfs) when installing; reclaim any temporary FAT32 partition afterward.',
     hasWarning: ({ rstMode, fastStartup, secureBootIssue }) =>
       rstMode || fastStartup || secureBootIssue,
-    logs: ({ rstMode, fastStartup, secureBootIssue }) => [
+    logs: ({ mediaSource, rstMode, fastStartup, secureBootIssue }) => [
       '[2.104551] wayland-compositor[412]: Session started cleanly at native monitor refresh.',
-      '[2.210000] live-guard: Host SSD partitions untouched (0 writes performed).',
+      mediaSource === 'partition'
+        ? '[2.210000] live-guard: Running from internal FAT32 partition (p4) — zero USB needed, 0 unintended writes.'
+        : '[2.210000] live-guard: Host SSD partitions untouched (0 writes performed).',
       rstMode || fastStartup || secureBootIssue
         ? '[CHECKLIST] Action required before installing: resolve highlighted UEFI / Fast Startup / driver flag(s) above.'
-        : '[CHECKLIST] ALL GREEN: Wi-Fi, GPU, NVMe visibility, and clean NTFS check passed for Live USB -> Dual Boot / Replace.',
+        : mediaSource === 'partition'
+          ? '[CHECKLIST] ALL GREEN: Format p5 (/) as ext4/Btrfs, mount p1 at /boot/efi, and reclaim temporary p4 FAT32 after reboot.'
+          : '[CHECKLIST] ALL GREEN: Wi-Fi, GPU, NVMe visibility, and clean NTFS check passed for Live USB -> Dual Boot / Replace.',
     ],
   },
 ];
 
-export const LiveUsbBootSimulator: React.FC<{ defaultWindowsUser?: boolean }> = ({
+export const LiveUsbBootSimulator: React.FC<{
+  defaultWindowsUser?: boolean;
+  defaultMediaSource?: 'usb' | 'partition';
+  controlledMediaSource?: 'usb' | 'partition';
+  onMediaSourceChange?: (src: 'usb' | 'partition') => void;
+}> = ({
   defaultWindowsUser = true,
+  defaultMediaSource = 'usb',
+  controlledMediaSource,
+  onMediaSourceChange,
 }) => {
   const [stageIdx, setStageIdx] = useState(0);
   const [autoBooting, setAutoBooting] = useState(false);
+  const [internalMediaSource, setInternalMediaSource] = useState<'usb' | 'partition'>(defaultMediaSource);
+  const mediaSource = controlledMediaSource ?? internalMediaSource;
+  const setMediaSource = (next: 'usb' | 'partition') => {
+    setInternalMediaSource(next);
+    onMediaSourceChange?.(next);
+  };
   const [rstMode, setRstMode] = useState(false);
   const [fastStartup, setFastStartup] = useState(defaultWindowsUser);
   const [secureBootIssue, setSecureBootIssue] = useState(false);
@@ -122,7 +161,7 @@ export const LiveUsbBootSimulator: React.FC<{ defaultWindowsUser?: boolean }> = 
   }, [autoBooting]);
 
   const currentStage = BOOT_STAGES[stageIdx];
-  const flags = { rstMode, fastStartup, secureBootIssue };
+  const flags: BootLogOpts = { mediaSource, rstMode, fastStartup, secureBootIssue };
   const visibleLogs = BOOT_STAGES.slice(0, stageIdx + 1).flatMap((s) => s.logs(flags));
   const warningNow = currentStage.hasWarning(flags);
 
@@ -136,14 +175,13 @@ export const LiveUsbBootSimulator: React.FC<{ defaultWindowsUser?: boolean }> = 
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#10B981]">
             <Usb className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Zero-Write Pre-Install Lab · Interactive Firmware &amp; Kernel Dry Run</span>
+            <span>Zero-Write Pre-Install Lab · Live USB OR Internal FAT32 Partition</span>
           </div>
           <h2 id="live-usb-lab-heading" className="text-2xl font-semibold text-[#F3F4F6]">
-            UEFI &amp; Live USB Boot Simulator
+            UEFI &amp; Live Media Boot Simulator (USB or No-USB Partition)
           </h2>
           <p className="text-sm text-[#9CA3AF] max-w-2xl">
-            Step through what happens when you boot Linux from a flash drive before touching your internal SSD—and see
-            how Intel RST RAID, Windows Fast Startup, or unsigned MOK modules show up in real boot logs.
+            Step through booting Linux from either a flash drive OR a dedicated internal <code className="text-[#60A5FA]">FAT32</code> staging partition without needing a USB stick—and inspect Intel RST, Windows Fast Startup, and MOK flags.
           </p>
         </div>
 
@@ -157,7 +195,7 @@ export const LiveUsbBootSimulator: React.FC<{ defaultWindowsUser?: boolean }> = 
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium transition-colors"
           >
             <Play className="w-3.5 h-3.5" />
-            {autoBooting ? 'Pause Boot Sequence' : 'Auto-Boot Live USB'}
+            {autoBooting ? 'Pause Boot Sequence' : 'Auto-Boot Live Session'}
           </button>
           <button
             type="button"
@@ -180,6 +218,42 @@ export const LiveUsbBootSimulator: React.FC<{ defaultWindowsUser?: boolean }> = 
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reboot USB
+          </button>
+        </div>
+      </div>
+
+      {/* Boot Media Switch (USB vs No-USB Internal Partition) + Hardware Toggles */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#232B3A] bg-[#0A0C10] px-4 py-3">
+        <div className="text-xs font-mono text-[#9CA3AF]">
+          Boot Media Source:
+          <span className="ml-2 text-[#F3F4F6] font-sans font-medium">
+            {mediaSource === 'partition'
+              ? 'No-USB Method (Internal FAT32 Staging Partition)'
+              : 'Live USB Flash Drive'}
+          </span>
+        </div>
+        <div className="inline-flex rounded-md border border-[#232B3A] bg-[#11151C] p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setMediaSource('usb')}
+            aria-pressed={mediaSource === 'usb'}
+            className={`px-3 py-1 rounded transition-colors ${
+              mediaSource === 'usb' ? 'bg-[#3B82F6] text-white' : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+            }`}
+          >
+            USB Flash Drive
+          </button>
+          <button
+            type="button"
+            onClick={() => setMediaSource('partition')}
+            aria-pressed={mediaSource === 'partition'}
+            className={`px-3 py-1 rounded transition-colors ${
+              mediaSource === 'partition'
+                ? 'bg-[#10B981] text-[#052E16] font-semibold'
+                : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+            }`}
+          >
+            Internal FAT32 Partition (No USB)
           </button>
         </div>
       </div>
