@@ -155,15 +155,15 @@ export const TerminalPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       {/* Header & Safety Disclosure */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#232B3A]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#27272A]">
         <div className="space-y-1.5">
-          <div className="text-xs font-mono text-[#6B7280]">
-            Goal 02 · Safe In-Memory Browser Sandbox · {TERMINAL_COMMANDS_LIST.length} POSIX & Hardware Commands
+          <div className="text-xs font-mono text-[#71717A]">
+            Safe In-Memory Browser Sandbox · {TERMINAL_COMMANDS_LIST.length} POSIX, Package &amp; Hardware Commands
           </div>
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#F3F4F6]">
+          <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
             Terminal Playground
           </h1>
-          <p className="text-sm text-[#9CA3AF]">
+          <p className="text-sm text-[#A1A1AA]">
             Practice navigation, file creation, redirection (<code className="text-[#60A5FA]">&gt;</code>,{' '}
             <code className="text-[#60A5FA]">&gt;&gt;</code>), and inspection safely inside a
             browser-only Virtual Filesystem with zero host shell access.
@@ -174,7 +174,7 @@ export const TerminalPage: React.FC = () => {
           <button
             type="button"
             onClick={() => execute('reset')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-xs font-medium text-[#F3F4F6] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset Sandbox
@@ -200,7 +200,7 @@ export const TerminalPage: React.FC = () => {
                 key={chip}
                 type="button"
                 onClick={() => execute(chip)}
-                className="px-2.5 py-1.5 text-xs font-mono rounded-md bg-[#11151C] hover:bg-[#171C26] border border-[#232B3A] hover:border-[#354156] text-[#60A5FA] transition-colors"
+                className="px-2.5 py-1.5 text-xs font-mono rounded-md bg-[#101012] hover:bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#60A5FA] transition-colors"
               >
                 {chip}
               </button>
@@ -209,15 +209,15 @@ export const TerminalPage: React.FC = () => {
 
           {/* Terminal Window */}
           <div
-            className="rounded-xl border border-[#354156] bg-[#0A0C10] overflow-hidden shadow-2xl"
+            className="rounded-lg border border-[#3F3F46] bg-[#09090B] overflow-hidden shadow-2xl"
             onClick={() => inputRef.current?.focus()}
           >
-            <div className="px-4 py-2.5 bg-[#11151C] border-b border-[#232B3A] flex items-center justify-between text-xs font-mono text-[#9CA3AF]">
+            <div className="px-4 py-2.5 bg-[#101012] border-b border-[#27272A] flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
               <span className="flex items-center gap-2">
                 <TerminalIcon className="w-3.5 h-3.5 text-[#60A5FA]" />
                 <span>learner@linux-unlocked:{cwd}</span>
               </span>
-              <span className="text-[11px] text-[#6B7280]">Tab autocomplete · ↑/↓ history</span>
+              <span className="text-[11px] text-[#71717A]">Tab autocomplete · ↑/↓ history</span>
             </div>
 
             <div
@@ -234,7 +234,7 @@ export const TerminalPage: React.FC = () => {
                     <div
                       key={i}
                       className={`whitespace-pre-wrap leading-relaxed ${
-                        item.error ? 'text-[#F59E0B]' : 'text-[#F3F4F6]'
+                        item.error ? 'text-[#F59E0B]' : 'text-[#FAFAFA]'
                       }`}
                     >
                       {line}
@@ -250,7 +250,7 @@ export const TerminalPage: React.FC = () => {
                 e.preventDefault();
                 execute(input);
               }}
-              className="px-4 py-3 border-t border-[#232B3A] bg-[#11151C] flex items-center gap-2 font-mono text-xs sm:text-[13px]"
+              className="px-4 py-3 border-t border-[#27272A] bg-[#101012] flex items-center gap-2 font-mono text-xs sm:text-[13px]"
             >
               <span className="text-[#10B981] shrink-0">learner@sandbox:</span>
               <span className="text-[#A78BFA] shrink-0">{cwd}$</span>
@@ -264,7 +264,7 @@ export const TerminalPage: React.FC = () => {
                 spellCheck={false}
                 placeholder="Type a command (e.g. ls -la)"
                 aria-label="Terminal command input"
-                className="flex-1 bg-transparent text-[#F3F4F6] placeholder-[#6B7280] focus:outline-none"
+                className="flex-1 bg-transparent text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
               />
               <button
                 type="submit"
@@ -276,8 +276,8 @@ export const TerminalPage: React.FC = () => {
           </div>
 
           {/* Supported Commands Strip */}
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-4 space-y-2">
-            <div className="text-xs font-mono text-[#6B7280]">
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-2">
+            <div className="text-xs font-mono text-[#71717A]">
               All {TERMINAL_COMMANDS_LIST.length} Supported Safe Sandbox Commands (Click for usage)
             </div>
             <div className="flex flex-wrap gap-1.5 font-mono text-xs">
@@ -286,7 +286,7 @@ export const TerminalPage: React.FC = () => {
                   key={cmd}
                   type="button"
                   onClick={() => execute(`help ${cmd}`)}
-                  className="px-2 py-1 rounded bg-[#0A0C10] border border-[#232B3A] text-[#9CA3AF] hover:text-[#F3F4F6] hover:border-[#354156]"
+                  className="px-2 py-1 rounded bg-[#09090B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] hover:border-[#3F3F46]"
                 >
                   {cmd}
                 </button>
@@ -295,18 +295,18 @@ export const TerminalPage: React.FC = () => {
           </div>
 
           {/* Interactive chmod Visual Permission Calculator */}
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-4 space-y-3">
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-semibold text-[#F3F4F6]">
+                <div className="text-xs font-semibold text-[#FAFAFA]">
                   Visual POSIX Permission (<code className="text-[#60A5FA]">chmod</code>) Matrix
                 </div>
-                <p className="text-[11px] text-[#9CA3AF]">
+                <p className="text-[11px] text-[#A1A1AA]">
                   Toggle Owner / Group / Others bits to see why Linux permissions map to octal digits.
                 </p>
               </div>
               <div className="flex items-center gap-2 font-mono text-xs">
-                <span className="px-2 py-1 rounded bg-[#0A0C10] border border-[#232B3A] text-[#34D399]">
+                <span className="px-2 py-1 rounded bg-[#09090B] border border-[#27272A] text-[#34D399]">
                   -{symbolicMode}
                 </span>
                 <button
@@ -325,9 +325,9 @@ export const TerminalPage: React.FC = () => {
                 return (
                   <div
                     key={label}
-                    className="rounded-lg bg-[#0A0C10] border border-[#232B3A] p-2.5 space-y-2"
+                    className="rounded-lg bg-[#09090B] border border-[#27272A] p-2.5 space-y-2"
                   >
-                    <div className="flex items-center justify-between font-mono text-[11px] text-[#9CA3AF]">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-[#A1A1AA]">
                       <span>{label}</span>
                       <span className="text-[#60A5FA] font-semibold">{val}</span>
                     </div>
@@ -349,7 +349,7 @@ export const TerminalPage: React.FC = () => {
                             className={`flex-1 py-1 rounded font-mono text-[11px] border transition-colors ${
                               on
                                 ? 'bg-[#3B82F6]/20 border-[#3B82F6] text-[#60A5FA]'
-                                : 'bg-[#11151C] border-[#232B3A] text-[#6B7280]'
+                                : 'bg-[#101012] border-[#27272A] text-[#71717A]'
                             }`}
                           >
                             {ch}
@@ -367,39 +367,39 @@ export const TerminalPage: React.FC = () => {
         {/* Right: Live Command Breakdown + 6-Step Auto-Verifying Tutorial */}
         <div className="lg:col-span-5 space-y-5">
           {/* Live Command Breakdown */}
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-5 space-y-4">
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-semibold text-base text-[#F3F4F6]">
+              <h2 className="font-display font-semibold text-base text-[#FAFAFA]">
                 Live Command Breakdown
               </h2>
               <span className="text-xs font-mono text-[#60A5FA]">{lastBreakdown.command || 'idle'}</span>
             </div>
 
-            <div className="rounded-md bg-[#0A0C10] border border-[#232B3A] px-3 py-2 font-mono text-xs text-[#F3F4F6] overflow-x-auto">
+            <div className="rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 font-mono text-xs text-[#FAFAFA] overflow-x-auto">
               $ {lastBreakdown.raw || '(waiting for input)'}
             </div>
 
             <dl className="grid grid-cols-3 gap-2 text-xs font-mono">
-              <div className="p-2.5 rounded bg-[#0A0C10] border border-[#232B3A]">
-                <dt className="text-[#6B7280] text-[10px]">Command</dt>
+              <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
+                <dt className="text-[#71717A] text-[10px]">Command</dt>
                 <dd className="text-[#60A5FA] mt-0.5 truncate">{lastBreakdown.command || '—'}</dd>
               </div>
-              <div className="p-2.5 rounded bg-[#0A0C10] border border-[#232B3A]">
-                <dt className="text-[#6B7280] text-[10px]">Flags</dt>
+              <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
+                <dt className="text-[#71717A] text-[10px]">Flags</dt>
                 <dd className="text-[#A78BFA] mt-0.5 truncate">
                   {lastBreakdown.flags.length > 0 ? lastBreakdown.flags.join(' ') : 'none'}
                 </dd>
               </div>
-              <div className="p-2.5 rounded bg-[#0A0C10] border border-[#232B3A]">
-                <dt className="text-[#6B7280] text-[10px]">Arguments</dt>
+              <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
+                <dt className="text-[#71717A] text-[10px]">Arguments</dt>
                 <dd className="text-[#10B981] mt-0.5 truncate">
                   {lastBreakdown.args.length > 0 ? lastBreakdown.args.join(' ') : 'none'}
                 </dd>
               </div>
             </dl>
 
-            <p className="text-xs text-[#9CA3AF] leading-relaxed">{lastBreakdown.summary}</p>
-            <p className="text-[11px] font-mono text-[#6B7280]">{lastBreakdown.safetyNote}</p>
+            <p className="text-xs text-[#A1A1AA] leading-relaxed">{lastBreakdown.summary}</p>
+            <p className="text-[11px] font-mono text-[#71717A]">{lastBreakdown.safetyNote}</p>
 
             {lastBreakdown.raw && (
               <QuickAiExplainButton
@@ -411,9 +411,9 @@ export const TerminalPage: React.FC = () => {
           </div>
 
           {/* Guided Tutorial & Intermediate Missions */}
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-5 space-y-4">
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display font-semibold text-base text-[#F3F4F6]">
+              <h2 className="font-display font-semibold text-base text-[#FAFAFA]">
                 {missionTrack === 'beginner' ? '6-Step Guided Tutorial' : '4 Intermediate Missions'}
               </h2>
               <span className="text-xs font-mono text-[#10B981] tabular-nums">
@@ -422,7 +422,7 @@ export const TerminalPage: React.FC = () => {
             </div>
 
             <div
-              className="inline-flex rounded-lg border border-[#232B3A] bg-[#0A0C10] p-0.5 text-xs"
+              className="inline-flex rounded-lg border border-[#27272A] bg-[#09090B] p-0.5 text-xs"
               role="tablist"
               aria-label="Terminal mission difficulty"
             >
@@ -434,7 +434,7 @@ export const TerminalPage: React.FC = () => {
                 className={`px-3 py-1 rounded-md font-medium transition-colors ${
                   missionTrack === 'beginner'
                     ? 'bg-[#3B82F6] text-white'
-                    : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+                    : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
                 Beginner ({completedStepsCount}/{GUIDED_TUTORIAL_STEPS.length})
@@ -447,7 +447,7 @@ export const TerminalPage: React.FC = () => {
                 className={`px-3 py-1 rounded-md font-medium transition-colors ${
                   missionTrack === 'intermediate'
                     ? 'bg-[#3B82F6] text-white'
-                    : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+                    : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
                 Intermediate ({completedMissions.length}/{INTERMEDIATE_MISSIONS.length})
@@ -463,7 +463,7 @@ export const TerminalPage: React.FC = () => {
                     className={`p-3 rounded-lg border transition-colors ${
                       done
                         ? 'bg-[#10B981]/10 border-[#10B981]/40'
-                        : 'bg-[#0A0C10] border-[#232B3A]'
+                        : 'bg-[#09090B] border-[#27272A]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -471,19 +471,19 @@ export const TerminalPage: React.FC = () => {
                         {done ? (
                           <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
                         ) : (
-                          <Circle className="w-4 h-4 text-[#354156] shrink-0 mt-0.5" />
+                          <Circle className="w-4 h-4 text-[#3F3F46] shrink-0 mt-0.5" />
                         )}
                         <div>
-                          <div className="text-xs font-semibold text-[#F3F4F6]">
+                          <div className="text-xs font-semibold text-[#FAFAFA]">
                             {step.number}. {step.title}
                           </div>
-                          <p className="text-[11px] text-[#9CA3AF] mt-0.5">{step.instruction}</p>
+                          <p className="text-[11px] text-[#A1A1AA] mt-0.5">{step.instruction}</p>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => execute(step.hintCommand)}
-                        className="px-2 py-1 rounded bg-[#171C26] hover:bg-[#232B3A] font-mono text-[10px] text-[#60A5FA] whitespace-nowrap shrink-0"
+                        className="px-2 py-1 rounded bg-[#18181B] hover:bg-[#27272A] font-mono text-[10px] text-[#60A5FA] whitespace-nowrap shrink-0"
                       >
                         Try
                       </button>

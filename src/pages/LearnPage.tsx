@@ -92,7 +92,7 @@ export const LearnPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Thin top reading progress bar */}
-      <div className="sticky top-16 z-30 h-0.5 bg-[#171C26] -mx-4 sm:-mx-6 lg:-mx-8">
+      <div className="sticky top-16 z-30 h-0.5 bg-[#18181B] -mx-4 sm:-mx-6 lg:-mx-8">
         <div
           className="h-full bg-[#3B82F6] transition-all duration-150"
           style={{ width: `${readProgress}%` }}
@@ -100,15 +100,15 @@ export const LearnPage: React.FC = () => {
       </div>
 
       {/* Header + Search */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#232B3A]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#27272A]">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-mono text-[#6B7280]">
+          <div className="text-xs font-mono text-[#71717A]">
             Goal 03 · Linux Atlas · 14 Technical Categories
           </div>
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#F3F4F6]">
+          <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
             The Linux Knowledge Atlas
           </h1>
-          <p className="text-sm text-[#9CA3AF]">
+          <p className="text-sm text-[#A1A1AA]">
             Structured reference articles spanning kernels, filesystems, shells, networking,
             security, packaging, and open-source governance — complete with bookmarks and depth
             controls.
@@ -119,15 +119,15 @@ export const LearnPage: React.FC = () => {
           <label htmlFor="atlas-search" className="sr-only">
             Filter Linux Atlas articles
           </label>
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#11151C] border border-[#232B3A] focus-within:border-[#3B82F6]">
-            <Search className="w-4 h-4 text-[#6B7280] shrink-0" />
+          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#101012] border border-[#27272A] focus-within:border-[#3B82F6]">
+            <Search className="w-4 h-4 text-[#71717A] shrink-0" />
             <input
               id="atlas-search"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter articles by topic or keyword..."
-              className="w-full bg-transparent text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
             />
           </div>
         </div>
@@ -142,7 +142,7 @@ export const LearnPage: React.FC = () => {
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             selectedCategory === 'All'
               ? 'bg-[#3B82F6] text-white'
-              : 'bg-[#11151C] text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#232B3A]'
+              : 'bg-[#101012] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#27272A]'
           }`}
         >
           All Categories ({ATLAS_ARTICLES.length})
@@ -154,7 +154,7 @@ export const LearnPage: React.FC = () => {
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             selectedCategory === 'Bookmarked'
               ? 'bg-[#8B5CF6] text-white'
-              : 'bg-[#11151C] text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#232B3A]'
+              : 'bg-[#101012] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#27272A]'
           }`}
         >
           Bookmarked ({state.bookmarkedAtlasIds.length})
@@ -168,7 +168,7 @@ export const LearnPage: React.FC = () => {
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               selectedCategory === cat
                 ? 'bg-[#3B82F6] text-white'
-                : 'bg-[#11151C] text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#232B3A]'
+                : 'bg-[#101012] text-[#A1A1AA] hover:text-[#FAFAFA] border border-[#27272A]'
             }`}
           >
             {cat}
@@ -179,17 +179,17 @@ export const LearnPage: React.FC = () => {
       {/* 3-Column Atlas Workbench: Article List | Main Reader | TOC & History */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
-        <aside className="lg:col-span-3 rounded-xl border border-[#232B3A] bg-[#11151C] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#232B3A] bg-[#0D1016] text-xs font-mono text-[#6B7280] flex items-center justify-between">
+        <aside className="lg:col-span-3 rounded-lg border border-[#27272A] bg-[#101012] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[#27272A] bg-[#0C0C0F] text-xs font-mono text-[#71717A] flex items-center justify-between">
             <span>Articles</span>
             <span className="tabular-nums">{filteredArticles.length}</span>
           </div>
           {filteredArticles.length === 0 ? (
-            <div className="p-5 text-xs text-[#9CA3AF]">
+            <div className="p-5 text-xs text-[#A1A1AA]">
               No articles match your filter. Try clearing the search box or switching to All Categories.
             </div>
           ) : (
-            <div className="divide-y divide-[#232B3A] max-h-[620px] overflow-y-auto">
+            <div className="divide-y divide-[#27272A] max-h-[620px] overflow-y-auto">
               {filteredArticles.map((art) => {
                 const active = art.id === activeArticle.id;
                 const saved = state.bookmarkedAtlasIds.includes(art.id);
@@ -199,16 +199,16 @@ export const LearnPage: React.FC = () => {
                     type="button"
                     onClick={() => openArticle(art.id)}
                     className={`w-full text-left p-3.5 transition-colors space-y-1 ${
-                      active ? 'bg-[#171C26]' : 'hover:bg-[#171C26]/50'
+                      active ? 'bg-[#18181B]' : 'hover:bg-[#18181B]/50'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#6B7280]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#71717A]">
                       <span>{art.category}</span>
                       {saved && <BookmarkCheck className="w-3.5 h-3.5 text-[#60A5FA]" />}
                     </div>
                     <div
                       className={`text-sm leading-snug ${
-                        active ? 'font-semibold text-[#F3F4F6]' : 'text-[#9CA3AF]'
+                        active ? 'font-semibold text-[#FAFAFA]' : 'text-[#A1A1AA]'
                       }`}
                     >
                       {art.title}
@@ -221,10 +221,10 @@ export const LearnPage: React.FC = () => {
         </aside>
 
         {/* Center Article Reader */}
-        <article className="lg:col-span-6 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 sm:p-8 space-y-6">
+        <article className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 sm:p-8 space-y-6">
           {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-mono text-[#6B7280]">
-            <Link to="/" className="hover:text-[#F3F4F6]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-mono text-[#71717A]">
+            <Link to="/" className="hover:text-[#FAFAFA]">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export const LearnPage: React.FC = () => {
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-mono text-[#6B7280]">
+              <span className="text-xs font-mono text-[#71717A]">
                 {activeArticle.category} · {activeArticle.readMinutes} min read
               </span>
               <button
@@ -244,21 +244,21 @@ export const LearnPage: React.FC = () => {
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                   isBookmarked
                     ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#60A5FA]'
-                    : 'bg-[#171C26] border-[#232B3A] text-[#9CA3AF] hover:text-[#F3F4F6]'
+                    : 'bg-[#18181B] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
                 {isBookmarked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
                 {isBookmarked ? 'Bookmarked' : 'Bookmark'}
               </button>
             </div>
-            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#F3F4F6]">
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#FAFAFA]">
               {activeArticle.title}
             </h2>
-            <p className="text-sm text-[#9CA3AF] leading-relaxed">{activeArticle.summary}</p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">{activeArticle.summary}</p>
           </div>
 
-          <div className="pb-5 border-b border-[#232B3A] flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-mono text-[#6B7280]">Explanation Depth</span>
+          <div className="pb-5 border-b border-[#27272A] flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-mono text-[#71717A]">Explanation Depth</span>
             <DepthSwitcher value={depth} onChange={setPreferredDepth} />
           </div>
 
@@ -272,14 +272,14 @@ export const LearnPage: React.FC = () => {
           >
             {depthData.sections.map((sec) => (
               <section key={sec.id} id={sec.id} className="space-y-3 scroll-mt-24">
-                <h3 className="text-lg font-semibold text-[#F3F4F6]">{sec.heading}</h3>
+                <h3 className="text-lg font-semibold text-[#FAFAFA]">{sec.heading}</h3>
                 {sec.body.map((para, i) => (
-                  <p key={i} className="text-sm sm:text-[15px] text-[#9CA3AF] leading-[1.7]">
+                  <p key={i} className="text-sm sm:text-[15px] text-[#A1A1AA] leading-[1.7]">
                     {para}
                   </p>
                 ))}
                 {sec.code && (
-                  <pre className="rounded-lg bg-[#0A0C10] border border-[#232B3A] p-4 text-xs font-mono text-[#60A5FA] overflow-x-auto leading-relaxed">
+                  <pre className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 text-xs font-mono text-[#60A5FA] overflow-x-auto leading-relaxed">
                     {sec.code}
                   </pre>
                 )}
@@ -288,9 +288,9 @@ export const LearnPage: React.FC = () => {
           </m.div>
 
           {/* Key Takeaways */}
-          <div className="rounded-lg bg-[#0A0C10] border border-[#232B3A] p-5 space-y-2.5">
+          <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-5 space-y-2.5">
             <h3 className="text-xs font-mono text-[#60A5FA]">Key Takeaways</h3>
-            <ul className="space-y-1.5 text-sm text-[#F3F4F6]">
+            <ul className="space-y-1.5 text-sm text-[#FAFAFA]">
               {activeArticle.keyTakeaways.map((kt) => (
                 <li key={kt} className="flex items-start gap-2">
                   <span className="text-[#3B82F6] font-mono">·</span>
@@ -301,8 +301,8 @@ export const LearnPage: React.FC = () => {
           </div>
 
           {/* Upstream Sources */}
-          <div className="pt-4 border-t border-[#232B3A] space-y-2 text-xs">
-            <h3 className="font-mono text-[#6B7280]">Upstream Reference Links</h3>
+          <div className="pt-4 border-t border-[#27272A] space-y-2 text-xs">
+            <h3 className="font-mono text-[#71717A]">Upstream Reference Links</h3>
             <div className="flex flex-wrap gap-3">
               {activeArticle.sourceIds.map((sid) => {
                 const src = SOURCE_BY_ID[sid];
@@ -325,8 +325,8 @@ export const LearnPage: React.FC = () => {
 
         {/* Right Column: Table of Contents, Related, Recently Viewed */}
         <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-24">
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-4 space-y-3">
-            <h3 className="text-xs font-mono text-[#6B7280]">On This Page</h3>
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-3">
+            <h3 className="text-xs font-mono text-[#71717A]">On This Page</h3>
             <ul className="space-y-2 text-xs">
               {activeArticle.toc.map((entry) => {
                 const isTocActive = activeSectionId === entry.id;
@@ -337,7 +337,7 @@ export const LearnPage: React.FC = () => {
                       className={`block pl-2.5 border-l-2 transition-colors ${
                         isTocActive
                           ? 'border-[#3B82F6] text-[#60A5FA] font-medium'
-                          : 'border-transparent text-[#9CA3AF] hover:text-[#60A5FA]'
+                          : 'border-transparent text-[#A1A1AA] hover:text-[#60A5FA]'
                       }`}
                     >
                       {entry.label}
@@ -348,8 +348,8 @@ export const LearnPage: React.FC = () => {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-4 space-y-3">
-            <h3 className="text-xs font-mono text-[#6B7280]">Related Articles</h3>
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-3">
+            <h3 className="text-xs font-mono text-[#71717A]">Related Articles</h3>
             <div className="space-y-2">
               {activeArticle.relatedIds.map((rid) => {
                 const rel = ATLAS_ARTICLES.find((a) => a.id === rid);
@@ -369,8 +369,8 @@ export const LearnPage: React.FC = () => {
           </div>
 
           {state.recentAtlasIds.length > 0 && (
-            <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-[#6B7280]">
+            <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-[#71717A]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>Recently Viewed</span>
               </div>
@@ -383,7 +383,7 @@ export const LearnPage: React.FC = () => {
                       key={rid}
                       type="button"
                       onClick={() => openArticle(rec.id)}
-                      className="w-full text-left text-xs text-[#9CA3AF] hover:text-[#F3F4F6] truncate"
+                      className="w-full text-left text-xs text-[#A1A1AA] hover:text-[#FAFAFA] truncate"
                     >
                       {rec.title}
                     </button>

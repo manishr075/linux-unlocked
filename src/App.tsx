@@ -59,7 +59,7 @@ const ScrollToTop: React.FC = () => {
 
 const RouteFallback: React.FC = () => (
   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center">
-    <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#232B3A] bg-[#11151C] text-xs font-mono text-[#9CA3AF]">
+    <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#27272A] bg-[#101012] text-xs font-mono text-[#A1A1AA]">
       <span className="w-3.5 h-3.5 rounded-full border-2 border-[#3B82F6]/30 border-t-[#60A5FA] animate-spin" />
       <span>Loading Linux Unlocked module...</span>
     </div>
@@ -74,7 +74,7 @@ export default function App() {
           <BrowserRouter>
             <ScrollToTop />
             <ScrollProgressRail />
-            <div className="min-h-screen flex flex-col bg-[#0A0C10] text-[#F3F4F6] antialiased selection:bg-[#3B82F6]/30 selection:text-white">
+            <div className="min-h-screen flex flex-col bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#3B82F6]/30 selection:text-white">
               <a
                 href="#main-content"
                 className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#3B82F6] focus:text-white focus:text-xs focus:font-medium"

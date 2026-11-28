@@ -17,14 +17,14 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={key++}
-          className="px-1.5 py-0.5 rounded bg-[#0A0C10] border border-[#232B3A] font-mono text-[12px] text-[#60A5FA]"
+          className="px-1.5 py-0.5 rounded bg-[#09090B] border border-[#27272A] font-mono text-[12px] text-[#60A5FA]"
         >
           {token.slice(1, -1)}
         </code>,
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
       nodes.push(
-        <strong key={key++} className="font-semibold text-[#F3F4F6]">
+        <strong key={key++} className="font-semibold text-[#FAFAFA]">
           {token.slice(2, -2)}
         </strong>,
       );
@@ -70,13 +70,13 @@ const CodeFence: React.FC<{ lang: string; code: string }> = ({ lang, code }) => 
   };
 
   return (
-    <div className="my-2 rounded-lg border border-[#232B3A] bg-[#0A0C10] overflow-hidden">
-      <div className="px-3 py-1.5 border-b border-[#232B3A] flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
+    <div className="my-2 rounded-lg border border-[#27272A] bg-[#09090B] overflow-hidden">
+      <div className="px-3 py-1.5 border-b border-[#27272A] flex items-center justify-between text-[11px] font-mono text-[#71717A]">
         <span>{lang || 'shell'}</span>
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1 text-[#9CA3AF] hover:text-[#F3F4F6]"
+          className="inline-flex items-center gap-1 text-[#A1A1AA] hover:text-[#FAFAFA]"
           aria-label="Copy code snippet"
         >
           {copied ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3" />}
@@ -125,7 +125,7 @@ export const SafeMarkdown: React.FC<{ content: string; className?: string }> = (
       const level = headingMatch[1].length;
       const headingClass =
         level <= 2
-          ? 'text-sm font-semibold text-[#F3F4F6] mt-3 mb-1'
+          ? 'text-sm font-semibold text-[#FAFAFA] mt-3 mb-1'
           : 'text-xs font-mono uppercase tracking-wide text-[#60A5FA] mt-2.5 mb-1';
       elements.push(
         <div key={blockKey++} className={headingClass}>
@@ -181,7 +181,7 @@ export const SafeMarkdown: React.FC<{ content: string; className?: string }> = (
       elements.push(
         <blockquote
           key={blockKey++}
-          className="my-2 border-l-2 border-[#3B82F6] pl-3 text-xs text-[#9CA3AF] italic"
+          className="my-2 border-l-2 border-[#3B82F6] pl-3 text-xs text-[#A1A1AA] italic"
         >
           {renderInline(quoteLines.join(' '))}
         </blockquote>,

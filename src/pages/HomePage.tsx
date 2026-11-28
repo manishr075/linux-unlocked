@@ -5,7 +5,6 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Compass,
   Cpu,
   Gamepad2,
   Layers,
@@ -13,7 +12,6 @@ import {
   Monitor,
   PackageCheck,
   Play,
-  Sparkles,
   Terminal,
   Zap,
 } from 'lucide-react';
@@ -27,7 +25,6 @@ import { useAppStore } from '../store/AppStoreContext';
 import { DistroEmblem } from '../components/SharedVisuals';
 import {
   EASE_EDITORIAL,
-  MagneticWrapper,
   RevealBlock,
   SpotlightCard,
 } from '../components/MotionPrimitives';
@@ -373,70 +370,52 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 pt-10 pb-8">
-      {/* SECTION 1: KINETIC HERO + 3D "INSIDE THE MACHINE" VISUALIZER */}
+      {/* HERO + 3D HARDWARE STAGE */}
       <section aria-labelledby="hero-heading" className="space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8 space-y-5">
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#232B3A] bg-[#11151C] text-xs font-mono text-[#60A5FA]"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-              <span>Precision Operating Systems Atlas · Interactive 3D Hardware & Sandbox</span>
-            </m.div>
+          <div className="lg:col-span-8 space-y-4">
+            <p className="text-xs font-mono text-[#71717A] tracking-wide">
+              Systems architecture · 3D hardware · interactive browser sandbox
+            </p>
 
             <m.h1
               id="hero-heading"
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.06, ease: EASE_EDITORIAL }}
-              className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.04] tracking-tight text-[#F3F4F6]"
+              transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+              className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.03] tracking-tight text-[#FAFAFA]"
             >
               Your computer.{' '}
-              <span className="bg-gradient-to-r from-[#60A5FA] via-[#93C5FD] to-[#A78BFA] bg-clip-text text-transparent">
-                Your freedom.
-              </span>
+              <span className="text-[#A1A1AA]">Your freedom.</span>
             </m.h1>
 
             <m.p
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.14, ease: EASE_EDITORIAL }}
-              className="text-base sm:text-lg text-[#9CA3AF] leading-relaxed max-w-2xl"
+              transition={{ duration: 0.45, delay: 0.06, ease: EASE_EDITORIAL }}
+              className="text-base sm:text-lg text-[#A1A1AA] leading-relaxed max-w-2xl"
             >
-              Understand how your machine works from silicon to desktop. Experience Linux safely in
-              your browser, compare distributions with honest trade-offs, and plan a zero-regret
-              switch.
+              Understand how your machine works from silicon to desktop. Try Linux safely in your
+              browser, compare distributions honestly, and plan a reversible switch.
             </m.p>
           </div>
 
-          <m.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2, ease: EASE_EDITORIAL }}
-            className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3"
-          >
-            <MagneticWrapper>
-              <Link
-                to="/discover"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white text-sm font-semibold transition-colors whitespace-nowrap shadow-lg shadow-[#3B82F6]/20"
-              >
-                <span>Explore Linux</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </MagneticWrapper>
-            <MagneticWrapper>
-              <Link
-                to="/experience"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-[#F3F4F6] text-sm font-semibold transition-colors whitespace-nowrap"
-              >
-                <Monitor className="w-4 h-4 text-[#60A5FA]" />
-                <span>Experience Linux</span>
-              </Link>
-            </MagneticWrapper>
-          </m.div>
+          <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2.5">
+            <Link
+              to="/discover"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              <span>Explore Linux</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/experience"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#101012] hover:bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#FAFAFA] text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              <Monitor className="w-4 h-4 text-[#A1A1AA]" />
+              <span>Experience Linux</span>
+            </Link>
+          </div>
         </div>
 
         <m.div
@@ -540,39 +519,31 @@ export const HomePage: React.FC = () => {
         </m.div>
       </section>
 
-      {/* SECTION 1B: WHY PEOPLE LOVE LINUX — INTERACTIVE SPOTLIGHT BENTO */}
+      {/* WHY LINUX */}
       <RevealBlock>
-        <section aria-labelledby="love-linux-heading" className="space-y-6 pt-4 border-t border-[#232B3A]">
+        <section aria-labelledby="love-linux-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-mono text-[#60A5FA]">00 · Why Switch to Linux</p>
-              <h2 id="love-linux-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-mono text-[#71717A]">Why Switch to Linux</p>
+              <h2 id="love-linux-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 A computer that waits on you — not the other way around
               </h2>
             </div>
             <Link
               to="/distributions#quiz"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#60A5FA] hover:underline whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A1A1AA] hover:text-[#FAFAFA] whitespace-nowrap transition-colors"
             >
               Find Your Match in 6 Questions <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            {/* Wide Interactive Desktop Look-Switcher Bento Card */}
-            <SpotlightCard
-              tilt
-              className="md:col-span-7 rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-6 flex flex-col justify-between gap-5"
-            >
+            {/* Wide Interactive Desktop Look-Switcher Card */}
+            <SpotlightCard className="md:col-span-7 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-6 flex flex-col justify-between gap-5">
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#60A5FA]">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Interchangeable Desktop Looks
-                  </span>
-                  <span className="text-[11px] font-mono text-[#6B7280]">
-                    {activeLookSpec.distro}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                  <span className="text-[#A1A1AA]">Interchangeable Desktop Looks</span>
+                  <span className="text-[#71717A]">{activeLookSpec.distro}</span>
                 </div>
                 <h3 className="text-xl font-semibold text-[#F3F4F6]">
                   Choose how your OS feels — from familiar to futuristic
@@ -665,45 +636,37 @@ export const HomePage: React.FC = () => {
               </div>
             </SpotlightCard>
 
-            {/* Right Stack of 2 High-Impact Cards */}
+            {/* Right Stack of 2 Editorial Cards */}
             <div className="md:col-span-5 grid grid-cols-1 gap-4">
-              <SpotlightCard
-                tilt
-                spotlightColor="rgba(16, 185, 129, 0.14)"
-                className="rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-5 flex flex-col justify-between gap-3"
-              >
-                <div className="flex items-center justify-between text-xs font-mono text-[#34D399]">
+              <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 flex flex-col justify-between gap-3">
+                <div className="flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
                   <span className="inline-flex items-center gap-1.5">
-                    <LockOpen className="w-3.5 h-3.5" />
-                    Zero Telemetry & Forced Reboots
+                    <LockOpen className="w-3.5 h-3.5 text-[#34D399]" />
+                    Zero Telemetry &amp; Forced Reboots
                   </span>
-                  <span>Ownership</span>
+                  <span className="text-[#71717A]">Ownership</span>
                 </div>
-                <h3 className="text-lg font-semibold text-[#F3F4F6]">
+                <h3 className="text-lg font-semibold text-[#FAFAFA]">
                   Updates apply cleanly while you keep working
                 </h3>
-                <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
                   No full-screen countdown interruptions, no baked-in start-menu ads, and no forced
                   cloud accounts. You decide when to update and when to reboot.
                 </p>
               </SpotlightCard>
 
-              <SpotlightCard
-                tilt
-                spotlightColor="rgba(139, 92, 246, 0.14)"
-                className="rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-5 flex flex-col justify-between gap-3"
-              >
-                <div className="flex items-center justify-between text-xs font-mono text-[#A78BFA]">
+              <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 flex flex-col justify-between gap-3">
+                <div className="flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
                   <span className="inline-flex items-center gap-1.5">
-                    <PackageCheck className="w-3.5 h-3.5" />
+                    <PackageCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
                     Signed Software Repositories
                   </span>
-                  <span>Flathub · APT · DNF</span>
+                  <span className="text-[#71717A]">Flathub · APT · DNF</span>
                 </div>
-                <h3 className="text-lg font-semibold text-[#F3F4F6]">
+                <h3 className="text-lg font-semibold text-[#FAFAFA]">
                   Install apps without hunting sketchy web installers
                 </h3>
-                <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
                   One cryptographic package center updates your browser, drivers, audio stack, and
                   developer tools together with verifiable signatures.
                 </p>
@@ -711,54 +674,45 @@ export const HomePage: React.FC = () => {
             </div>
 
             {/* Bottom 3-Column Feature Trio */}
-            <SpotlightCard
-              tilt
-              className="md:col-span-4 rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-5 space-y-2.5"
-            >
-              <div className="flex items-center gap-2 text-xs font-mono text-[#60A5FA]">
-                <Zap className="w-3.5 h-3.5" />
+            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                <Zap className="w-3.5 h-3.5 text-[#FAFAFA]" />
                 <span>Revives Aging Laptops</span>
               </div>
-              <h3 className="text-base font-semibold text-[#F3F4F6]">
+              <h3 className="text-base font-semibold text-[#FAFAFA]">
                 Lean memory footprint on 4–8 GB RAM
               </h3>
-              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              <p className="text-xs text-[#A1A1AA] leading-relaxed">
                 Lightweight desktops like XFCE and Cinnamon stay fast on 7+ year old laptops
                 instead of forcing premature hardware upgrades.
               </p>
             </SpotlightCard>
 
-            <SpotlightCard
-              tilt
-              className="md:col-span-4 rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-5 space-y-2.5"
-            >
-              <div className="flex items-center gap-2 text-xs font-mono text-[#60A5FA]">
-                <Cpu className="w-3.5 h-3.5" />
-                <span>Native Cloud & Dev Parity</span>
+            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                <Cpu className="w-3.5 h-3.5 text-[#FAFAFA]" />
+                <span>Native Cloud &amp; Dev Parity</span>
               </div>
-              <h3 className="text-base font-semibold text-[#F3F4F6]">
+              <h3 className="text-base font-semibold text-[#FAFAFA]">
                 Containers run natively — zero VM tax
               </h3>
-              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              <p className="text-xs text-[#A1A1AA] leading-relaxed">
                 Docker, Podman, compilers, and POSIX shells share the same kernel architecture as
                 production cloud servers.
               </p>
             </SpotlightCard>
 
-            <SpotlightCard
-              tilt
-              className="md:col-span-4 rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-5 space-y-2.5"
-            >
-              <div className="flex items-center gap-2 text-xs font-mono text-[#60A5FA]">
-                <Gamepad2 className="w-3.5 h-3.5" />
-                <span>Steam & Proton Momentum</span>
+            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                <Gamepad2 className="w-3.5 h-3.5 text-[#FAFAFA]" />
+                <span>Steam &amp; Proton Momentum</span>
               </div>
-              <h3 className="text-base font-semibold text-[#F3F4F6]">
+              <h3 className="text-base font-semibold text-[#FAFAFA]">
                 Honest gaming clarity before you leap
               </h3>
-              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              <p className="text-xs text-[#A1A1AA] leading-relaxed">
                 Thousands of Steam titles run via Proton — and we explicitly warn you about kernel
-                anti-cheat games & Adobe CC upfront.
+                anti-cheat games &amp; Adobe CC upfront.
               </p>
             </SpotlightCard>
           </div>
@@ -767,9 +721,9 @@ export const HomePage: React.FC = () => {
 
       {/* SECTION 2: THE KNOWLEDGE GAP (Asymmetrical Editorial Breakdown) */}
       <RevealBlock>
-        <section aria-labelledby="gap-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-4 border-t border-[#232B3A]">
+        <section aria-labelledby="gap-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-12 border-t border-[#27272A]">
           <div className="lg:col-span-4 space-y-3">
-            <p className="text-xs font-mono text-[#6B7280]">01 · Why Linux Feels Harder Than It Is</p>
+            <p className="text-xs font-mono text-[#71717A]">Why Linux Feels Harder Than It Is</p>
             <h2 id="gap-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
               Closing the five real barriers to understanding Linux
             </h2>
@@ -808,59 +762,56 @@ export const HomePage: React.FC = () => {
 
       {/* SECTION 3: WHAT IS LINUX? (Kernel vs Complete Distribution) */}
       <RevealBlock>
-        <section aria-labelledby="what-is-linux-heading" className="space-y-6 pt-4 border-t border-[#232B3A]">
+        <section aria-labelledby="what-is-linux-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-mono text-[#6B7280]">02 · Core Mental Model</p>
-              <h2 id="what-is-linux-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-mono text-[#71717A]">Core Mental Model</p>
+              <h2 id="what-is-linux-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 Linux Kernel vs. Linux Distribution
               </h2>
             </div>
             <Link
               to="/discover?module=what-is-linux"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#60A5FA] hover:underline whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A1A1AA] hover:text-[#FAFAFA] whitespace-nowrap transition-colors"
             >
               Read Module 01 <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <SpotlightCard className="rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-6 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-6 space-y-4">
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-[#60A5FA]">Ring 0 · Privileged Core</span>
-                <span className="text-[#6B7280]">kernel.org · GPLv2</span>
+                <span className="text-[#71717A]">kernel.org · GPLv2</span>
               </div>
-              <h3 className="text-xl font-semibold text-[#F3F4F6]">The Linux Kernel</h3>
-              <p className="text-sm text-[#9CA3AF] leading-relaxed">
+              <h3 className="text-xl font-semibold text-[#FAFAFA]">The Linux Kernel</h3>
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
                 One shared core program that talks directly to your CPU, RAM, NVMe drive, Wi-Fi card,
                 and GPU. It does not draw windows, taskbars, or web browsers on its own.
               </p>
-              <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs font-mono text-[#F3F4F6]">
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">CPU Scheduler</div>
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">Virtual Memory</div>
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">VFS & ext4 / Btrfs</div>
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">In-Tree Drivers</div>
+              <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs font-mono text-[#FAFAFA]">
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">CPU Scheduler</div>
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Virtual Memory</div>
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">VFS &amp; ext4 / Btrfs</div>
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">In-Tree Drivers</div>
               </div>
             </SpotlightCard>
 
-            <SpotlightCard
-              spotlightColor="rgba(139, 92, 246, 0.14)"
-              className="rounded-xl border border-[#232B3A] hover:border-[#354156] bg-[#11151C] p-6 space-y-4"
-            >
+            <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-6 space-y-4">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#A78BFA]">Ring 3 · Complete System</span>
-                <span className="text-[#6B7280]">Ubuntu · Fedora · Mint · Arch</span>
+                <span className="text-[#D4D4D8]">Ring 3 · Complete System</span>
+                <span className="text-[#71717A]">Ubuntu · Fedora · Mint · Arch</span>
               </div>
-              <h3 className="text-xl font-semibold text-[#F3F4F6]">A Linux Distribution</h3>
-              <p className="text-sm text-[#9CA3AF] leading-relaxed">
+              <h3 className="text-xl font-semibold text-[#FAFAFA]">A Linux Distribution</h3>
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
                 A ready-to-install operating system combining the Linux kernel with user-space utilities,
                 a graphical desktop (GNOME, KDE, Cinnamon), an installer, and signed software repositories.
               </p>
-              <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs font-mono text-[#F3F4F6]">
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">Desktop Environment</div>
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">Package Manager</div>
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">systemd & Wayland</div>
-                <div className="p-2.5 rounded-md bg-[#0A0C10] border border-[#232B3A]">Pre-tested Defaults</div>
+              <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs font-mono text-[#FAFAFA]">
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Desktop Environment</div>
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Package Manager</div>
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">systemd &amp; Wayland</div>
+                <div className="p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">Pre-tested Defaults</div>
               </div>
             </SpotlightCard>
           </div>
@@ -869,10 +820,10 @@ export const HomePage: React.FC = () => {
 
       {/* SECTION 4: INSIDE THE MACHINE — INTERACTIVE 7-LAYER STACK WITH SIGNAL TRACING */}
       <RevealBlock>
-        <section aria-labelledby="stack-heading" className="space-y-6 pt-4 border-t border-[#232B3A]">
+        <section aria-labelledby="stack-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <p className="text-xs font-mono text-[#6B7280]">03 · Inside the Machine</p>
+            <div className="space-y-1.5">
+              <p className="text-xs font-mono text-[#71717A]">Inside the Machine</p>
               <h2 id="stack-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
                 Interactive 7-layer stack: trace open() from Ring 3 to NVMe DMA
               </h2>
@@ -960,9 +911,9 @@ export const HomePage: React.FC = () => {
 
       {/* SECTION 5: DISCOVER THE ECOSYSTEM (Tabular Matrix) */}
       <RevealBlock>
-        <section aria-labelledby="ecosystem-heading" className="space-y-5 pt-4 border-t border-[#232B3A]">
-          <div className="space-y-2">
-            <p className="text-xs font-mono text-[#6B7280]">04 · Ecosystem Architecture</p>
+        <section aria-labelledby="ecosystem-heading" className="space-y-5 pt-12 border-t border-[#27272A]">
+          <div className="space-y-1.5">
+            <p className="text-xs font-mono text-[#71717A]">Ecosystem Architecture</p>
             <h2 id="ecosystem-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
               How the pieces of the Linux ecosystem fit together
             </h2>
@@ -1002,10 +953,10 @@ export const HomePage: React.FC = () => {
 
       {/* SECTIONS 6 & 7: EXPERIENCE DESKTOP PREVIEW + LIVE MINI-TERMINAL */}
       <RevealBlock>
-        <section aria-labelledby="sandbox-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-[#232B3A]">
-          <SpotlightCard className="lg:col-span-5 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 flex flex-col justify-between gap-6">
+        <section aria-labelledby="sandbox-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-[#27272A]">
+          <SpotlightCard className="lg:col-span-5 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-6">
             <div className="space-y-3">
-              <p className="text-xs font-mono text-[#6B7280]">05 · Browser Desktop Simulator</p>
+              <p className="text-xs font-mono text-[#71717A]">Browser Desktop Simulator</p>
               <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-[#F3F4F6]">
                 Experience a Linux desktop without installing anything
               </h2>
@@ -1042,7 +993,7 @@ export const HomePage: React.FC = () => {
           <SpotlightCard className="lg:col-span-7 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 flex flex-col justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-mono text-[#6B7280]">06 · Live Safe Terminal Preview</p>
+                <p className="text-xs font-mono text-[#71717A]">Live Safe Terminal Preview</p>
                 <h2 className="font-display font-semibold text-2xl text-[#F3F4F6] mt-1">
                   Try real Linux commands right now
                 </h2>
@@ -1120,10 +1071,10 @@ export const HomePage: React.FC = () => {
 
       {/* SECTION 8: FIND YOUR DISTRIBUTION (Quick 4-Goal Matcher) */}
       <RevealBlock>
-        <section aria-labelledby="distro-matcher-heading" className="space-y-6 pt-4 border-t border-[#232B3A]">
+        <section aria-labelledby="distro-matcher-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <p className="text-xs font-mono text-[#6B7280]">07 · Choose Without Guesswork</p>
+            <div className="space-y-1.5">
+              <p className="text-xs font-mono text-[#71717A]">Choose Without Guesswork</p>
               <h2 id="distro-matcher-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
                 Quick distribution matcher by goal
               </h2>
@@ -1173,8 +1124,7 @@ export const HomePage: React.FC = () => {
                 return (
                   <SpotlightCard
                     key={distro.id}
-                    tilt
-                    className="p-4 rounded-lg bg-[#0A0C10] border border-[#232B3A] hover:border-[#354156] flex items-start justify-between gap-4"
+                    className="p-4 rounded-lg bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] flex items-start justify-between gap-4"
                   >
                     <div className="flex items-start gap-3">
                       <DistroEmblem id={distro.id} size={36} />
@@ -1202,10 +1152,10 @@ export const HomePage: React.FC = () => {
 
       {/* SECTIONS 9 & 10: COMPATIBILITY PREVIEW + 4-STAGE MIGRATION ROADMAP */}
       <RevealBlock>
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-[#232B3A]">
-          <SpotlightCard className="lg:col-span-6 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 flex flex-col justify-between gap-5">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-[#27272A]">
+          <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2">
-              <p className="text-xs font-mono text-[#6B7280]">08 · Honest Hardware & App Evidence</p>
+              <p className="text-xs font-mono text-[#71717A]">Honest Hardware &amp; App Evidence</p>
               <h2 className="font-display font-semibold text-2xl text-[#F3F4F6]">
                 Verify compatibility before you switch
               </h2>
@@ -1250,9 +1200,9 @@ export const HomePage: React.FC = () => {
             </Link>
           </SpotlightCard>
 
-          <SpotlightCard className="lg:col-span-6 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 flex flex-col justify-between gap-5">
+          <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2">
-              <p className="text-xs font-mono text-[#6B7280]">09 · Backup-First Switching</p>
+              <p className="text-xs font-mono text-[#71717A]">Backup-First Switching</p>
               <h2 className="font-display font-semibold text-2xl text-[#F3F4F6]">
                 Four safe stages to migrate with confidence
               </h2>
@@ -1293,17 +1243,17 @@ export const HomePage: React.FC = () => {
 
       {/* SECTION 11: LINUX ATLAS CURATED ENTRY POINTS */}
       <RevealBlock>
-        <section aria-labelledby="atlas-preview-heading" className="space-y-6 pt-4 border-t border-[#232B3A]">
+        <section aria-labelledby="atlas-preview-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <p className="text-xs font-mono text-[#6B7280]">10 · Structured Knowledge Library</p>
-              <h2 id="atlas-preview-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
+            <div className="space-y-1.5">
+              <p className="text-xs font-mono text-[#71717A]">Structured Knowledge Library</p>
+              <h2 id="atlas-preview-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 Explore the Linux Atlas across 14 technical domains
               </h2>
             </div>
             <Link
               to="/learn"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#60A5FA] hover:underline whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A1A1AA] hover:text-[#FAFAFA] whitespace-nowrap transition-colors"
             >
               Browse All 14 Categories <ArrowRight className="w-4 h-4" />
             </Link>
@@ -1313,23 +1263,22 @@ export const HomePage: React.FC = () => {
             {ATLAS_FEATURED_PREVIEWS.map((article) => (
               <SpotlightCard
                 key={article.id}
-                tilt
-                className="rounded-xl border border-[#232B3A] bg-[#11151C] hover:border-[#354156]"
+                className="rounded-lg border border-[#27272A] bg-[#101012] hover:border-[#3F3F46]"
               >
                 <Link
                   to={`/learn?article=${article.id}`}
                   className="group p-5 h-full flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
-                    <div className="text-xs font-mono text-[#6B7280]">
+                    <div className="text-xs font-mono text-[#71717A]">
                       {article.category} · {article.readMinutes} min
                     </div>
-                    <h3 className="text-base font-semibold text-[#F3F4F6] group-hover:text-[#60A5FA] transition-colors">
+                    <h3 className="text-base font-semibold text-[#FAFAFA] group-hover:text-white transition-colors">
                       {article.title}
                     </h3>
-                    <p className="text-xs text-[#9CA3AF] leading-relaxed">{article.summary}</p>
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">{article.summary}</p>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#60A5FA]">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] group-hover:text-[#FAFAFA] transition-colors">
                     Read article <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
@@ -1339,43 +1288,36 @@ export const HomePage: React.FC = () => {
         </section>
       </RevealBlock>
 
-      {/* SECTION 12: FINAL CALL TO ACTION */}
+      {/* FINAL CALL TO ACTION */}
       <RevealBlock>
-        <SpotlightCard className="rounded-xl border border-[#232B3A] bg-[#11151C] p-8 sm:p-10">
-          <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <div className="flex items-center gap-3 text-xs font-mono text-[#6B7280]">
-                <Compass className="w-4 h-4 text-[#60A5FA]" />
-                <span>Begin your self-paced journey</span>
-              </div>
-              <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#F3F4F6]">
-                Ready to demystify the machine in front of you?
-              </h2>
-              <p className="text-sm text-[#9CA3AF]">
-                Start with our 12-module Discover track, test commands in the safe browser sandbox, or
-                inspect every upstream citation in our Source Registry.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <MagneticWrapper>
-                <Link
-                  to="/discover"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white text-sm font-semibold transition-colors whitespace-nowrap"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  Start Module 01
-                </Link>
-              </MagneticWrapper>
-              <Link
-                to="/sources"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-[#F3F4F6] text-sm font-semibold transition-colors whitespace-nowrap"
-              >
-                <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
-                View Source Registry
-              </Link>
-            </div>
-          </section>
-        </SpotlightCard>
+        <section className="pt-12 border-t border-[#27272A] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-xs font-mono text-[#71717A]">Self-paced documentation &amp; labs</p>
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+              Ready to inspect how the machine really works?
+            </h2>
+            <p className="text-sm text-[#A1A1AA]">
+              Start with our 12-module Discover track, run commands in the isolated terminal, or
+              review upstream citations in the Source Registry.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link
+              to="/discover"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              <BookOpen className="w-4 h-4" />
+              Start Module 01
+            </Link>
+            <Link
+              to="/sources"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#101012] hover:bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#FAFAFA] text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+              View Source Registry
+            </Link>
+          </div>
+        </section>
       </RevealBlock>
     </div>
   );

@@ -2,15 +2,15 @@
 @import "./styles/tokens.css";
 
 @theme {
-  --color-canvas: #0A0C10;
-  --color-surface: #11151C;
-  --color-elevated: #171C26;
-  --color-subtle: #232B3A;
-  --color-active: #354156;
+  --color-canvas: #09090B;
+  --color-surface: #101012;
+  --color-elevated: #18181B;
+  --color-subtle: #27272A;
+  --color-active: #3F3F46;
   --color-kernel: #3B82F6;
   --color-kernel-light: #60A5FA;
-  --color-userspace: #8B5CF6;
-  --color-userspace-light: #A78BFA;
+  --color-userspace: #A1A1AA;
+  --color-userspace-light: #D4D4D8;
 }
 
 @layer base {
@@ -84,38 +84,12 @@
   background: var(--border-active);
 }
 
-/* Technical blueprint subtle grid */
+/* Hairline technical grid */
 .cad-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(35, 43, 58, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(35, 43, 58, 0.35) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-/* Precision cursor-tracked spotlight card border shimmer */
-.spotlight-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    320px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(96, 165, 250, 0.45),
-    transparent 60%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 280ms ease;
-  pointer-events: none;
-}
-
-.spotlight-card:hover::before {
-  opacity: 1;
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 /* Print styles for Migration Plan & Atlas */

@@ -18,7 +18,7 @@ export const DepthSwitcher: React.FC<{
     <div
       role="group"
       aria-label="Explanation depth level"
-      className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0A0C10] border border-[#232B3A]"
+      className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#09090B] border border-[#27272A]"
     >
       {levels.map((lvl) => {
         const active = value === lvl.id;
@@ -29,7 +29,7 @@ export const DepthSwitcher: React.FC<{
             aria-pressed={active}
             onClick={() => onChange(lvl.id)}
             className={`relative px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              active ? 'text-white' : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+              active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
             }`}
           >
             {active && (
@@ -95,13 +95,13 @@ export const QuickAiExplainButton: React.FC<{
         type="button"
         onClick={() => void handleExplain()}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] hover:border-[#60A5FA]/60 text-[#F3F4F6] transition-colors whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] hover:border-[#60A5FA]/60 text-[#FAFAFA] transition-colors whitespace-nowrap"
       >
         <Zap className="w-3.5 h-3.5 text-[#60A5FA]" />
         {loading ? 'Explaining...' : label}
       </button>
       {answer && (
-        <div className="p-3.5 rounded-lg bg-[#0A0C10] border border-[#354156] text-xs text-[#F3F4F6] leading-relaxed">
+        <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#3F3F46] text-xs text-[#FAFAFA] leading-relaxed">
           <div className="font-mono text-[10px] text-[#60A5FA] mb-1.5">
             Fast Explainer · gemini-3.1-flash-lite
           </div>
@@ -125,7 +125,7 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
     case 'ubuntu':
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#F97316" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#F97316" strokeWidth="1.25" />
           <circle cx="18" cy="18" r="8" stroke="#F97316" strokeWidth="2.4" />
           <circle cx="18" cy="8.5" r="2.5" fill="#F97316" />
           <circle cx="10" cy="23" r="2.5" fill="#F97316" />
@@ -135,7 +135,7 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
     case 'fedora':
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#3B82F6" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#3B82F6" strokeWidth="1.25" />
           <path
             d="M21 10.5C18.5 10.5 17 12.2 17 15V22C17 24.5 15.2 26 13 26C11.2 26 10 24.8 10 23.2C10 21.5 11.4 20.5 13.5 20.5H23"
             stroke="#60A5FA"
@@ -148,7 +148,7 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
     case 'linux-mint':
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#10B981" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#10B981" strokeWidth="1.25" />
           <path
             d="M9 11V22C9 24.8 11.2 27 14 27H25V16C25 13.2 22.8 11 20 11H9Z"
             stroke="#10B981"
@@ -160,7 +160,7 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
     case 'debian':
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#EC4899" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#EC4899" strokeWidth="1.25" />
           <path
             d="M22 25C16 26.5 11 22.5 11 17C11 12 15 9 19.5 9.5C23.5 10 26 13 25.5 16.8C25 20 22 21.8 19 21.2C16.5 20.7 15.3 18.5 16.2 16.3C17 14.5 19.2 14.2 20.5 15.5"
             stroke="#F472B6"
@@ -172,14 +172,14 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
     case 'arch-linux':
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#8B5CF6" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#8B5CF6" strokeWidth="1.25" />
           <path d="M18 8L27 27L21.5 24.5C20.5 22 19.5 21 18 21C16.5 21 15.5 22 14.5 24.5L9 27L18 8Z" stroke="#A78BFA" strokeWidth="2" strokeLinejoin="round" />
         </svg>
       );
     case 'opensuse':
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#22C55E" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#22C55E" strokeWidth="1.25" />
           <path d="M10 21C12 14 20 11 26 14.5C23.5 18 20 20 15 20.5" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" />
           <circle cx="21" cy="15.5" r="1.8" fill="#4ADE80" />
           <path d="M11 24H25" stroke="#22C55E" strokeWidth="1.6" strokeLinecap="round" />
@@ -188,7 +188,7 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
     case 'pop-os':
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#06B6D4" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#06B6D4" strokeWidth="1.25" />
           <circle cx="15" cy="16" r="5" stroke="#06B6D4" strokeWidth="2.2" />
           <line x1="23.5" y1="11" x2="23.5" y2="20" stroke="#22D3EE" strokeWidth="2.4" strokeLinecap="round" />
           <circle cx="23.5" cy="24" r="1.6" fill="#22D3EE" />
@@ -197,7 +197,7 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
     default:
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect width="36" height="36" rx="8" fill="#171C26" stroke="#60A5FA" strokeWidth="1.25" />
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#60A5FA" strokeWidth="1.25" />
           <path d="M10 12H26L11 24H26" stroke="#60A5FA" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
@@ -313,7 +313,7 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
   const spec = diagramMap[type];
 
   return (
-    <figure className="rounded-lg border border-[#232B3A] bg-[#0A0C10] p-4 sm:p-5">
+    <figure className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 sm:p-5">
       <div className="space-y-2.5">
         {spec.nodes.map((node, idx) => (
           <m.div
@@ -330,17 +330,17 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
                 aria-hidden="true"
               />
               {idx < spec.nodes.length - 1 && (
-                <span className="w-px flex-1 bg-[#232B3A] mt-1.5" aria-hidden="true" />
+                <span className="w-px flex-1 bg-[#27272A] mt-1.5" aria-hidden="true" />
               )}
             </div>
-            <div className="flex-1 rounded-md border border-[#232B3A] group-hover:border-[#354156] bg-[#11151C] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors">
-              <span className="text-sm font-medium text-[#F3F4F6]">{node.label}</span>
-              <span className="text-xs font-mono text-[#9CA3AF]">{node.sub}</span>
+            <div className="flex-1 rounded-md border border-[#27272A] group-hover:border-[#3F3F46] bg-[#101012] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors">
+              <span className="text-sm font-medium text-[#FAFAFA]">{node.label}</span>
+              <span className="text-xs font-mono text-[#A1A1AA]">{node.sub}</span>
             </div>
           </m.div>
         ))}
       </div>
-      <figcaption className="mt-3 text-xs font-mono text-[#6B7280]">{spec.caption}</figcaption>
+      <figcaption className="mt-3 text-xs font-mono text-[#71717A]">{spec.caption}</figcaption>
     </figure>
   );
 };

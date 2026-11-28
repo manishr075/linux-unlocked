@@ -141,9 +141,9 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-2xl rounded-xl border border-[#354156] bg-[#11151C] shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl rounded-lg border border-[#3F3F46] bg-[#101012] shadow-2xl overflow-hidden"
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#232B3A]">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#27272A]">
           <Search className="w-4 h-4 text-[#60A5FA] shrink-0" />
           <input
             ref={inputRef}
@@ -155,13 +155,13 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             }}
             placeholder="Search lessons, Linux Atlas, distros, commands, hardware, or migration..."
             aria-label="Search across all 6 Linux Unlocked domains"
-            className="w-full bg-transparent text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:outline-none"
+            className="w-full bg-transparent text-sm text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search modal"
-            className="p-1.5 rounded-md text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#171C26]"
+            className="p-1.5 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -170,7 +170,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className="max-h-[65vh] overflow-y-auto p-4 space-y-5">
           {!query.trim() ? (
             <div className="space-y-4">
-              <p className="text-xs font-mono text-[#6B7280]">
+              <p className="text-xs font-mono text-[#71717A]">
                 Search across Discover, Linux Atlas, Distributions, Terminal, Compatibility & Migration
               </p>
               <div className="flex flex-wrap gap-2">
@@ -179,7 +179,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="px-3 py-1.5 text-xs font-mono rounded-md bg-[#171C26] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#232B3A] border border-[#232B3A] transition-colors"
+                    className="px-3 py-1.5 text-xs font-mono rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] border border-[#27272A] transition-colors"
                   >
                     {term}
                   </button>
@@ -187,24 +187,24 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               </div>
             </div>
           ) : !searchFn ? (
-            <div className="py-10 text-center text-xs font-mono text-[#9CA3AF]">
+            <div className="py-10 text-center text-xs font-mono text-[#A1A1AA]">
               Loading local search index...
             </div>
           ) : domainsWithHits.length === 0 ? (
             <div className="py-10 text-center space-y-2">
-              <p className="text-sm text-[#F3F4F6]">No results found for “{query}”.</p>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-sm text-[#FAFAFA]">No results found for “{query}”.</p>
+              <p className="text-xs text-[#71717A]">
                 Try terms like kernel, Wayland, Fedora, NVIDIA, BitLocker, grep, or Flatpak.
               </p>
             </div>
           ) : (
             domainsWithHits.map((domain) => (
               <div key={domain} className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-[#6B7280] px-1">
+                <div className="flex items-center justify-between text-xs font-mono text-[#71717A] px-1">
                   <span>{domain}</span>
                   <span className="tabular-nums">{grouped[domain].length}</span>
                 </div>
-                <div className="divide-y divide-[#232B3A] rounded-lg border border-[#232B3A] bg-[#0A0C10] overflow-hidden">
+                <div className="divide-y divide-[#27272A] rounded-lg border border-[#27272A] bg-[#09090B] overflow-hidden">
                   {grouped[domain].slice(0, 5).map((item) => {
                     const idx = runningFlatIndex++;
                     const isFocused = idx === safeActiveIdx;
@@ -215,24 +215,24 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         onClick={() => handleNavigate(item.route)}
                         onMouseEnter={() => setActiveIdx(idx)}
                         className={`w-full text-left px-3.5 py-2.5 transition-colors flex items-center justify-between gap-3 group ${
-                          isFocused ? 'bg-[#171C26]' : 'hover:bg-[#171C26]'
+                          isFocused ? 'bg-[#18181B]' : 'hover:bg-[#18181B]'
                         }`}
                       >
                         <div className="min-w-0">
                           <div
                             className={`text-sm font-medium truncate ${
-                              isFocused ? 'text-[#60A5FA]' : 'text-[#F3F4F6] group-hover:text-[#60A5FA]'
+                              isFocused ? 'text-[#60A5FA]' : 'text-[#FAFAFA] group-hover:text-[#60A5FA]'
                             }`}
                           >
                             {item.title}
                           </div>
-                          <div className="text-xs text-[#9CA3AF] truncate mt-0.5">
+                          <div className="text-xs text-[#A1A1AA] truncate mt-0.5">
                             {item.subtitle}
                           </div>
                         </div>
                         <ArrowRight
                           className={`w-4 h-4 shrink-0 ${
-                            isFocused ? 'text-[#60A5FA]' : 'text-[#6B7280] group-hover:text-[#60A5FA]'
+                            isFocused ? 'text-[#60A5FA]' : 'text-[#71717A] group-hover:text-[#60A5FA]'
                           }`}
                         />
                       </button>
@@ -244,7 +244,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           )}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-[#232B3A] bg-[#0D1016] flex items-center justify-between text-[11px] font-mono text-[#6B7280]">
+        <div className="px-4 py-2.5 border-t border-[#27272A] bg-[#0C0C0F] flex items-center justify-between text-[11px] font-mono text-[#71717A]">
           <span>↑/↓ navigate · Enter open · Esc close</span>
           <span>6 indexed domains · Lazy Fuse.js</span>
         </div>

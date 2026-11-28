@@ -36,12 +36,12 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0A0C10]/90 backdrop-blur-md border-b border-[#232B3A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+    <header className="sticky top-0 z-40 bg-[#09090B]/92 backdrop-blur-md border-b border-[#27272A]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-8">
+        {/* Brand Wordmark */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 text-[#F3F4F6] font-display font-bold text-lg tracking-tight whitespace-nowrap shrink-0 hover:text-[#60A5FA] transition-colors group"
+          className="inline-flex items-center gap-2.5 text-[#FAFAFA] font-display font-semibold text-base tracking-tight whitespace-nowrap shrink-0 hover:text-white transition-colors"
         >
           <svg
             width="22"
@@ -52,7 +52,7 @@ export const Header: React.FC = () => {
             className="shrink-0 transition-transform duration-200 group-hover:scale-105"
           >
             <rect x="2" y="2" width="20" height="20" rx="4" stroke="#3B82F6" strokeWidth="1.75" />
-            <path d="M7 9L11 12L7 15" stroke="#F3F4F6" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M7 9L11 12L7 15" stroke="#FAFAFA" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
             <line x1="12.5" y1="15" x2="17" y2="15" stroke="#60A5FA" strokeWidth="1.75" strokeLinecap="round" />
           </svg>
           <span>Linux Unlocked</span>
@@ -69,17 +69,17 @@ export const Header: React.FC = () => {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={`relative py-5 transition-colors whitespace-nowrap shrink-0 ${
-                  isActive ? 'text-[#F3F4F6]' : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+                className={`relative py-4 transition-colors whitespace-nowrap shrink-0 ${
+                  isActive ? 'text-[#FAFAFA]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <m.span
                     layoutId="header-nav-indicator"
-                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#3B82F6]"
+                    className="absolute bottom-0 left-0 right-0 h-px bg-[#FAFAFA]"
                   />
                 )}
               </NavLink>
@@ -95,11 +95,11 @@ export const Header: React.FC = () => {
             onMouseEnter={prefetchSearch}
             onFocus={prefetchSearch}
             aria-label="Open global search (Ctrl+K)"
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#F3F4F6] bg-[#171C26] hover:bg-[#232B3A] border border-[#232B3A] hover:border-[#354156] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Search className="w-3.5 h-3.5 text-[#60A5FA]" />
             <span>Search</span>
-            <kbd className="hidden sm:inline-block ml-1 text-[10px] font-mono text-[#9CA3AF] px-1.5 py-0.5 rounded bg-[#0A0C10] border border-[#232B3A]">
+            <kbd className="hidden sm:inline-block ml-1 text-[10px] font-mono text-[#A1A1AA] px-1.5 py-0.5 rounded bg-[#09090B] border border-[#27272A]">
               ⌘K
             </kbd>
           </button>
@@ -111,7 +111,7 @@ export const Header: React.FC = () => {
             }
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#232B3A] bg-[#11151C] text-[#F3F4F6] hover:bg-[#171C26]"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#27272A] bg-[#101012] text-[#FAFAFA] hover:bg-[#18181B]"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -122,7 +122,7 @@ export const Header: React.FC = () => {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#232B3A] bg-[#11151C] px-4 py-4"
+          className="md:hidden border-t border-[#27272A] bg-[#101012] px-4 py-4"
         >
           <div className="grid grid-cols-2 gap-2">
             {ALL_MOBILE_LINKS.map((item) => {
@@ -135,7 +135,7 @@ export const Header: React.FC = () => {
                   className={`px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     active
                       ? 'bg-[#3B82F6] text-white'
-                      : 'bg-[#171C26] text-[#9CA3AF] hover:text-[#F3F4F6]'
+                      : 'bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
                   {item.label}

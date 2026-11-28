@@ -205,10 +205,10 @@ export const MigrationPage: React.FC = () => {
         <p className="text-xs font-mono uppercase tracking-wider text-[#60A5FA]">
           8-Step Migration Planner · Persisted Locally
         </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F3F4F6]">
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
           Plan a Safe, Zero-Regret Transition to Linux
         </h1>
-        <p className="text-sm sm:text-base text-[#9CA3AF] max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-[#A1A1AA] max-w-3xl leading-relaxed">
           Work through hardware checks, software blockers, offline backups, and installation paths at your
           own pace. Export a clean Markdown checklist or print your plan before touching any disk partition.
         </p>
@@ -217,14 +217,14 @@ export const MigrationPage: React.FC = () => {
       {/* Mandatory Prominent Safety Warning Banner */}
       <aside
         aria-label="Migration safety warning"
-        className="rounded-xl border border-[#F59E0B]/50 bg-[#F59E0B]/10 p-5 flex items-start gap-3.5"
+        className="rounded-lg border border-[#F59E0B]/50 bg-[#F59E0B]/10 p-5 flex items-start gap-3.5"
       >
         <ShieldAlert className="w-6 h-6 text-[#F59E0B] shrink-0 mt-0.5" aria-hidden="true" />
         <div className="space-y-1">
-          <h2 className="text-sm font-semibold text-[#F3F4F6]">
+          <h2 className="text-sm font-semibold text-[#FAFAFA]">
             Safety First: Partitioning & OS Installation Carry Real Data-Loss Risk
           </h2>
-          <p className="text-xs sm:text-sm text-[#F3F4F6]/90 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#FAFAFA]/90 leading-relaxed">
             Never install or resize partitions without verified offline backups (physically unplugged before
             installing) and your Windows BitLocker recovery key if dual-booting. Always test Wi-Fi, audio,
             display scaling, and sleep inside a zero-risk <strong>Live USB</strong> session first.
@@ -250,8 +250,8 @@ export const MigrationPage: React.FC = () => {
                 active
                   ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
                   : completed
-                    ? 'bg-[#171C26] border-[#354156] text-[#F3F4F6]'
-                    : 'bg-[#11151C] border-[#232B3A] text-[#9CA3AF] hover:border-[#354156]'
+                    ? 'bg-[#18181B] border-[#3F3F46] text-[#FAFAFA]'
+                    : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
               }`}
             >
               <div className="text-[10px] font-mono opacity-80">STEP 0{step.num}</div>
@@ -264,22 +264,22 @@ export const MigrationPage: React.FC = () => {
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Step Content Panel */}
-        <section className="lg:col-span-8 rounded-xl border border-[#232B3A] bg-[#11151C] p-6 sm:p-8 space-y-6">
+        <section className="lg:col-span-8 rounded-lg border border-[#27272A] bg-[#101012] p-6 sm:p-8 space-y-6">
           {/* STEP 1 */}
           {plan.currentStep === 1 && (
             <div className="space-y-6">
               <div>
                 <div className="text-xs font-mono text-[#60A5FA]">STEP 01 OF 08</div>
-                <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                   Current Operating System & Primary Goals
                 </h2>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                   Identify where you are migrating from so checklists include relevant steps (such as BitLocker or Fast Startup on Windows).
                 </p>
               </div>
 
               <fieldset className="space-y-2.5">
-                <legend className="text-xs font-mono uppercase text-[#9CA3AF] block">
+                <legend className="text-xs font-mono uppercase text-[#A1A1AA] block">
                   Current Operating System
                 </legend>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -291,8 +291,8 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.currentOs === os}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.currentOs === os
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#F3F4F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] text-[#9CA3AF] hover:border-[#354156]'
+                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
                       {os}
@@ -302,7 +302,7 @@ export const MigrationPage: React.FC = () => {
               </fieldset>
 
               <fieldset className="space-y-2.5">
-                <legend className="text-xs font-mono uppercase text-[#9CA3AF] block">
+                <legend className="text-xs font-mono uppercase text-[#A1A1AA] block">
                   Primary Daily Workflow
                 </legend>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -314,8 +314,8 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.primaryWorkflow === wf}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.primaryWorkflow === wf
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#F3F4F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] text-[#9CA3AF] hover:border-[#354156]'
+                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
                       {wf}
@@ -331,16 +331,16 @@ export const MigrationPage: React.FC = () => {
             <div className="space-y-6">
               <div>
                 <div className="text-xs font-mono text-[#60A5FA]">STEP 02 OF 08</div>
-                <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                   Hardware & Driver Profile
                 </h2>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                   Graphics and Wi-Fi chipsets account for the majority of first-day driver differences on Linux.
                 </p>
               </div>
 
               <fieldset className="space-y-2.5">
-                <legend className="text-xs font-mono uppercase text-[#9CA3AF] block">Form Factor</legend>
+                <legend className="text-xs font-mono uppercase text-[#A1A1AA] block">Form Factor</legend>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {FORM_FACTORS.map((ff) => (
                     <button
@@ -350,8 +350,8 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.hardwareFormFactor === ff}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.hardwareFormFactor === ff
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#F3F4F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] text-[#9CA3AF] hover:border-[#354156]'
+                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
                       {ff}
@@ -361,7 +361,7 @@ export const MigrationPage: React.FC = () => {
               </fieldset>
 
               <fieldset className="space-y-2.5">
-                <legend className="text-xs font-mono uppercase text-[#9CA3AF] block">Graphics Processor (GPU)</legend>
+                <legend className="text-xs font-mono uppercase text-[#A1A1AA] block">Graphics Processor (GPU)</legend>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {GPU_OPTIONS.map((gpu) => (
                     <button
@@ -371,8 +371,8 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.gpuVendor === gpu}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.gpuVendor === gpu
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#F3F4F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] text-[#9CA3AF] hover:border-[#354156]'
+                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
                       {gpu}
@@ -382,7 +382,7 @@ export const MigrationPage: React.FC = () => {
               </fieldset>
 
               <fieldset className="space-y-2.5">
-                <legend className="text-xs font-mono uppercase text-[#9CA3AF] block">Wi-Fi Chipset</legend>
+                <legend className="text-xs font-mono uppercase text-[#A1A1AA] block">Wi-Fi Chipset</legend>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {WIFI_OPTIONS.map((wifi) => (
                     <button
@@ -392,8 +392,8 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.wifiChipset === wifi}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.wifiChipset === wifi
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#F3F4F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] text-[#9CA3AF] hover:border-[#354156]'
+                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
                       {wifi}
@@ -403,23 +403,23 @@ export const MigrationPage: React.FC = () => {
               </fieldset>
 
               {/* Contextual Hardware Advisory */}
-              <div className="rounded-lg border border-[#354156] bg-[#0A0C10] p-4 text-xs text-[#9CA3AF] space-y-1.5">
+              <div className="rounded-lg border border-[#3F3F46] bg-[#09090B] p-4 text-xs text-[#A1A1AA] space-y-1.5">
                 <div className="font-mono text-[#60A5FA] uppercase">Hardware Advisory</div>
                 {plan.gpuVendor === 'NVIDIA GeForce / RTX' && (
                   <p>
-                    <strong className="text-[#F3F4F6]">NVIDIA note:</strong> Pop!_OS offers a dedicated NVIDIA ISO;
+                    <strong className="text-[#FAFAFA]">NVIDIA note:</strong> Pop!_OS offers a dedicated NVIDIA ISO;
                     on Ubuntu/Mint use Additional Drivers, and on Fedora enable RPM Fusion for proprietary/open-kernel NVIDIA drivers.
                   </p>
                 )}
                 {plan.gpuVendor === 'Apple Silicon / Unknown' && (
                   <p>
-                    <strong className="text-[#F3F4F6]">Apple Silicon note:</strong> Standard x86_64 Linux ISOs will not
+                    <strong className="text-[#FAFAFA]">Apple Silicon note:</strong> Standard x86_64 Linux ISOs will not
                     boot on M1/M2/M3 Macs — investigate Fedora Asahi Remix or run ARM64 Linux inside a UTM virtual machine.
                   </p>
                 )}
                 {(plan.gpuVendor === 'AMD Radeon' || plan.gpuVendor === 'Intel Integrated / Arc') && (
                   <p>
-                    <strong className="text-[#F3F4F6]">Open-source GPU advantage:</strong> AMD (<code className="font-mono">amdgpu</code>) and
+                    <strong className="text-[#FAFAFA]">Open-source GPU advantage:</strong> AMD (<code className="font-mono">amdgpu</code>) and
                     Intel (<code className="font-mono">i915/xe</code>) drivers are built directly into the Linux kernel with zero manual installer required.
                   </p>
                 )}
@@ -438,10 +438,10 @@ export const MigrationPage: React.FC = () => {
             <div className="space-y-5">
               <div>
                 <div className="text-xs font-mono text-[#60A5FA]">STEP 03 OF 08</div>
-                <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                   Software Inventory & Honest Trade-Off Review
                 </h2>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                   Check every tool category you rely on weekly. Real blockers (Adobe CC, Excel VBA macros, kernel anti-cheat) are flagged explicitly.
                 </p>
               </div>
@@ -455,8 +455,8 @@ export const MigrationPage: React.FC = () => {
                       key={item.id}
                       className={`rounded-lg border p-4 transition-colors ${
                         checked
-                          ? 'bg-[#171C26] border-[#3B82F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] hover:border-[#354156]'
+                          ? 'bg-[#18181B] border-[#3B82F6]'
+                          : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -469,7 +469,7 @@ export const MigrationPage: React.FC = () => {
                         />
                         <label htmlFor={inputId} className="flex-1 space-y-1 cursor-pointer">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-sm font-medium text-[#F3F4F6]">{item.name}</span>
+                            <span className="text-sm font-medium text-[#FAFAFA]">{item.name}</span>
                             <span
                               className={`text-xs font-mono ${
                                 item.linuxStatus === 'Blocker / Trade-off'
@@ -485,7 +485,7 @@ export const MigrationPage: React.FC = () => {
                           <div className="text-xs text-[#60A5FA]">
                             Linux path: {item.alternative}
                           </div>
-                          <p className="text-xs text-[#9CA3AF] leading-relaxed">{item.honestNote}</p>
+                          <p className="text-xs text-[#A1A1AA] leading-relaxed">{item.honestNote}</p>
                         </label>
                       </div>
                     </div>
@@ -500,10 +500,10 @@ export const MigrationPage: React.FC = () => {
             <div className="space-y-5">
               <div>
                 <div className="text-xs font-mono text-[#60A5FA]">STEP 04 OF 08</div>
-                <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                   Select Target Linux Distribution
                 </h2>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                   Pick the distribution you plan to test on a Live USB first. Your selection syncs with the Distribution Explorer.
                 </p>
               </div>
@@ -520,19 +520,19 @@ export const MigrationPage: React.FC = () => {
                       className={`text-left p-4 rounded-lg border transition-colors space-y-2 ${
                         selected
                           ? 'bg-[#3B82F6]/15 border-[#3B82F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] hover:border-[#354156]'
+                          : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <DistroEmblem id={distro.id} size={32} />
                         <div>
-                          <div className="text-sm font-semibold text-[#F3F4F6]">{distro.name}</div>
-                          <div className="text-[11px] font-mono text-[#9CA3AF]">
+                          <div className="text-sm font-semibold text-[#FAFAFA]">{distro.name}</div>
+                          <div className="text-[11px] font-mono text-[#A1A1AA]">
                             {distro.difficulty} · {distro.desktopEnvironments[0]}
                           </div>
                         </div>
                       </div>
-                      <p className="text-xs text-[#9CA3AF] leading-relaxed">{distro.tagline}</p>
+                      <p className="text-xs text-[#A1A1AA] leading-relaxed">{distro.tagline}</p>
                     </button>
                   );
                 })}
@@ -545,10 +545,10 @@ export const MigrationPage: React.FC = () => {
             <div className="space-y-5">
               <div>
                 <div className="text-xs font-mono text-[#60A5FA]">STEP 05 OF 08</div>
-                <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                   Backup & Recovery Checklist ({backupsDone}/{BACKUP_CHECKLIST_ITEMS.length})
                 </h2>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                   Complete every critical safeguard before resizing partitions or running an OS installer.
                 </p>
               </div>
@@ -563,7 +563,7 @@ export const MigrationPage: React.FC = () => {
                       className={`rounded-lg border p-4 transition-colors ${
                         checked
                           ? 'bg-[#10B981]/10 border-[#10B981]/50'
-                          : 'bg-[#0A0C10] border-[#232B3A] hover:border-[#354156]'
+                          : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -575,13 +575,13 @@ export const MigrationPage: React.FC = () => {
                           className="mt-1 accent-[#10B981]"
                         />
                         <label htmlFor={inputId} className="flex-1 space-y-1 cursor-pointer">
-                          <div className="text-sm font-medium text-[#F3F4F6] flex flex-wrap items-center gap-2">
+                          <div className="text-sm font-medium text-[#FAFAFA] flex flex-wrap items-center gap-2">
                             <span>{item.title}</span>
                             {item.critical && (
                               <span className="text-[11px] font-mono text-[#F59E0B]">· CRITICAL</span>
                             )}
                           </div>
-                          <p className="text-xs text-[#9CA3AF] leading-relaxed">{item.detail}</p>
+                          <p className="text-xs text-[#A1A1AA] leading-relaxed">{item.detail}</p>
                         </label>
                       </div>
                     </div>
@@ -597,10 +597,10 @@ export const MigrationPage: React.FC = () => {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="text-xs font-mono text-[#60A5FA]">STEP 06 OF 08</div>
-                  <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                  <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                     Choose Your Installation Path
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                  <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                     No flash drive on hand? Choose the <strong>No-USB Partition Install</strong> method below alongside Live USB, VM, Dual Boot, or Clean Install.
                   </p>
                 </div>
@@ -611,7 +611,7 @@ export const MigrationPage: React.FC = () => {
                       setSimMediaOverride(null);
                       updateMigration({ installMethod: 'No-USB Partition Install' });
                     }}
-                    className="px-3 py-1.5 rounded-md bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-xs font-mono text-[#60A5FA] transition-colors shrink-0"
+                    className="px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-mono text-[#60A5FA] transition-colors shrink-0"
                   >
                     No USB? Use Partition Method
                   </button>
@@ -633,11 +633,11 @@ export const MigrationPage: React.FC = () => {
                       className={`w-full text-left rounded-lg border p-5 space-y-2.5 transition-colors ${
                         selected
                           ? 'bg-[#3B82F6]/15 border-[#3B82F6]'
-                          : 'bg-[#0A0C10] border-[#232B3A] hover:border-[#354156]'
+                          : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#F3F4F6]">{opt.title}</span>
+                        <span className="text-sm font-semibold text-[#FAFAFA]">{opt.title}</span>
                         <span
                           className={`text-xs font-mono ${
                             opt.riskLevel === 'Zero Disk Risk'
@@ -650,11 +650,11 @@ export const MigrationPage: React.FC = () => {
                           {opt.riskLevel}
                         </span>
                       </div>
-                      <p className="text-xs text-[#9CA3AF]">{opt.bestFor}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#232B3A] text-xs">
+                      <p className="text-xs text-[#A1A1AA]">{opt.bestFor}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#27272A] text-xs">
                         <div>
                           <div className="font-mono text-[10px] uppercase text-[#34D399] mb-1">Advantages</div>
-                          <ul className="space-y-1 text-[#9CA3AF]">
+                          <ul className="space-y-1 text-[#A1A1AA]">
                             {opt.pros.map((p) => (
                               <li key={p}>• {p}</li>
                             ))}
@@ -662,7 +662,7 @@ export const MigrationPage: React.FC = () => {
                         </div>
                         <div>
                           <div className="font-mono text-[10px] uppercase text-[#F59E0B] mb-1">Watch Out For</div>
-                          <ul className="space-y-1 text-[#9CA3AF]">
+                          <ul className="space-y-1 text-[#A1A1AA]">
                             {opt.cons.map((c) => (
                               <li key={c}>• {c}</li>
                             ))}
@@ -675,19 +675,19 @@ export const MigrationPage: React.FC = () => {
               </div>
 
               {/* Interactive Disk & Partition Layout Visualizer */}
-              <div className="rounded-lg border border-[#232B3A] bg-[#0A0C10] p-4 space-y-3">
+              <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 space-y-3">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="inline-flex items-center gap-1.5 text-[#60A5FA]">
                     <HardDrive className="w-3.5 h-3.5" />
                     Simulated Disk Layout ({plan.installMethod})
                   </span>
-                  <span className="text-[#6B7280]">GPT · UEFI</span>
+                  <span className="text-[#71717A]">GPT · UEFI</span>
                 </div>
                 <div className="flex flex-wrap sm:flex-nowrap gap-2 text-[11px] font-mono">
                   {plan.installMethod === 'Live USB' && (
                     <>
-                      <div className="flex-[3] min-w-[140px] p-2.5 rounded border border-[#232B3A] bg-[#11151C] text-[#9CA3AF]">
-                        <div className="text-[#F3F4F6]">Internal SSD (Untouched)</div>
+                      <div className="flex-[3] min-w-[140px] p-2.5 rounded border border-[#27272A] bg-[#101012] text-[#A1A1AA]">
+                        <div className="text-[#FAFAFA]">Internal SSD (Untouched)</div>
                         <div className="text-[10px] mt-0.5">{plan.currentOs} stays intact</div>
                       </div>
                       <div className="flex-[1] min-w-[120px] p-2.5 rounded border border-[#10B981]/50 bg-[#10B981]/10 text-[#34D399]">
@@ -697,10 +697,10 @@ export const MigrationPage: React.FC = () => {
                     </>
                   )}
                   {plan.installMethod === 'Virtual Machine' && (
-                    <div className="w-full p-3 rounded border border-[#3B82F6]/50 bg-[#11151C] flex items-center justify-between gap-2">
+                    <div className="w-full p-3 rounded border border-[#3B82F6]/50 bg-[#101012] flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-[#F3F4F6]">{plan.currentOs} Host Disk (Untouched)</div>
-                        <div className="text-[10px] text-[#9CA3AF]">Snapshots reversible in 1 click</div>
+                        <div className="text-[#FAFAFA]">{plan.currentOs} Host Disk (Untouched)</div>
+                        <div className="text-[10px] text-[#A1A1AA]">Snapshots reversible in 1 click</div>
                       </div>
                       <div className="px-3 py-1.5 rounded border border-[#60A5FA]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
                         Virtual Disk (.vdi / .qcow2)
@@ -713,8 +713,8 @@ export const MigrationPage: React.FC = () => {
                         <div>/boot/efi</div>
                         <div className="text-[10px]">FAT32 · 512M</div>
                       </div>
-                      <div className="flex-[2] min-w-[120px] p-2 rounded border border-[#232B3A] bg-[#11151C] text-[#9CA3AF]">
-                        <div className="text-[#F3F4F6]">{plan.currentOs}</div>
+                      <div className="flex-[2] min-w-[120px] p-2 rounded border border-[#27272A] bg-[#101012] text-[#A1A1AA]">
+                        <div className="text-[#FAFAFA]">{plan.currentOs}</div>
                         <div className="text-[10px]">NTFS / OS (Shrunk)</div>
                       </div>
                       <div className="flex-[1] min-w-[125px] p-2 rounded border border-[#10B981]/50 bg-[#10B981]/10 text-[#34D399]">
@@ -722,7 +722,7 @@ export const MigrationPage: React.FC = () => {
                         <div className="text-[10px]">FAT32 · 8–12G (No USB)</div>
                       </div>
                       <div className="flex-[2] min-w-[130px] p-2 rounded border border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
-                        <div className="text-[#F3F4F6]">Linux Target /</div>
+                        <div className="text-[#FAFAFA]">Linux Target /</div>
                         <div className="text-[10px]">ext4 / Btrfs + zram</div>
                       </div>
                     </>
@@ -733,12 +733,12 @@ export const MigrationPage: React.FC = () => {
                         <div>/boot/efi</div>
                         <div className="text-[10px]">FAT32 · 512M</div>
                       </div>
-                      <div className="flex-[2] min-w-[130px] p-2 rounded border border-[#232B3A] bg-[#11151C] text-[#9CA3AF]">
-                        <div className="text-[#F3F4F6]">{plan.currentOs}</div>
+                      <div className="flex-[2] min-w-[130px] p-2 rounded border border-[#27272A] bg-[#101012] text-[#A1A1AA]">
+                        <div className="text-[#FAFAFA]">{plan.currentOs}</div>
                         <div className="text-[10px]">NTFS / APFS (Shrunk)</div>
                       </div>
                       <div className="flex-[2] min-w-[140px] p-2 rounded border border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
-                        <div className="text-[#F3F4F6]">Linux / & /home</div>
+                        <div className="text-[#FAFAFA]">Linux / & /home</div>
                         <div className="text-[10px]">ext4 / Btrfs + zram</div>
                       </div>
                     </>
@@ -761,25 +761,25 @@ export const MigrationPage: React.FC = () => {
                   )}
                 </div>
                 {plan.installMethod === 'No-USB Partition Install' && (
-                  <div className="mt-2 pt-3 border-t border-[#232B3A] space-y-2 text-xs text-[#9CA3AF]">
+                  <div className="mt-2 pt-3 border-t border-[#27272A] space-y-2 text-xs text-[#A1A1AA]">
                     <div className="font-mono text-[11px] uppercase text-[#10B981]">
                       5-Step No-USB Partition &amp; Formatting Sequence
                     </div>
                     <ol className="space-y-1.5 list-decimal list-inside leading-relaxed">
                       <li>
-                        <strong className="text-[#F3F4F6]">Shrink source drive safely:</strong> Disable Fast Startup, save BitLocker key, then shrink volume in Windows Disk Management (<code className="text-[#60A5FA]">diskmgmt.msc</code>) or <code className="text-[#60A5FA]">GParted</code> to free ~10 GB staging + 50+ GB Linux space.
+                        <strong className="text-[#FAFAFA]">Shrink source drive safely:</strong> Disable Fast Startup, save BitLocker key, then shrink volume in Windows Disk Management (<code className="text-[#60A5FA]">diskmgmt.msc</code>) or <code className="text-[#60A5FA]">GParted</code> to free ~10 GB staging + 50+ GB Linux space.
                       </li>
                       <li>
-                        <strong className="text-[#F3F4F6]">Format staging partition as FAT32:</strong> Create a simple 10 GB <code className="text-[#34D399]">FAT32</code> partition (<code className="text-[#60A5FA]">LIVE_ISO</code>) so UEFI firmware reads EFI boot files natively.
+                        <strong className="text-[#FAFAFA]">Format staging partition as FAT32:</strong> Create a simple 10 GB <code className="text-[#34D399]">FAT32</code> partition (<code className="text-[#60A5FA]">LIVE_ISO</code>) so UEFI firmware reads EFI boot files natively.
                       </li>
                       <li>
-                        <strong className="text-[#F3F4F6]">Stage verified ISO:</strong> Check SHA-256, then extract ISO files to <code className="text-[#60A5FA]">LIVE_ISO</code> (ensure no single file &gt; 4 GiB) or configure GRUB loopback (<code className="text-[#60A5FA]">Grub2Win</code> / <code className="text-[#60A5FA]">/etc/grub.d/40_custom</code>).
+                        <strong className="text-[#FAFAFA]">Stage verified ISO:</strong> Check SHA-256, then extract ISO files to <code className="text-[#60A5FA]">LIVE_ISO</code> (ensure no single file &gt; 4 GiB) or configure GRUB loopback (<code className="text-[#60A5FA]">Grub2Win</code> / <code className="text-[#60A5FA]">/etc/grub.d/40_custom</code>).
                       </li>
                       <li>
-                        <strong className="text-[#F3F4F6]">Boot UEFI path &amp; format Linux target:</strong> Pick <code className="text-[#60A5FA]">\EFI\BOOT\BOOTX64.EFI</code> via UEFI Boot Menu (&ldquo;Boot From File&rdquo;) or GRUB. In the installer, format <em>only</em> the separate target space as <code className="text-[#60A5FA]">ext4</code>/<code className="text-[#60A5FA]">Btrfs</code>—never delete <code className="text-[#34D399]">LIVE_ISO</code> while it is running.
+                        <strong className="text-[#FAFAFA]">Boot UEFI path &amp; format Linux target:</strong> Pick <code className="text-[#60A5FA]">\EFI\BOOT\BOOTX64.EFI</code> via UEFI Boot Menu (&ldquo;Boot From File&rdquo;) or GRUB. In the installer, format <em>only</em> the separate target space as <code className="text-[#60A5FA]">ext4</code>/<code className="text-[#60A5FA]">Btrfs</code>—never delete <code className="text-[#34D399]">LIVE_ISO</code> while it is running.
                       </li>
                       <li>
-                        <strong className="text-[#F3F4F6]">Reclaim staging partition later:</strong> Once booted into installed Linux, verify dual-boot entries and delete/reclaim the 10 GB <code className="text-[#34D399]">LIVE_ISO</code> partition cleanly.
+                        <strong className="text-[#FAFAFA]">Reclaim staging partition later:</strong> Once booted into installed Linux, verify dual-boot entries and delete/reclaim the 10 GB <code className="text-[#34D399]">LIVE_ISO</code> partition cleanly.
                       </li>
                     </ol>
                   </div>
@@ -793,10 +793,10 @@ export const MigrationPage: React.FC = () => {
             <div className="space-y-5">
               <div>
                 <div className="text-xs font-mono text-[#60A5FA]">STEP 07 OF 08</div>
-                <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                   Pre-Install Readiness Checklist ({readinessDone}/{READINESS_CHECKLIST_ITEMS.length})
                 </h2>
-                <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                   Final pre-flight confirmation before booting your installation USB or internal FAT32 partition.
                 </p>
               </div>
@@ -810,7 +810,7 @@ export const MigrationPage: React.FC = () => {
                       className={`flex items-start gap-3 rounded-lg border p-4 cursor-pointer transition-colors ${
                         checked
                           ? 'bg-[#10B981]/10 border-[#10B981]/50'
-                          : 'bg-[#0A0C10] border-[#232B3A] hover:border-[#354156]'
+                          : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
                       <input
@@ -819,7 +819,7 @@ export const MigrationPage: React.FC = () => {
                         onChange={() => toggleReadinessItem(item.id)}
                         className="mt-1 accent-[#10B981]"
                       />
-                      <span className="text-xs sm:text-sm text-[#F3F4F6] leading-relaxed">
+                      <span className="text-xs sm:text-sm text-[#FAFAFA] leading-relaxed">
                         {item.label}
                       </span>
                     </label>
@@ -835,10 +835,10 @@ export const MigrationPage: React.FC = () => {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="text-xs font-mono text-[#60A5FA]">STEP 08 OF 08</div>
-                  <h2 className="text-xl font-semibold text-[#F3F4F6] mt-1">
+                  <h2 className="text-xl font-semibold text-[#FAFAFA] mt-1">
                     Personal Migration Plan & Export
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#9CA3AF] mt-1">
+                  <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                     Save this checklist offline or run a deep-thinking AI risk audit on your exact hardware and software profile.
                   </p>
                 </div>
@@ -855,7 +855,7 @@ export const MigrationPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void handleCopyMarkdown()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-[#F3F4F6] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[#FAFAFA] transition-colors"
                   >
                     {copiedMd ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedMd ? 'Copied' : 'Copy Markdown'}
@@ -863,7 +863,7 @@ export const MigrationPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-[#F3F4F6] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[#FAFAFA] transition-colors"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     Print Plan
@@ -872,14 +872,14 @@ export const MigrationPage: React.FC = () => {
               </div>
 
               {/* Deep-Thinking AI Migration Audit */}
-              <div className="rounded-lg border border-[#8B5CF6]/40 bg-[#0A0C10] p-5 space-y-3 print:hidden">
+              <div className="rounded-lg border border-[#8B5CF6]/40 bg-[#09090B] p-5 space-y-3 print:hidden">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-mono text-[#A78BFA] flex items-center gap-1.5">
                       <Brain className="w-3.5 h-3.5" />
                       Deep Thinking Audit · gemini-4-hydrogen (HIGH Reasoning)
                     </div>
-                    <p className="text-xs text-[#9CA3AF] mt-1">
+                    <p className="text-xs text-[#A1A1AA] mt-1">
                       Analyze your exact OS, GPU, Wi-Fi, software blockers, and backup readiness for overlooked edge cases.
                     </p>
                   </div>
@@ -894,11 +894,11 @@ export const MigrationPage: React.FC = () => {
                 </div>
 
                 {auditResult !== null && (
-                  <div className="mt-3 p-4 rounded-md bg-[#11151C] border border-[#232B3A] text-xs sm:text-sm text-[#F3F4F6] leading-relaxed">
+                  <div className="mt-3 p-4 rounded-md bg-[#101012] border border-[#27272A] text-xs sm:text-sm text-[#FAFAFA] leading-relaxed">
                     {auditResult ? (
                       <SafeMarkdown content={auditResult} />
                     ) : (
-                      <span className="font-mono text-xs text-[#9CA3AF]">
+                      <span className="font-mono text-xs text-[#A1A1AA]">
                         Streaming deep hardware & migration audit...
                       </span>
                     )}
@@ -913,10 +913,10 @@ export const MigrationPage: React.FC = () => {
 
               {/* Markdown Preview */}
               <div className="space-y-2">
-                <div className="text-xs font-mono uppercase text-[#6B7280]">
+                <div className="text-xs font-mono uppercase text-[#71717A]">
                   Exportable Markdown Checklist Preview
                 </div>
-                <pre className="p-4 rounded-lg bg-[#0A0C10] border border-[#232B3A] text-xs font-mono text-[#F3F4F6] overflow-x-auto whitespace-pre-wrap leading-relaxed">
+                <pre className="p-4 rounded-lg bg-[#09090B] border border-[#27272A] text-xs font-mono text-[#FAFAFA] overflow-x-auto whitespace-pre-wrap leading-relaxed">
                   {markdownPreview}
                 </pre>
               </div>
@@ -924,17 +924,17 @@ export const MigrationPage: React.FC = () => {
           )}
 
           {/* Step Footer Navigation */}
-          <div className="flex items-center justify-between pt-5 border-t border-[#232B3A] print:hidden">
+          <div className="flex items-center justify-between pt-5 border-t border-[#27272A] print:hidden">
             <button
               type="button"
               onClick={() => setStep(plan.currentStep - 1)}
               disabled={plan.currentStep === 1}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#0A0C10] border border-[#232B3A] text-[#F3F4F6] hover:bg-[#171C26] disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#09090B] border border-[#27272A] text-[#FAFAFA] hover:bg-[#18181B] disabled:opacity-40 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Previous Step
             </button>
-            <span className="text-xs font-mono text-[#6B7280]">
+            <span className="text-xs font-mono text-[#71717A]">
               Step {plan.currentStep} of 8
             </span>
             <button
@@ -951,57 +951,57 @@ export const MigrationPage: React.FC = () => {
 
         {/* Live Summary Sidebar */}
         <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
-          <div className="rounded-xl border border-[#232B3A] bg-[#11151C] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#232B3A] pb-3">
-              <h3 className="text-sm font-semibold text-[#F3F4F6]">Live Plan Summary</h3>
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#27272A] pb-3">
+              <h3 className="text-sm font-semibold text-[#FAFAFA]">Live Plan Summary</h3>
               <span className="text-[11px] font-mono text-[#60A5FA]">AUTO-SAVED</span>
             </div>
 
             <dl className="space-y-2.5 text-xs">
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6B7280]">Current OS</dt>
-                <dd className="text-[#F3F4F6] font-medium text-right">{plan.currentOs}</dd>
+                <dt className="text-[#71717A]">Current OS</dt>
+                <dd className="text-[#FAFAFA] font-medium text-right">{plan.currentOs}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6B7280]">Workflow</dt>
-                <dd className="text-[#F3F4F6] font-medium text-right">{plan.primaryWorkflow}</dd>
+                <dt className="text-[#71717A]">Workflow</dt>
+                <dd className="text-[#FAFAFA] font-medium text-right">{plan.primaryWorkflow}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6B7280]">Hardware</dt>
-                <dd className="text-[#F3F4F6] text-right">
+                <dt className="text-[#71717A]">Hardware</dt>
+                <dd className="text-[#FAFAFA] text-right">
                   {plan.hardwareFormFactor} · {plan.gpuVendor}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6B7280]">Wi-Fi</dt>
-                <dd className="text-[#F3F4F6] text-right">{plan.wifiChipset}</dd>
+                <dt className="text-[#71717A]">Wi-Fi</dt>
+                <dd className="text-[#FAFAFA] text-right">{plan.wifiChipset}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6B7280]">Target Distro</dt>
+                <dt className="text-[#71717A]">Target Distro</dt>
                 <dd className="text-[#60A5FA] font-semibold text-right">{selectedDistro.name}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6B7280]">Install Path</dt>
-                <dd className="text-[#F3F4F6] text-right">{plan.installMethod}</dd>
+                <dt className="text-[#71717A]">Install Path</dt>
+                <dd className="text-[#FAFAFA] text-right">{plan.installMethod}</dd>
               </div>
             </dl>
 
-            <div className="pt-3 border-t border-[#232B3A] space-y-2 text-xs">
+            <div className="pt-3 border-t border-[#27272A] space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#9CA3AF]">Flagged Blockers</span>
+                <span className="text-[#A1A1AA]">Flagged Blockers</span>
                 <span className={`font-mono ${blockers.length > 0 ? 'text-[#F59E0B]' : 'text-[#34D399]'}`}>
                   {blockers.length > 0 ? `${blockers.length} flagged` : '0 flagged'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#9CA3AF]">Backups Verified</span>
-                <span className="font-mono text-[#F3F4F6]">
+                <span className="text-[#A1A1AA]">Backups Verified</span>
+                <span className="font-mono text-[#FAFAFA]">
                   {backupsDone} / {BACKUP_CHECKLIST_ITEMS.length}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#9CA3AF]">Readiness Checks</span>
-                <span className="font-mono text-[#F3F4F6]">
+                <span className="text-[#A1A1AA]">Readiness Checks</span>
+                <span className="font-mono text-[#FAFAFA]">
                   {readinessDone} / {READINESS_CHECKLIST_ITEMS.length}
                 </span>
               </div>
@@ -1013,21 +1013,21 @@ export const MigrationPage: React.FC = () => {
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   Blocker Reminder
                 </div>
-                <p className="text-[#F3F4F6]/85">
+                <p className="text-[#FAFAFA]/85">
                   You selected {blockers.map((b) => b.category).join(', ')} tools with real Linux trade-offs. Consider Dual Boot or Live USB testing before wiping {plan.currentOs}.
                 </p>
               </div>
             )}
 
             {matchedCompatHints.length > 0 && (
-              <div className="pt-3 border-t border-[#232B3A] space-y-2 text-xs">
+              <div className="pt-3 border-t border-[#27272A] space-y-2 text-xs">
                 <div className="font-mono text-[11px] uppercase text-[#60A5FA]">
                   Matched Hardware Evidence
                 </div>
                 {matchedCompatHints.slice(0, 3).map((item) => (
-                  <div key={item.id} className="rounded bg-[#0A0C10] border border-[#232B3A] p-2.5 space-y-1">
+                  <div key={item.id} className="rounded bg-[#09090B] border border-[#27272A] p-2.5 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#F3F4F6] truncate">{item.category}</span>
+                      <span className="font-medium text-[#FAFAFA] truncate">{item.category}</span>
                       <span
                         className={`font-mono text-[10px] shrink-0 ${
                           item.status === 'Verified compatible'
@@ -1040,7 +1040,7 @@ export const MigrationPage: React.FC = () => {
                         {item.status}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#9CA3AF] leading-relaxed">{item.notes}</p>
+                    <p className="text-[11px] text-[#A1A1AA] leading-relaxed">{item.notes}</p>
                   </div>
                 ))}
               </div>
@@ -1051,7 +1051,7 @@ export const MigrationPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setStep(8)}
-                  className="w-full py-2 text-xs font-medium rounded-md bg-[#171C26] hover:bg-[#232B3A] border border-[#354156] text-[#F3F4F6] transition-colors inline-flex items-center justify-center gap-1.5"
+                  className="w-full py-2 text-xs font-medium rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[#FAFAFA] transition-colors inline-flex items-center justify-center gap-1.5"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#60A5FA]" />
                   Jump to Export & Deep Audit
@@ -1062,7 +1062,7 @@ export const MigrationPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="w-full py-2 text-xs font-medium rounded-md bg-[#0A0C10] hover:bg-[#171C26] border border-[#232B3A] text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors inline-flex items-center justify-center gap-1.5"
+                  className="w-full py-2 text-xs font-medium rounded-md bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors inline-flex items-center justify-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Reset Migration Plan
@@ -1085,7 +1085,7 @@ export const MigrationPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
-                      className="px-2 py-1 rounded bg-[#171C26] text-[#F3F4F6]"
+                      className="px-2 py-1 rounded bg-[#18181B] text-[#FAFAFA]"
                     >
                       Cancel
                     </button>

@@ -176,12 +176,12 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   const canRunInSandbox = /^(lscpu|lspci|lsblk|free|cat|ls)\b/.test(runnableCommand);
 
   return (
-    <SpotlightCard className="rounded-xl border border-[#232B3A] bg-[#11151C] overflow-hidden shadow-2xl">
+    <SpotlightCard className="rounded-lg border border-[#27272A] bg-[#101012] overflow-hidden shadow-2xl">
       {/* Main 3D Stage + Telemetry Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
         {/* 3D Canvas Viewport */}
         <div
-          className="relative lg:col-span-7 min-h-[410px] sm:min-h-[490px] bg-[#0A0C10] border-b lg:border-b-0 lg:border-r border-[#232B3A] overflow-hidden"
+          className="relative lg:col-span-7 min-h-[410px] sm:min-h-[490px] bg-[#09090B] border-b lg:border-b-0 lg:border-r border-[#27272A] overflow-hidden"
           data-testid="motherboard-3d-stage"
           data-exploded={exploded ? 'true' : 'false'}
           data-selected={displayedSelectedId}
@@ -191,7 +191,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
               <div ref={canvasMountRef} className="w-full h-full min-h-[410px] sm:min-h-[490px]" />
 
               {!engineReady && (
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-[#6B7280]">
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-[#71717A]">
                   <div className="w-8 h-8 rounded-full border-2 border-[#3B82F6]/30 border-t-[#60A5FA] animate-spin" />
                   <span>Initializing Three.js Hardware Assembly...</span>
                 </div>
@@ -216,8 +216,8 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           isSelected
                             ? 'bg-[#3B82F6] text-white border border-[#93C5FD] shadow-lg scale-105 z-20'
                             : isHovered
-                              ? 'bg-[#171C26]/95 text-[#60A5FA] border border-[#60A5FA] z-10'
-                              : 'bg-[#0A0C10]/80 text-[#9CA3AF] border border-[#354156]/80 hover:border-[#60A5FA] hover:text-[#F3F4F6]'
+                              ? 'bg-[#18181B]/95 text-[#60A5FA] border border-[#60A5FA] z-10'
+                              : 'bg-[#09090B]/80 text-[#A1A1AA] border border-[#3F3F46]/80 hover:border-[#60A5FA] hover:text-[#FAFAFA]'
                         }`}
                         style={{ opacity: 0, left: '50%', top: '50%' }}
                       >
@@ -243,18 +243,18 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 <polygon
                   points="230,30 420,125 230,220 40,125"
                   fill="#121720"
-                  stroke="#354156"
+                  stroke="#3F3F46"
                   strokeWidth="2"
                 />
                 <polygon
                   points="40,125 230,220 230,235 40,140"
                   fill="#0D1118"
-                  stroke="#232B3A"
+                  stroke="#27272A"
                 />
                 <polygon
                   points="420,125 230,220 230,235 420,140"
-                  fill="#171C26"
-                  stroke="#232B3A"
+                  fill="#18181B"
+                  stroke="#27272A"
                 />
                 <polygon
                   points="210,88 260,113 210,138 160,113"
@@ -280,7 +280,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   fill={displayedSelectedId === 'nvme' ? '#60A5FA' : '#475569'}
                 />
               </svg>
-              <p className="mt-3 text-xs font-mono text-[#9CA3AF]">
+              <p className="mt-3 text-xs font-mono text-[#A1A1AA]">
                 2D CAD Isometric Fallback active (WebGL unavailable in this environment)
               </p>
             </div>
@@ -288,7 +288,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
           {/* Top HUD Strip (responsive flex, zero overlap at 390px) */}
           <div className="pointer-events-none absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 z-20">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-[#9CA3AF] bg-[#0A0C10]/90 border border-[#232B3A] px-2.5 py-1 rounded-md max-w-full truncate">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] bg-[#09090B]/90 border border-[#27272A] px-2.5 py-1 rounded-md max-w-full truncate">
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                   displayedBlueprint ? 'bg-[#38BDF8]' : signalBoost || externalSignalActive ? 'bg-[#10B981]' : 'bg-[#3B82F6]'
@@ -317,7 +317,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono rounded-md border transition-colors ${
                     displayedBlueprint
                       ? 'bg-[#0EA5E9]/20 border-[#38BDF8] text-[#38BDF8]'
-                      : 'bg-[#0A0C10]/90 border-[#232B3A] text-[#9CA3AF] hover:text-[#F3F4F6]'
+                      : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
                   <Box className="w-3 h-3" />
@@ -330,7 +330,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono rounded-md border transition-colors ${
                     signalBoost || externalSignalActive
                       ? 'bg-[#10B981]/20 border-[#10B981] text-[#34D399]'
-                      : 'bg-[#0A0C10]/90 border-[#232B3A] text-[#9CA3AF] hover:text-[#F3F4F6]'
+                      : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
                   <Activity className="w-3 h-3" />
@@ -346,13 +346,13 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
               type="button"
               onClick={() => setDockCollapsed((c) => !c)}
               aria-expanded={!dockCollapsed}
-              className="mb-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono text-[#9CA3AF] hover:text-[#F3F4F6] bg-[#11151C]/95 border border-[#232B3A] rounded-md transition-colors whitespace-nowrap"
+              className="mb-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#101012]/95 border border-[#27272A] rounded-md transition-colors whitespace-nowrap"
             >
               {dockCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               {dockCollapsed ? 'Show Controls' : 'Hide Controls'}
             </button>
             {!dockCollapsed && (
-              <div className="w-full flex flex-col gap-2 px-3 py-2.5 rounded-lg bg-[#11151C]/95 border border-[#232B3A]">
+              <div className="w-full flex flex-col gap-2 px-3 py-2.5 rounded-lg bg-[#101012]/95 border border-[#27272A]">
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   <button
                     type="button"
@@ -360,7 +360,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       exploded
                         ? 'bg-[#3B82F6] text-white'
-                        : 'bg-[#171C26] text-[#F3F4F6] hover:bg-[#232B3A]'
+                        : 'bg-[#18181B] text-[#FAFAFA] hover:bg-[#27272A]'
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5" />
@@ -369,7 +369,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePreset('isometric')}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#171C26] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#232B3A] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
                   >
                     <View className="w-3.5 h-3.5" />
                     Isometric
@@ -377,21 +377,21 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   <button
                     type="button"
                     onClick={() => handlePreset('top')}
-                    className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#171C26] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#232B3A] transition-colors whitespace-nowrap"
+                    className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
                   >
                     Top View
                   </button>
                   <button
                     type="button"
                     onClick={() => handlePreset('side')}
-                    className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#171C26] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#232B3A] transition-colors whitespace-nowrap"
+                    className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
                   >
                     Side Profile
                   </button>
                   <button
                     type="button"
                     onClick={() => handlePreset('reset')}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#171C26] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#232B3A] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset
@@ -402,7 +402,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   <div className="flex items-center gap-3 px-1">
                     <label
                       htmlFor="explode-scrub"
-                      className="text-[10px] font-mono uppercase text-[#6B7280] whitespace-nowrap"
+                      className="text-[10px] font-mono uppercase text-[#71717A] whitespace-nowrap"
                     >
                       Explode Depth
                     </label>
@@ -413,7 +413,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       max={100}
                       value={Math.round(displayedExplode * 100)}
                       onChange={(e) => updateExplode(Number(e.target.value) / 100)}
-                      className="w-full accent-[#3B82F6] h-1.5 bg-[#171C26] rounded-lg cursor-pointer"
+                      className="w-full accent-[#3B82F6] h-1.5 bg-[#18181B] rounded-lg cursor-pointer"
                     />
                     <span className="text-[10px] font-mono text-[#60A5FA] tabular-nums w-8 text-right">
                       {Math.round(displayedExplode * 100)}%
@@ -426,36 +426,36 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
         </div>
 
         {/* Synchronized Hardware Telemetry Inspector */}
-        <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5 bg-[#11151C]">
+        <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5 bg-[#101012]">
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#6B7280]">
+            <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#71717A]">
               <span>Hardware Telemetry Inspector</span>
-              <span className="px-2 py-0.5 rounded bg-[#0A0C10] border border-[#232B3A] text-[#60A5FA]">
+              <span className="px-2 py-0.5 rounded bg-[#09090B] border border-[#27272A] text-[#60A5FA]">
                 {activeSpec.shortLabel}
               </span>
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-[#F3F4F6] leading-snug">
+              <h3 className="text-xl font-semibold text-[#FAFAFA] leading-snug">
                 {activeSpec.name}
               </h3>
-              <p className="mt-1 text-xs text-[#9CA3AF]">{activeSpec.subsystem}</p>
+              <p className="mt-1 text-xs text-[#A1A1AA]">{activeSpec.subsystem}</p>
             </div>
 
-            <p className="text-sm text-[#9CA3AF] leading-relaxed">{activeSpec.role}</p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed">{activeSpec.role}</p>
 
-            <dl className="space-y-3 pt-3 border-t border-[#232B3A] text-xs">
+            <dl className="space-y-3 pt-3 border-t border-[#27272A] text-xs">
               <div>
-                <dt className="font-mono text-[#6B7280]">Linux Kernel Interface</dt>
-                <dd className="mt-0.5 text-[#F3F4F6] font-mono">{activeSpec.kernelInterface}</dd>
+                <dt className="font-mono text-[#71717A]">Linux Kernel Interface</dt>
+                <dd className="mt-0.5 text-[#FAFAFA] font-mono">{activeSpec.kernelInterface}</dd>
               </div>
               <div>
-                <dt className="font-mono text-[#6B7280]">Hardware Bus Path</dt>
-                <dd className="mt-0.5 text-[#9CA3AF]">{activeSpec.busPath}</dd>
+                <dt className="font-mono text-[#71717A]">Hardware Bus Path</dt>
+                <dd className="mt-0.5 text-[#A1A1AA]">{activeSpec.busPath}</dd>
               </div>
               <div>
                 <div className="flex items-center justify-between">
-                  <dt className="font-mono text-[#6B7280]">Inspect on Real Linux</dt>
+                  <dt className="font-mono text-[#71717A]">Inspect on Real Linux</dt>
                   {canRunInSandbox && (
                     <Link
                       to={`/terminal?run=${encodeURIComponent(runnableCommand)}`}
@@ -465,14 +465,14 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     </Link>
                   )}
                 </div>
-                <dd className="mt-1 rounded-md bg-[#0A0C10] border border-[#232B3A] px-3 py-2 font-mono text-[#60A5FA] overflow-x-auto">
+                <dd className="mt-1 rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 font-mono text-[#60A5FA] overflow-x-auto">
                   $ {activeSpec.linuxCommand}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="pt-3 border-t border-[#232B3A] flex flex-wrap items-center gap-3">
+          <div className="pt-3 border-t border-[#27272A] flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() =>
@@ -480,12 +480,12 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   `Explain how the Linux kernel communicates with ${activeSpec.name} (${activeSpec.kernelInterface}) and what "${activeSpec.linuxCommand}" reveals.`,
                 )
               }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#354156] text-[#F3F4F6] hover:border-[#60A5FA] hover:text-[#60A5FA] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#3F3F46] text-[#FAFAFA] hover:border-[#60A5FA] hover:text-[#60A5FA] transition-colors whitespace-nowrap shrink-0"
             >
               <Terminal className="w-3.5 h-3.5" />
               Ask Mentor
             </button>
-            <span className="text-xs text-[#6B7280]">
+            <span className="text-xs text-[#71717A]">
               Want a deeper breakdown of how Linux drives this hardware?
             </span>
           </div>
@@ -494,7 +494,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
       {/* Accessible Keyboard Component Selector Bar (all 8 components) */}
       <div
-        className="border-t border-[#232B3A] bg-[#0D1016] px-4 py-3"
+        className="border-t border-[#27272A] bg-[#0C0C0F] px-4 py-3"
         role="toolbar"
         aria-label="Inspect motherboard hardware components"
       >
@@ -510,7 +510,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 className={`px-2.5 py-1.5 text-xs font-mono rounded-md transition-all whitespace-nowrap ${
                   active
                     ? 'bg-[#3B82F6] text-white shadow-sm'
-                    : 'bg-[#171C26] text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#232B3A]'
+                    : 'bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A]'
                 }`}
               >
                 <span className="tabular-nums opacity-70 mr-1">0{idx + 1}</span>

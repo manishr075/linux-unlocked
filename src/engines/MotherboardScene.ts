@@ -267,8 +267,8 @@ export class MotherboardSceneEngine {
     const height = Math.max(this.container.clientHeight, 320);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0a0c10);
-    this.scene.fog = new THREE.FogExp2(0x0a0c10, 0.042);
+    this.scene.background = new THREE.Color(0x09090b);
+    this.scene.fog = new THREE.FogExp2(0x09090b, 0.042);
 
     this.camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 80);
     this.camera.position.set(5.4, 4.3, 5.8);
@@ -454,7 +454,7 @@ export class MotherboardSceneEngine {
     shadowPlane.position.y = -0.22;
     this.scene.add(shadowPlane);
 
-    const gridFloor = new THREE.GridHelper(16, 24, 0x23324d, 0x151b26);
+    const gridFloor = new THREE.GridHelper(16, 24, 0x27272a, 0x161618);
     gridFloor.position.y = -0.235;
     if (Array.isArray(gridFloor.material)) {
       gridFloor.material.forEach((m) => this.trackMat(m));
@@ -467,9 +467,9 @@ export class MotherboardSceneEngine {
     const ringGeo = this.trackGeo(new THREE.RingGeometry(4.15, 4.18, 72));
     const ringMat = this.trackMat(
       new THREE.MeshBasicMaterial({
-        color: 0x3b82f6,
+        color: 0x52525b,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.25,
         side: THREE.DoubleSide,
       }),
     );

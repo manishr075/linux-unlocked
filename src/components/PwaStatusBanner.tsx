@@ -15,7 +15,7 @@ export const PwaStatusBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="no-print fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 max-w-xs rounded-lg border border-[#354156] bg-[#11151C]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl text-xs text-[#F3F4F6] flex items-center gap-2.5"
+      className="no-print fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 max-w-xs rounded-lg border border-[#3F3F46] bg-[#101012]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl text-xs text-[#FAFAFA] flex items-center gap-2.5"
     >
       {needRefresh ? (
         <>
@@ -32,7 +32,7 @@ export const PwaStatusBanner: React.FC = () => {
       ) : (
         <>
           <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0" aria-hidden="true" />
-          <span className="flex-1 text-[#9CA3AF]">Ready for offline study.</span>
+          <span className="flex-1 text-[#A1A1AA]">Ready for offline study.</span>
         </>
       )}
       <button
@@ -42,7 +42,7 @@ export const PwaStatusBanner: React.FC = () => {
           setNeedRefresh(false);
         }}
         aria-label="Dismiss offline status notice"
-        className="p-1 rounded text-[#6B7280] hover:text-[#F3F4F6]"
+        className="p-1 rounded text-[#71717A] hover:text-[#FAFAFA]"
       >
         <X className="w-3.5 h-3.5" />
       </button>
