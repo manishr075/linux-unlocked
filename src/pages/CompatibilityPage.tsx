@@ -287,16 +287,29 @@ export const CompatibilityPage: React.FC = () => {
 
                   <p className="text-xs text-[#A1A1AA] leading-relaxed">{item.guidance}</p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#18181B] text-xs">
-                    <a
-                      href={item.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#60A5FA] hover:underline"
-                    >
-                      {item.sourceLabel}
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#18181B] text-xs">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[#60A5FA] hover:underline"
+                      >
+                        {item.sourceLabel}
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      {item.probeLookupUrl && item.vendorId && item.deviceId && (
+                        <a
+                          href={item.probeLookupUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#A1A1AA] hover:text-[#FAFAFA] hover:underline"
+                        >
+                          linux-hardware.org [{item.vendorId}:{item.deviceId}]
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() =>
@@ -313,6 +326,30 @@ export const CompatibilityPage: React.FC = () => {
                 </div>
               ))
             )}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#27272A] text-xs">
+          <span className="font-mono text-[#71717A]">
+            Companion Databases &amp; Live Testing:
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { label: 'ProtonDB (Steam Games)', href: 'https://www.protondb.com/' },
+              { label: 'AreWeAntiCheatYet (Multiplayer)', href: 'https://areweanticheatyet.com/' },
+              { label: 'Linux Hardware DB (Probes)', href: 'https://linux-hardware.org/' },
+              { label: 'DistroSea (Remote Live VMs)', href: 'https://distrosea.com/' },
+            ].map((ext) => (
+              <a
+                key={ext.href}
+                href={ext.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
+              >
+                {ext.label}
+                <ExternalLink className="w-3 h-3 text-[#60A5FA]" />
+              </a>
+            ))}
           </div>
         </div>
       </section>

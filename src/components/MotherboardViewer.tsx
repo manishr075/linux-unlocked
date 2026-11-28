@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   Activity,
   Box,
+  Check,
   ChevronDown,
   ChevronUp,
+  Copy,
   Layers,
   RotateCcw,
   Terminal,
@@ -48,6 +50,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   const [explodeAmount, setExplodeAmount] = useState(0);
   const [blueprint, setBlueprint] = useState(false);
   const [signalBoost, setSignalBoost] = useState(false);
+  const [copiedCmd, setCopiedCmd] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false,
   );
@@ -465,8 +468,20 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     </Link>
                   )}
                 </div>
-                <dd className="mt-1 rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 font-mono text-[#60A5FA] overflow-x-auto">
-                  $ {activeSpec.linuxCommand}
+                <dd className="mt-1 rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 font-mono text-[#60A5FA] flex items-center justify-between gap-2">
+                  <code className="overflow-x-auto whitespace-nowrap">$ {activeSpec.linuxCommand}</code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(activeSpec.linuxCommand).catch(() => undefined);
+                      setCopiedCmd(true);
+                      window.setTimeout(() => setCopiedCmd(false), 1600);
+                    }}
+                    aria-label="Copy hardware inspection command"
+                    className="p-1 rounded text-[#A1A1AA] hover:text-[#FAFAFA] shrink-0 transition-colors"
+                  >
+                    {copiedCmd ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
                 </dd>
               </div>
             </dl>

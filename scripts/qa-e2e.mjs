@@ -387,10 +387,16 @@ async function main() {
         hasNvidia: resultsText.includes('nvidia'),
         hasRealtek: resultsText.includes('8852be') || resultsText.includes('rtw89'),
         hasKnownIssues: resultsText.includes('Known issues'),
+        hasLinuxHwLookup: resultsText.includes('linux-hardware.org [10de:2882]'),
       };
     })()`);
     await client.captureIfRequested('compatibility-1440.png');
-    if (!compatCheck.hasNvidia || !compatCheck.hasRealtek || !compatCheck.hasKnownIssues) {
+    if (
+      !compatCheck.hasNvidia ||
+      !compatCheck.hasRealtek ||
+      !compatCheck.hasKnownIssues ||
+      !compatCheck.hasLinuxHwLookup
+    ) {
       throw new Error(`Compatibility Hardware Decoder check failed: ${JSON.stringify(compatCheck)}`);
     }
 
@@ -406,6 +412,8 @@ async function main() {
       await new Promise(r => setTimeout(r, 150));
       const hasNoUsbLayout = document.body.textContent.includes('Simulated Disk Layout (No-USB Partition Install)');
       const hasNoUsbGuide = document.body.textContent.includes('5-Step No-USB Partition');
+      const grubOutput = document.querySelector('[data-testid="grub-loopback-output"]')?.textContent || '';
+      const hasGrubLoopback = grubOutput.includes('/casper/vmlinuz') && grubOutput.includes('loopback loop');
       const dualBootBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Dual Boot Alongside Windows'));
       dualBootBtn?.click();
       await new Promise(r => setTimeout(r, 150));
@@ -428,6 +436,7 @@ async function main() {
       return {
         hasNoUsbLayout,
         hasNoUsbGuide,
+        hasGrubLoopback,
         hasLayout,
         hasMd,
         hasNoUsbBootLog: liveUsbLog.includes('NO-USB Boot Target'),
@@ -438,6 +447,7 @@ async function main() {
     if (
       !migCheck.hasNoUsbLayout ||
       !migCheck.hasNoUsbGuide ||
+      !migCheck.hasGrubLoopback ||
       !migCheck.hasLayout ||
       !migCheck.hasMd ||
       !migCheck.hasNoUsbBootLog ||

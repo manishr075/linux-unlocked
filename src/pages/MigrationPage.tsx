@@ -27,6 +27,8 @@ import { useAppStore } from '../store/AppStoreContext';
 import { DistroEmblem } from '../components/SharedVisuals';
 import { SafeMarkdown } from '../components/SafeMarkdown';
 import { LiveUsbBootSimulator } from '../components/LiveUsbBootSimulator';
+import { GrubLoopbackBuilder } from '../components/GrubLoopbackBuilder';
+import { calculatePartitionPlan } from '../engines/grubLoopback';
 import { postJsonOrSse } from '../utils/aiStream';
 
 const STEP_LABELS = [
@@ -92,8 +94,15 @@ export const MigrationPage: React.FC = () => {
   const [auditResult, setAuditResult] = useState<string | null>(null);
   const [auditError, setAuditError] = useState<string | null>(null);
   const [simMediaOverride, setSimMediaOverride] = useState<'usb' | 'partition' | null>(null);
+  const [driveCapacityGb, setDriveCapacityGb] = useState<number>(512);
+  const [linuxAllocGb, setLinuxAllocGb] = useState<number>(120);
   const effectiveSimMedia: 'usb' | 'partition' =
     simMediaOverride ?? (plan.installMethod === 'No-USB Partition Install' ? 'partition' : 'usb');
+
+  const partitionPlan = useMemo(
+    () => calculatePartitionPlan(driveCapacityGb, linuxAllocGb, plan.installMethod, plan.currentOs),
+    [driveCapacityGb, linuxAllocGb, plan.installMethod, plan.currentOs],
+  );
 
   const selectedDistro = useMemo(
     () => DISTRIBUTIONS.find((d) => d.id === plan.targetDistroId) ?? DISTRIBUTIONS[0],
@@ -685,91 +694,113 @@ export const MigrationPage: React.FC = () => {
               </div>
 
               {/* Interactive Disk & Partition Layout Visualizer */}
-              <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 space-y-3">
-                <div className="flex items-center justify-between text-xs font-mono">
+              <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
                   <span className="inline-flex items-center gap-1.5 text-[#60A5FA]">
                     <HardDrive className="w-3.5 h-3.5" />
                     Simulated Disk Layout ({plan.installMethod})
                   </span>
-                  <span className="text-[#71717A]">GPT · UEFI</span>
+                  <div className="flex items-center gap-1.5" role="group" aria-label="SSD capacity">
+                    {[256, 512, 1024, 2048].map((cap) => (
+                      <button
+                        key={cap}
+                        type="button"
+                        onClick={() => setDriveCapacityGb(cap)}
+                        aria-pressed={driveCapacityGb === cap}
+                        className={`px-2 py-0.5 rounded border text-[11px] transition-colors ${
+                          driveCapacityGb === cap
+                            ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                            : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        }`}
+                      >
+                        {cap >= 1024 ? `${cap / 1024} TB` : `${cap} GB`}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
+                {(plan.installMethod === 'No-USB Partition Install' || plan.installMethod === 'Dual Boot') && (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-3 py-2.5 rounded-md bg-[#101012] border border-[#27272A] text-xs font-mono">
+                    <label htmlFor="linux-alloc-slider" className="text-[#A1A1AA] whitespace-nowrap">
+                      Linux Target Slice: <span className="text-[#60A5FA] tabular-nums">{partitionPlan.effectiveLinuxGb} GiB</span>
+                    </label>
+                    <input
+                      id="linux-alloc-slider"
+                      type="range"
+                      min={32}
+                      max={Math.max(40, driveCapacityGb - 64)}
+                      step={8}
+                      value={partitionPlan.effectiveLinuxGb}
+                      onChange={(e) => setLinuxAllocGb(Number(e.target.value))}
+                      className="w-full accent-[#3B82F6] h-1.5 bg-[#18181B] rounded-lg cursor-pointer"
+                    />
+                    <span className="text-[11px] text-[#71717A] whitespace-nowrap tabular-nums">
+                      {plan.currentOs}: {partitionPlan.remainingSourceGb} GiB
+                    </span>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap sm:flex-nowrap gap-2 text-[11px] font-mono">
-                  {plan.installMethod === 'Live USB' && (
-                    <>
-                      <div className="flex-[3] min-w-[140px] p-2.5 rounded border border-[#27272A] bg-[#101012] text-[#A1A1AA]">
-                        <div className="text-[#FAFAFA]">Internal SSD (Untouched)</div>
-                        <div className="text-[10px] mt-0.5">{plan.currentOs} stays intact</div>
+                  {partitionPlan.rows.map((row) => {
+                    const toneCls =
+                      row.tone === 'amber'
+                        ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B]'
+                        : row.tone === 'emerald'
+                          ? 'border-[#10B981]/50 bg-[#10B981]/10 text-[#34D399]'
+                          : row.tone === 'blue'
+                            ? 'border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]'
+                            : row.tone === 'purple'
+                              ? 'border-[#8B5CF6]/50 bg-[#8B5CF6]/15 text-[#A78BFA]'
+                              : 'border-[#27272A] bg-[#101012] text-[#A1A1AA]';
+                    return (
+                      <div
+                        key={row.device + row.mountOrLabel}
+                        style={{ flexGrow: row.percentWidth }}
+                        className={`min-w-[110px] p-2.5 rounded border ${toneCls}`}
+                      >
+                        <div className="truncate font-medium">{row.mountOrLabel}</div>
+                        <div className="text-[10px] opacity-85 mt-0.5 tabular-nums">
+                          {row.filesystem} · {row.sizeGb}G
+                        </div>
                       </div>
-                      <div className="flex-[1] min-w-[120px] p-2.5 rounded border border-[#10B981]/50 bg-[#10B981]/10 text-[#34D399]">
-                        <div>USB Flash Stick</div>
-                        <div className="text-[10px] mt-0.5">Live Linux in RAM</div>
-                      </div>
-                    </>
-                  )}
-                  {plan.installMethod === 'Virtual Machine' && (
-                    <div className="w-full p-3 rounded border border-[#3B82F6]/50 bg-[#101012] flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[#FAFAFA]">{plan.currentOs} Host Disk (Untouched)</div>
-                        <div className="text-[10px] text-[#A1A1AA]">Snapshots reversible in 1 click</div>
-                      </div>
-                      <div className="px-3 py-1.5 rounded border border-[#60A5FA]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
-                        Virtual Disk (.vdi / .qcow2)
-                      </div>
-                    </div>
-                  )}
-                  {plan.installMethod === 'No-USB Partition Install' && (
-                    <>
-                      <div className="w-24 p-2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B]">
-                        <div>/boot/efi</div>
-                        <div className="text-[10px]">FAT32 · 512M</div>
-                      </div>
-                      <div className="flex-[2] min-w-[120px] p-2 rounded border border-[#27272A] bg-[#101012] text-[#A1A1AA]">
-                        <div className="text-[#FAFAFA]">{plan.currentOs}</div>
-                        <div className="text-[10px]">NTFS / OS (Shrunk)</div>
-                      </div>
-                      <div className="flex-[1] min-w-[125px] p-2 rounded border border-[#10B981]/50 bg-[#10B981]/10 text-[#34D399]">
-                        <div>LIVE_ISO Staging</div>
-                        <div className="text-[10px]">FAT32 · 8–12G (No USB)</div>
-                      </div>
-                      <div className="flex-[2] min-w-[130px] p-2 rounded border border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
-                        <div className="text-[#FAFAFA]">Linux Target /</div>
-                        <div className="text-[10px]">ext4 / Btrfs + zram</div>
-                      </div>
-                    </>
-                  )}
-                  {plan.installMethod === 'Dual Boot' && (
-                    <>
-                      <div className="w-24 p-2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B]">
-                        <div>/boot/efi</div>
-                        <div className="text-[10px]">FAT32 · 512M</div>
-                      </div>
-                      <div className="flex-[2] min-w-[130px] p-2 rounded border border-[#27272A] bg-[#101012] text-[#A1A1AA]">
-                        <div className="text-[#FAFAFA]">{plan.currentOs}</div>
-                        <div className="text-[10px]">NTFS / APFS (Shrunk)</div>
-                      </div>
-                      <div className="flex-[2] min-w-[140px] p-2 rounded border border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
-                        <div className="text-[#FAFAFA]">Linux / & /home</div>
-                        <div className="text-[10px]">ext4 / Btrfs + zram</div>
-                      </div>
-                    </>
-                  )}
-                  {plan.installMethod === 'Full Clean Install' && (
-                    <>
-                      <div className="w-28 p-2 rounded border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B]">
-                        <div>/boot/efi</div>
-                        <div className="text-[10px]">FAT32 · 512M</div>
-                      </div>
-                      <div className="flex-[1] min-w-[110px] p-2 rounded border border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]">
-                        <div>/ (Root OS)</div>
-                        <div className="text-[10px]">ext4 / Btrfs</div>
-                      </div>
-                      <div className="flex-[2] min-w-[130px] p-2 rounded border border-[#8B5CF6]/50 bg-[#8B5CF6]/15 text-[#A78BFA]">
-                        <div>/home (Personal)</div>
-                        <div className="text-[10px]">LUKS Encrypted + zram</div>
-                      </div>
-                    </>
-                  )}
+                    );
+                  })}
                 </div>
+
+                {/* Live Partition Format Safety Matrix */}
+                <div className="overflow-x-auto rounded-md border border-[#27272A] bg-[#101012]">
+                  <table className="w-full text-left border-collapse text-[11px] font-mono">
+                    <thead>
+                      <tr className="border-b border-[#27272A] text-[#71717A] bg-[#0C0C0F]">
+                        <th className="py-2 px-3 font-medium">Partition</th>
+                        <th className="py-2 px-3 font-medium">Role / Mount</th>
+                        <th className="py-2 px-3 font-medium">Size</th>
+                        <th className="py-2 px-3 font-medium text-right">Installer Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#27272A]">
+                      {partitionPlan.rows.map((row) => (
+                        <tr key={`row-${row.device}-${row.mountOrLabel}`}>
+                          <td className="py-2 px-3 text-[#FAFAFA] whitespace-nowrap">{row.device}</td>
+                          <td className="py-2 px-3 text-[#A1A1AA]">{row.mountOrLabel}</td>
+                          <td className="py-2 px-3 text-[#A1A1AA] tabular-nums whitespace-nowrap">{row.sizeGb} GiB</td>
+                          <td
+                            className={`py-2 px-3 text-right whitespace-nowrap ${
+                              row.action === 'FORMAT -> LINUX TARGET'
+                                ? 'text-[#60A5FA]'
+                                : row.action === 'NO FORMAT (SOURCE)'
+                                  ? 'text-[#34D399]'
+                                  : 'text-[#F59E0B]'
+                            }`}
+                          >
+                            {row.action}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
                 {plan.installMethod === 'No-USB Partition Install' && (
                   <div className="mt-2 pt-3 border-t border-[#27272A] space-y-2 text-xs text-[#A1A1AA]">
                     <div className="font-mono text-[11px] uppercase text-[#10B981]">
@@ -777,21 +808,22 @@ export const MigrationPage: React.FC = () => {
                     </div>
                     <ol className="space-y-1.5 list-decimal list-inside leading-relaxed">
                       <li>
-                        <strong className="text-[#FAFAFA]">Shrink source drive safely:</strong> Disable Fast Startup, save BitLocker key, then shrink volume in Windows Disk Management (<code className="text-[#60A5FA]">diskmgmt.msc</code>) or <code className="text-[#60A5FA]">GParted</code> to free ~10 GB staging + 50+ GB Linux space.
+                        <strong className="text-[#FAFAFA]">Shrink source drive safely:</strong> Disable Fast Startup (<code className="text-[#60A5FA]">powercfg /h off</code>), suspend BitLocker, then shrink volume in <code className="text-[#60A5FA]">diskmgmt.msc</code> or <code className="text-[#60A5FA]">GParted</code> to free ~10 GB staging + {partitionPlan.effectiveLinuxGb}+ GB Linux space.
                       </li>
                       <li>
                         <strong className="text-[#FAFAFA]">Format staging partition as FAT32:</strong> Create a simple 10 GB <code className="text-[#34D399]">FAT32</code> partition (<code className="text-[#60A5FA]">LIVE_ISO</code>) so UEFI firmware reads EFI boot files natively.
                       </li>
                       <li>
-                        <strong className="text-[#FAFAFA]">Stage verified ISO:</strong> Check SHA-256, then extract ISO files to <code className="text-[#60A5FA]">LIVE_ISO</code> (ensure no single file &gt; 4 GiB) or configure GRUB loopback (<code className="text-[#60A5FA]">Grub2Win</code> / <code className="text-[#60A5FA]">/etc/grub.d/40_custom</code>).
+                        <strong className="text-[#FAFAFA]">Stage verified ISO:</strong> Check SHA-256, then extract ISO files to <code className="text-[#60A5FA]">LIVE_ISO</code> or add the generated <code className="text-[#60A5FA]">Grub2Win</code> / GRUB loopback entry below.
                       </li>
                       <li>
-                        <strong className="text-[#FAFAFA]">Boot UEFI path &amp; format Linux target:</strong> Pick <code className="text-[#60A5FA]">\EFI\BOOT\BOOTX64.EFI</code> via UEFI Boot Menu (&ldquo;Boot From File&rdquo;) or GRUB. In the installer, format <em>only</em> the separate target space as <code className="text-[#60A5FA]">ext4</code>/<code className="text-[#60A5FA]">Btrfs</code>—never delete <code className="text-[#34D399]">LIVE_ISO</code> while it is running.
+                        <strong className="text-[#FAFAFA]">Boot UEFI path &amp; format Linux target:</strong> Pick <code className="text-[#60A5FA]">\EFI\BOOT\BOOTX64.EFI</code> via UEFI Boot Menu (&ldquo;Boot From File&rdquo;) or GRUB. Format <em>only</em> <code className="text-[#60A5FA]">nvme0n1p5</code> as <code className="text-[#60A5FA]">ext4</code>/<code className="text-[#60A5FA]">Btrfs</code>—never delete <code className="text-[#34D399]">LIVE_ISO</code> while booted from it.
                       </li>
                       <li>
                         <strong className="text-[#FAFAFA]">Reclaim staging partition later:</strong> Once booted into installed Linux, verify dual-boot entries and delete/reclaim the 10 GB <code className="text-[#34D399]">LIVE_ISO</code> partition cleanly.
                       </li>
                     </ol>
+                    <GrubLoopbackBuilder />
                   </div>
                 )}
               </div>

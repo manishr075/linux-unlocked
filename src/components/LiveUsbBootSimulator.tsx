@@ -422,6 +422,18 @@ export const LiveUsbBootSimulator: React.FC<{
           </div>
         </div>
       </div>
+
+      {/* UEFI Firmware Boot Keys & Windows Advanced Startup Shortcut */}
+      <div className="rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#A1A1AA]">
+        <span>
+          UEFI One-Time Boot Keys: <strong className="text-[#FAFAFA]">Dell/Lenovo</strong> F12 ·{' '}
+          <strong className="text-[#FAFAFA]">HP</strong> F9 · <strong className="text-[#FAFAFA]">ASUS</strong> F8 ·{' '}
+          <strong className="text-[#FAFAFA]">MSI</strong> F11 · <strong className="text-[#FAFAFA]">Acer</strong> F12
+        </span>
+        <span className="text-[#71717A]">
+          Windows shortcut: <code className="text-[#60A5FA]">Shift + Restart</code> → Troubleshoot → UEFI Firmware Settings
+        </span>
+      </div>
     </section>
   );
 };

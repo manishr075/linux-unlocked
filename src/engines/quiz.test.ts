@@ -4,6 +4,7 @@ import { DISTRIBUTIONS, scoreDistributions } from '../data/distributions';
 import { DEFAULT_MIGRATION_STATE, generateMigrationMarkdown } from '../data/migration';
 import { ATLAS_ARTICLES } from '../data/atlas';
 import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
+import { calculatePartitionPlan, generateGrubLoopbackEntry } from './grubLoopback';
 import { searchAllDomains } from './search';
 
 test('Quiz scoring ranks beginner-friendly distros ahead of Arch for brand-new users', () => {
@@ -70,4 +71,44 @@ test('Atlas featured previews match first 4 entries in ATLAS_ARTICLES', () => {
     assert.equal(preview.title, full.title);
     assert.equal(preview.category, full.category);
   });
+});
+
+test('GRUB2 loopback generator adapts kernel paths, iso params, and toram across distro families', () => {
+  const mint = generateGrubLoopbackEntry({
+    family: 'ubuntu-mint',
+    isoFilename: 'mint.iso',
+    partitionIndex: 4,
+    copyToRam: true,
+  });
+  assert.ok(mint.menuEntry.includes('(hd0,gpt4)$iso_path'));
+  assert.ok(mint.menuEntry.includes('/casper/vmlinuz'));
+  assert.ok(mint.menuEntry.includes('iso-scan/filename=$iso_path toram'));
+
+  const fedora = generateGrubLoopbackEntry({
+    family: 'fedora',
+    isoFilename: '/fedora.iso',
+    partitionIndex: 5,
+    copyToRam: false,
+  });
+  assert.ok(fedora.menuEntry.includes('/images/pxeboot/vmlinuz'));
+  assert.ok(!fedora.menuEntry.includes('rd.live.ram=1'));
+
+  const debian = generateGrubLoopbackEntry({
+    family: 'debian-live',
+    isoFilename: '/debian.iso',
+    partitionIndex: 4,
+    copyToRam: true,
+  });
+  assert.ok(debian.menuEntry.includes('findiso=$iso_path'));
+});
+
+test('Partition planner marks LIVE_ISO NO FORMAT and only Linux target as FORMAT', () => {
+  const noUsb = calculatePartitionPlan(512, 160, 'No-USB Partition Install', 'Windows 11');
+  const liveIso = noUsb.rows.find((r) => r.mountOrLabel.includes('LIVE_ISO'));
+  const target = noUsb.rows.find((r) => r.mountOrLabel.includes('Linux Target'));
+  const efi = noUsb.rows.find((r) => r.device === 'nvme0n1p1');
+  assert.equal(liveIso?.action, 'NO FORMAT (SOURCE)');
+  assert.equal(efi?.action, 'KEEP (DO NOT FORMAT)');
+  assert.equal(target?.action, 'FORMAT -> LINUX TARGET');
+  assert.equal(target?.sizeGb, 160);
 });

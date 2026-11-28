@@ -5,8 +5,10 @@ export interface DecodedHardwareItem {
   rawLine: string;
   deviceLabel: string;
   subsystem: string;
+  busType?: 'pci' | 'usb';
   vendorId?: string;
   deviceId?: string;
+  probeLookupUrl?: string;
   kernelDriver: string;
   status: CompatibilityStatus;
   guidance: string;
@@ -89,6 +91,58 @@ const RULES: RuleSpec[] = [
       'Built directly into mainline Linux kernels with strong Wayland and VA-API hardware decode. For Intel Arc discrete GPUs, choose a distro with kernel 6.8+.',
     sourceLabel: 'Linux Kernel DRM/i915',
     sourceUrl: 'https://docs.kernel.org/',
+  },
+  {
+    id: 'intel-ipu6-webcam',
+    test: (_l, lower, ven) =>
+      (ven === '8086' || lower.includes('intel')) &&
+      /\b(ipu6|mipi|ov01a|ov2740|hi556|camera sensor|imaging)\b/.test(lower),
+    subsystem: 'MIPI / Intel IPU6 Laptop Webcam',
+    kernelDriver: 'intel-ipu6 + libcamera (kernel 6.10+)',
+    status: 'Known issues',
+    guidance:
+      'Modern Intel 12th–14th gen thin laptops using MIPI IPU6 cameras need kernel 6.10+ and distribution ipu6/libcamera packages rather than standard uvcvideo USB webcams.',
+    sourceLabel: 'ArchWiki Intel IPU6 Webcam',
+    sourceUrl: 'https://wiki.archlinux.org/',
+  },
+  {
+    id: 'qualcomm-wifi',
+    test: (_l, lower, ven) =>
+      ven === '17cb' ||
+      ven === '168c' ||
+      /\b(qualcomm|atheros|ath11k|ath12k|ath10k|wcn685|wcn785|qca639|fastconnect)\b/.test(lower),
+    subsystem: 'Wi-Fi Adapter (Qualcomm / Atheros)',
+    kernelDriver: 'ath11k / ath12k (mainline + linux-firmware)',
+    status: 'Reported compatible',
+    guidance:
+      'Supported by in-tree ath11k/ath12k drivers; newer Wi-Fi 7 chips (WCN7850) perform best on recent kernels 6.8+ and updated linux-firmware blobs.',
+    sourceLabel: 'Linux Kernel Wireless Docs',
+    sourceUrl: 'https://docs.kernel.org/',
+  },
+  {
+    id: 'thunderbolt-displaylink',
+    test: (_l, lower, ven) =>
+      ven === '17e9' || /\b(displaylink|evdi|thunderbolt|usb4.*dock)\b/.test(lower),
+    subsystem: 'USB-C Dock (Thunderbolt / DisplayLink)',
+    kernelDriver: 'thunderbolt / usb4 (native) or evdi-dkms (DisplayLink)',
+    status: 'Reported compatible',
+    guidance:
+      'USB-C DP Alt Mode & Thunderbolt docks work out-of-the-box with fwupd firmware updates. Proprietary DisplayLink adapters (17e9) require installing the evdi driver separately.',
+    sourceLabel: 'Linux Vendor Firmware Service',
+    sourceUrl: 'https://fwupd.org/',
+  },
+  {
+    id: 'precision-touchpad',
+    test: (_l, lower, ven) =>
+      (ven === '04f3' || /\b(elan|synaptics|cirque|i2c-hid|touchpad|trackpad)\b/.test(lower)) &&
+      !/\bfingerprint\b/.test(lower),
+    subsystem: 'Precision Touchpad (I2C-HID)',
+    kernelDriver: 'i2c_hid_acpi + libinput (in-tree)',
+    status: 'Verified compatible',
+    guidance:
+      'Standard Precision I2C touchpads work natively under Wayland + libinput with multi-finger gestures, palm rejection, and natural scrolling.',
+    sourceLabel: 'freedesktop.org libinput',
+    sourceUrl: 'https://www.freedesktop.org/wiki/Specifications/',
   },
   {
     id: 'intel-wifi',
@@ -208,18 +262,31 @@ const RULES: RuleSpec[] = [
   },
 ];
 
-function extractIds(line: string): { vendorId?: string; deviceId?: string } {
+function extractIds(line: string): {
+  busType?: 'pci' | 'usb';
+  vendorId?: string;
+  deviceId?: string;
+} {
   const pciMatch = /\[([0-9a-f]{4}):([0-9a-f]{4})\]/i.exec(line);
   if (pciMatch) {
-    return { vendorId: pciMatch[1].toLowerCase(), deviceId: pciMatch[2].toLowerCase() };
+    return {
+      busType: 'pci',
+      vendorId: pciMatch[1].toLowerCase(),
+      deviceId: pciMatch[2].toLowerCase(),
+    };
   }
   const usbMatch = /\bID\s+([0-9a-f]{4}):([0-9a-f]{4})\b/i.exec(line);
   if (usbMatch) {
-    return { vendorId: usbMatch[1].toLowerCase(), deviceId: usbMatch[2].toLowerCase() };
+    return {
+      busType: 'usb',
+      vendorId: usbMatch[1].toLowerCase(),
+      deviceId: usbMatch[2].toLowerCase(),
+    };
   }
   const winMatch = /VEN_([0-9a-f]{4})(?:&DEV_([0-9a-f]{4}))?/i.exec(line);
   if (winMatch) {
     return {
+      busType: 'pci',
       vendorId: winMatch[1].toLowerCase(),
       deviceId: winMatch[2]?.toLowerCase(),
     };
@@ -227,11 +294,21 @@ function extractIds(line: string): { vendorId?: string; deviceId?: string } {
   const usbWinMatch = /VID_([0-9a-f]{4})(?:&PID_([0-9a-f]{4}))?/i.exec(line);
   if (usbWinMatch) {
     return {
+      busType: 'usb',
       vendorId: usbWinMatch[1].toLowerCase(),
       deviceId: usbWinMatch[2]?.toLowerCase(),
     };
   }
   return {};
+}
+
+function buildProbeLookupUrl(
+  busType: 'pci' | 'usb' | undefined,
+  vendorId: string | undefined,
+  deviceId: string | undefined,
+): string | undefined {
+  if (!busType || !vendorId || !deviceId) return undefined;
+  return `https://linux-hardware.org/?id=${busType}:${vendorId}-${deviceId}`;
 }
 
 function cleanLabel(line: string): string {
@@ -256,7 +333,8 @@ export function decodeHardwareProbe(rawInput: string): DecodedHardwareItem[] {
 
   lines.forEach((line, idx) => {
     const lower = line.toLowerCase();
-    const { vendorId, deviceId } = extractIds(line);
+    const { busType, vendorId, deviceId } = extractIds(line);
+    const probeLookupUrl = buildProbeLookupUrl(busType, vendorId, deviceId);
     const matched = RULES.find((r) => r.test(line, lower, vendorId));
 
     const label = cleanLabel(line);
@@ -274,8 +352,10 @@ export function decodeHardwareProbe(rawInput: string): DecodedHardwareItem[] {
         rawLine: line,
         deviceLabel: label || matched.subsystem,
         subsystem: matched.subsystem,
+        busType,
         vendorId,
         deviceId,
+        probeLookupUrl,
         kernelDriver: matched.kernelDriver,
         status: matched.status,
         guidance: matched.guidance,
@@ -288,8 +368,10 @@ export function decodeHardwareProbe(rawInput: string): DecodedHardwareItem[] {
         rawLine: line,
         deviceLabel: label || `PCI/USB Device ${vendorId}:${deviceId ?? '????'}`,
         subsystem: 'Unclassified PCI / USB Device',
+        busType,
         vendorId,
         deviceId,
+        probeLookupUrl,
         kernelDriver: 'Check live kernel binding with lspci -nnk / lsusb',
         status: 'Unknown / insufficient evidence',
         guidance: `Search exact hardware ID ${vendorId}${deviceId ? `:${deviceId}` : ''} on linux-hardware.org or test directly inside a Live USB session.`,

@@ -30,9 +30,24 @@ test('decodeHardwareProbe flags NVIDIA, Realtek Wi-Fi, and Intel VMD RAID alongs
   const items = decodeHardwareProbe(
     `${SAMPLE_LSPCI_NVIDIA_REALTEK}\nPCI\\VEN_14E4&DEV_43A0 Broadcom Wireless Network Adapter`,
   );
-  assert.ok(items.some((i) => i.subsystem.includes('NVIDIA') && i.status === 'Reported compatible'));
+  const nv = items.find((i) => i.subsystem.includes('NVIDIA'));
+  assert.equal(nv?.status, 'Reported compatible');
+  assert.equal(nv?.probeLookupUrl, 'https://linux-hardware.org/?id=pci:10de-2882');
+  const scarlett = items.find((i) => i.vendorId === '1235');
+  assert.equal(scarlett?.probeLookupUrl, 'https://linux-hardware.org/?id=usb:1235-8211');
   assert.ok(items.some((i) => i.subsystem.includes('Realtek') && i.status === 'Known issues'));
   assert.ok(items.some((i) => i.subsystem.includes('VMD') && i.status === 'Known issues'));
   assert.ok(items.some((i) => i.subsystem.includes('Broadcom') && i.status === 'Known issues'));
+});
+
+test('decodeHardwareProbe detects Intel IPU6 webcams, Qualcomm Wi-Fi, and DisplayLink docks', () => {
+  const items = decodeHardwareProbe(
+    `00:05.0 Multimedia controller [0480]: Intel Corporation IPU6 Imaging Unit [8086:465d]
+02:00.0 Network controller [0280]: Qualcomm Technologies, Inc WCN785x Wi-Fi 7 [17cb:1107]
+Bus 002 Device 005: ID 17e9:6006 DisplayLink USB3.0 Dual Dock`,
+  );
+  assert.ok(items.some((i) => i.subsystem.includes('IPU6') && i.status === 'Known issues'));
+  assert.ok(items.some((i) => i.subsystem.includes('Qualcomm') && i.status === 'Reported compatible'));
+  assert.ok(items.some((i) => i.subsystem.includes('DisplayLink') && i.kernelDriver.includes('evdi')));
 });
 
