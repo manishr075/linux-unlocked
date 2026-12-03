@@ -103,6 +103,40 @@
   background-size: auto, 48px 48px, 48px 48px;
 }
 
+/* Native GPU Compositor CSS Scroll-Driven Animations & Variable Kinetic Typography */
+@supports (animation-timeline: view()) {
+  @keyframes scrollDrivenHeadingMorph {
+    from {
+      opacity: 0.72;
+      font-variation-settings: "wght" 420;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      font-variation-settings: "wght" 700;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-driven-reveal {
+      animation: scrollDrivenHeadingMorph linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
+
+.kinetic-var {
+  font-variation-settings: "wght" 500;
+  transition: font-variation-settings 260ms cubic-bezier(0.22, 1, 0.36, 1), letter-spacing 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kinetic-var:hover {
+  font-variation-settings: "wght" 700;
+  letter-spacing: -0.03em;
+}
+
 /* Print styles for Migration Plan & Atlas */
 @media print {
   body {
