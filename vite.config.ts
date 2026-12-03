@@ -6,7 +6,10 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const basePath = process.env.VITE_BASE_PATH || '/';
+
   return {
+    base: basePath,
     plugins: [
       react(),
       tailwindcss(),
@@ -21,10 +24,11 @@ export default defineConfig(() => {
           theme_color: '#09090B',
           background_color: '#09090B',
           display: 'standalone',
-          start_url: '/',
+          start_url: basePath,
+          scope: basePath,
           icons: [
             {
-              src: '/favicon.svg',
+              src: `${basePath}favicon.svg`,
               sizes: 'any',
               type: 'image/svg+xml',
               purpose: 'any maskable',
@@ -32,7 +36,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          navigateFallback: '/index.html',
+          navigateFallback: `${basePath}index.html`,
           navigateFallbackDenylist: [/^\/api\//],
           globPatterns: ['**/*.{js,css,html,svg,woff2,woff,png,webp}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,

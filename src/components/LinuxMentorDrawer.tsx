@@ -111,7 +111,7 @@ export const LinuxMentorDrawer: React.FC = () => {
       const contextParts = [`Route: ${location.pathname}`];
       if (mentorContextHint) contextParts.push(mentorContextHint);
 
-      const { text, model } = await postJsonOrSse(
+      const { text, model, mode: resolvedMode } = await postJsonOrSse(
         '/api/ai/chat',
         {
           messages: apiMessages,
@@ -121,14 +121,16 @@ export const LinuxMentorDrawer: React.FC = () => {
         {
           signal: controller.signal,
           onDelta: (accumulated, meta) => {
+            const isOffline = meta?.mode === 'offline';
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === streamId
                   ? {
                       ...m,
                       text: accumulated,
-                      meta:
-                        activeMode === 'thinking'
+                      meta: isOffline
+                        ? `${meta?.model ?? 'Offline Knowledge Engine'} · Local Reference`
+                        : activeMode === 'thinking'
                           ? `${meta?.model ?? 'gemini-4-hydrogen'} · Deep Thinking (HIGH)`
                           : activeMode === 'fast'
                             ? `${meta?.model ?? 'gemini-3.1-flash-lite'} · Low-Latency`
@@ -148,11 +150,13 @@ export const LinuxMentorDrawer: React.FC = () => {
                 ...m,
                 text: text || 'No response returned.',
                 meta:
-                  activeMode === 'thinking'
-                    ? `${model ?? 'gemini-4-hydrogen'} · Deep Thinking (HIGH)`
-                    : activeMode === 'fast'
-                      ? `${model ?? 'gemini-3.1-flash-lite'} · Low-Latency`
-                      : `${model ?? 'gemini-4-hydrogen'} · Balanced`,
+                  resolvedMode === 'offline'
+                    ? `${model ?? 'Offline Knowledge Engine'} · Local Reference`
+                    : activeMode === 'thinking'
+                      ? `${model ?? 'gemini-4-hydrogen'} · Deep Thinking (HIGH)`
+                      : activeMode === 'fast'
+                        ? `${model ?? 'gemini-3.1-flash-lite'} · Low-Latency`
+                        : `${model ?? 'gemini-4-hydrogen'} · Balanced`,
               }
             : m,
         ),

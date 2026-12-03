@@ -95,7 +95,7 @@ export const AboutPage: React.FC = () => {
             <li>• No user accounts, tracking pixels, analytics beacons, or third-party ad scripts.</li>
             <li>• The Terminal Playground and Desktop Simulator run 100% inside an isolated in-memory virtual filesystem in your browser.</li>
             <li>• Learning progress, bookmarks, quiz answers, and migration plans stay solely in your browser’s <code className="font-mono text-[#FAFAFA]">localStorage</code>.</li>
-            <li>• Optional AI mentor queries are proxied cleanly through server routes without storing conversation logs.</li>
+            <li>• Optional AI mentor queries proxy cleanly through server routes (or fall back automatically to offline documentation synthesis on static hosts) without storing logs.</li>
           </ul>
         </article>
       </section>

@@ -71,7 +71,7 @@ export default function App() {
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user">
         <AppStoreProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <ScrollToTop />
             <ScrollProgressRail />
             <div className="min-h-screen flex flex-col bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#3B82F6]/30 selection:text-white">

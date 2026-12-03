@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { m } from 'motion/react';
 import { Zap } from 'lucide-react';
 import type { DiscoverModule, ExplanationDepth } from '../types';
+import { postJsonOrSse } from '../utils/aiStream';
 import { SafeMarkdown } from './SafeMarkdown';
 
 export const DepthSwitcher: React.FC<{
@@ -71,14 +72,16 @@ export const QuickAiExplainButton: React.FC<{
     const reqKey = targetKey;
     setExplainState({ key: reqKey, loading: true, answer: null, error: null });
     try {
-      const res = await fetch('/api/ai/explain', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, depth }),
-      });
-      const data = (await res.json()) as { text?: string; error?: string };
-      if (!res.ok) throw new Error(data.error || 'Explain request failed');
-      setExplainState({ key: reqKey, loading: false, answer: data.text || '', error: null });
+      const { text } = await postJsonOrSse(
+        '/api/ai/explain',
+        { topic, depth },
+        {
+          onDelta: (accumulated) => {
+            setExplainState({ key: reqKey, loading: false, answer: accumulated, error: null });
+          },
+        },
+      );
+      setExplainState({ key: reqKey, loading: false, answer: text, error: null });
     } catch (err) {
       setExplainState({
         key: reqKey,

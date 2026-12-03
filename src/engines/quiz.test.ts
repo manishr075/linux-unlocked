@@ -5,6 +5,11 @@ import { DEFAULT_MIGRATION_STATE, generateMigrationMarkdown } from '../data/migr
 import { ATLAS_ARTICLES } from '../data/atlas';
 import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
 import { calculatePartitionPlan, generateGrubLoopbackEntry } from './grubLoopback';
+import {
+  generateOfflineMentorReply,
+  generateOfflineMigrationAudit,
+  generateOfflineQuickExplain,
+} from './offlineMentor';
 import { searchAllDomains } from './search';
 
 test('Quiz scoring ranks beginner-friendly distros ahead of Arch for brand-new users', () => {
@@ -111,4 +116,32 @@ test('Partition planner marks LIVE_ISO NO FORMAT and only Linux target as FORMAT
   assert.equal(efi?.action, 'KEEP (DO NOT FORMAT)');
   assert.equal(target?.action, 'FORMAT -> LINUX TARGET');
   assert.equal(target?.sizeGb, 160);
+});
+
+test('Offline Mentor and Migration Auditor synthesize hardware, explain, and audit guidance locally', () => {
+  const probeReply = generateOfflineMentorReply({
+    messages: [
+      {
+        role: 'user',
+        text: '01:00.0 VGA compatible controller [0300]: NVIDIA Corporation RTX 4060 [10de:2882]',
+      },
+    ],
+  });
+  assert.equal(probeReply.model, 'Offline Knowledge Engine');
+  assert.ok(probeReply.text.includes('10de:2882'));
+
+  const explain = generateOfflineQuickExplain('Linux kernel explained', 'technical');
+  assert.ok(explain.text.includes('Linux kernel explained'));
+
+  const explainPartial = generateOfflineQuickExplain('The Linux Kernel', 'beginner');
+  assert.ok(explainPartial.text.toLowerCase().includes('linux kernel'));
+
+  const audit = generateOfflineMigrationAudit({
+    installMethod: 'No-USB Partition Install',
+    gpuVendor: 'NVIDIA GeForce / RTX',
+    selectedSoftware: ['Adobe Creative Cloud (Blocker / Trade-off)'],
+    targetDistro: 'Pop!_OS',
+  });
+  assert.ok(audit.text.includes('Adobe Creative Cloud'));
+  assert.ok(audit.text.includes('never format'));
 });

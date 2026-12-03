@@ -12,8 +12,8 @@ A vendor-neutral, interactive Linux educational platform covering computing fund
 | `/experience` | Desktop Simulator | Browser-safe multi-window desktop environment with draggable/resizable windows, auto-tiling layout mode (`Tiling / COSMIC`), `WS1`/`WS2` workspace switcher, `Alt+Tab` window cycling, GNOME topbar clock, switchable desktop presets (Cinnamon, GNOME, KDE, Tiling), and 6 apps sharing an in-memory VFS & live package state synced with CLI `apt`/`dnf`/`flatpak` |
 | `/terminal` | Terminal Playground | In-memory VFS shell supporting 33 safe POSIX, package, service & hardware-sim commands (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `grep`, `head`, `tail`, `wc`, `tree`, `cp`, `mv`, `rm`, `chmod`, `whoami`, `uname`, `history`, `fastfetch`, `lspci`, `lscpu`, `lsblk`, `free`, `ps`, `dmesg`, `apt`, `dnf`, `flatpak`, `systemctl`, `help`, `clear`, `reset`), pipes (`\|`), chaining (`&&`), Tab completion, interactive visual `chmod` permission matrix, live command breakdown, 6-step beginner tutorial, and 4 intermediate missions |
 | `/distributions` | Distribution Explorer | 8 mainstream distributions with custom SVG emblems, tag & search filters, technical dossiers, up-to-4 comparison matrix with shareable URLs (`?compare=...`), and a 6-question weighted recommendation quiz |
-| `/compatibility` | Compatibility Guide | 10 hardware & software categories, 4 explicit evidence statuses (icon + color + text), offline deterministic Hardware Probe Decoder (`lspci -nnk`, `lsusb`, Windows Hardware IDs) with sample presets, real upstream links, and a 4-step Live USB self-check guide |
-| `/migration` | Migration Planner | Mandatory safety banner, 8 persisted steps, interactive disk partition layout visualizer (including **No-USB Partition Install** via internal `FAT32` staging + 5-step shrink/format workflow), interactive **UEFI & Live Media Boot Simulator** (USB vs Internal FAT32 Partition + `Intel VMD/RST`, `Fast Startup`, `Secure Boot` MOK flags), automatic hardware compatibility cross-check, honest trade-offs (Adobe CC, Excel VBA, kernel anti-cheat), backup & readiness checklists, Print & Markdown (`.md`) export, plus SSE-streamed Deep-Thinking AI Migration Audit |
+| `/compatibility` | Compatibility Guide | 10 hardware & software categories, 4 explicit evidence statuses (icon + color + text), companion links (**ProtonDB**, **AreWeAntiCheatYet**, **DistroSea**, **linux-hardware.org**), offline deterministic Hardware Probe Decoder (`lspci -nnk`, `lsusb`, Windows Hardware IDs -> direct `linux-hardware.org` device links, plus IPU6, Qualcomm Wi-Fi & DisplayLink detection), and a 4-step Live USB self-check guide |
+| `/migration` | Migration Planner | Mandatory safety banner, 8 persisted steps, interactive SSD partition sizer + live format safety table (including **No-USB Partition Install** via internal `FAT32` staging + 5-step sequence + distro-aware **GRUB2 Loopback Configurator**), interactive **UEFI & Live Media Boot Simulator** (USB vs Internal FAT32 Partition + firmware boot key reference + `Intel VMD/RST`, `Fast Startup`, `Secure Boot` MOK flags), automatic hardware compatibility cross-check, honest trade-offs (Adobe CC, Excel VBA, kernel anti-cheat), backup & readiness checklists, Print & Markdown (`.md`) export, plus SSE-streamed Deep-Thinking AI Audit (with offline pre-flight synthesis fallback on static hosts) |
 | `/about` | About & Privacy | Neutrality policy, WCAG 2.2 AA accessibility statement, live inspectable `localStorage` viewer, JSON export/import, and one-click reset |
 | `/sources` | Source Registry | Filterable catalog of 16 primary upstream documentation sources (kernel.org, GNU, ArchWiki, Debian, Fedora, Ubuntu, freedesktop.org, ProtonDB, LVFS, etc.) |
 
@@ -43,7 +43,7 @@ bun install
 # Run full-stack development server (Express + Vite middleware on port 3000)
 bun run dev
 
-# Run pure-logic & server API unit tests (17 tests)
+# Run pure-logic & server API unit tests (21 tests)
 bun run test
 
 # Type-check with TypeScript strict mode & lint with ESLint (React Hooks + jsx-a11y)
@@ -51,6 +51,9 @@ bun run lint
 
 # Build production client bundle (with PWA & self-hosted fonts) + bundled dist/server.js
 bun run build
+
+# Build for subpath static hosting (e.g., GitHub Pages at /linux-unlocked/)
+VITE_BASE_PATH=/linux-unlocked/ bun run build
 
 # Start compiled production server on Node 20+
 NODE_ENV=production bun run start
@@ -61,11 +64,14 @@ bun run qa
 
 ## Architecture Overview
 
-- **Frontend**: React 19, TypeScript (`strict: true`), Tailwind CSS v4, Motion (`motion/react` `LazyMotion`), React Router v7, Three.js (`MotherboardScene.ts` async-loaded after WebGL probe), Fuse.js (`search.ts` lazy-loaded on `Ctrl+K`), Lucide icons, self-hosted `@fontsource` typography, and `vite-plugin-pwa`.
+- **Frontend**: React 19, TypeScript (`strict: true`), Tailwind CSS v4, Motion (`motion/react` `LazyMotion`), React Router v7 (`basename={import.meta.env.BASE_URL}`), Three.js (`MotherboardScene.ts` async-loaded after WebGL probe), Fuse.js (`search.ts` lazy-loaded on `Ctrl+K`), Lucide icons, self-hosted `@fontsource` typography, and `vite-plugin-pwa`.
 - **Pure Logic & API Engines**:
   - `src/engines/vfs.ts`: Deterministic in-memory virtual filesystem, quoted shell tokenizer, pipe (`|`) & `&&` execution, `grep` & hardware-probe commands, root/self-nesting guardrails, Tab autocomplete, beginner tutorials, and intermediate mission verifiers.
-  - `src/engines/hardwareDecoder.ts`: Offline deterministic parser for `lspci -nnk`, `lsusb`, and Windows Device Manager Hardware IDs.
+  - `src/engines/hardwareDecoder.ts`: Offline deterministic parser for `lspci -nnk`, `lsusb`, and Windows Device Manager Hardware IDs with direct `linux-hardware.org` device links.
+  - `src/engines/grubLoopback.ts`: Distro-aware GRUB2 loopback generator (`ubuntu-mint`, `fedora`, `debian-live`, `arch`) and interactive GPT partition layout sizer for `No-USB Partition Install`.
+  - `src/engines/offlineMentor.ts`: Deterministic local fallback synthesizer for Ask Mentor, Quick Summary, and Migration Audit when hosted statically (e.g., [GitHub Pages](https://manishr075.github.io/linux-unlocked/)) without a live `/api/ai/*` server.
   - `src/data/distributions.ts`: Pure weighted distribution scoring engine (`scoreDistributions`).
-  - `src/engines/MotherboardScene.ts`: Procedural 8-component 3D ATX motherboard with procedural CanvasTextures, CAD workbench grid/ring, `RoomEnvironment` IBL, X-Ray CAD Blueprint edges, 3D-to-2D projected callout anchors, exploded view damping & scrubbing, idle render pause, and explicit GPU resource disposal.
+  - `src/engines/MotherboardScene.ts`: Procedural 8-component 3D ATX motherboard with GLSL copper trace pulse shaders, procedural CanvasTextures, CAD workbench grid/ring, `RoomEnvironment` IBL, X-Ray CAD Blueprint edges, 3D-to-2D projected callout anchors, exploded view damping & scrubbing, idle render pause, and explicit GPU resource disposal.
+- **Static Hosting Support**: Includes `public/_redirects` + `public/_headers` (Cloudflare Pages / Netlify) and `.github/workflows/deploy-pages.yml` (automated Vite subpath build & deployment to GitHub Pages).
 - **Backend (`server.ts` -> `dist/server.js`)**: Express server on port 3000 serving Vite in development (or `dist/` with immutable asset caching & security headers in production) and rate-limited `/api/ai/*` endpoints supporting SSE streaming.
 - **Persistence**: Typed client-side `localStorage` under `linux-unlocked-state-v1` with live inspection, JSON export/import, and reset on `/about`.
