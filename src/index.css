@@ -94,6 +94,15 @@
   background-size: 32px 32px;
 }
 
+/* Dev Mode subtle architectural blueprint backdrop */
+[data-site-mode="dev"] {
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(37, 99, 235, 0.07), transparent 45%),
+    linear-gradient(to right, rgba(59, 130, 246, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.025) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
 /* Print styles for Migration Plan & Atlas */
 @media print {
   body {

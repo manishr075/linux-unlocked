@@ -6,6 +6,7 @@ import { ATLAS_ARTICLES } from '../data/atlas';
 import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
 import { filterTranslatorEntries } from '../data/appTranslator';
 import { DEFAULT_FLATPAK_PERMISSIONS, resolveExeAdvice } from '../data/desktopApps';
+import { GRAPHICS_STACK_SPECS } from '../data/graphicsStack';
 import { calculatePartitionPlan, generateGrubLoopbackEntry } from './grubLoopback';
 import {
   generateOfflineMentorReply,
@@ -168,4 +169,26 @@ test('Desktop Simulator Flatpak permission defaults and Windows .exe interceptor
 
   const adobeExe = resolveExeAdvice('photoshop-cc.exe');
   assert.equal(adobeExe.verdict, 'Blocker Warning');
+});
+
+test('Web graphics & motion stack registry covers core engines and Linux GPU mappings', () => {
+  assert.equal(GRAPHICS_STACK_SPECS.length, 12);
+  const names = GRAPHICS_STACK_SPECS.map((s) => s.name).join(' ');
+  for (const required of [
+    'Three.js',
+    'GLSL',
+    'GSAP',
+    'Lenis',
+    'Cannon-es',
+    'Canvas UI',
+    'Rive',
+    'Lottie',
+    'React Three Fiber',
+    'PlayCanvas',
+    'Babylon.js',
+    'Spline',
+  ]) {
+    assert.ok(names.includes(required), `Missing graphics stack entry: ${required}`);
+  }
+  assert.ok(GRAPHICS_STACK_SPECS.every((s) => s.linuxStackNote.length > 10));
 });
