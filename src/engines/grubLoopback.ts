@@ -83,6 +83,14 @@ export function generateGrubLoopbackEntry(config: GrubLoopbackConfig): {
   const partIdx = Math.max(1, Math.min(16, Math.round(config.partitionIndex || 4)));
   const ramFlag = config.copyToRam ? ` ${spec.ramArg}` : '';
 
+  const isArch = config.family === 'arch';
+  const probeArchUuid = isArch
+    ? `\n    probe --no-floppy --fs-uuid --set=isouuid ($root)`
+    : '';
+  const effectiveBootArgs = isArch
+    ? `${spec.bootArgs} img_dev=/dev/disk/by-uuid/$isouuid`
+    : spec.bootArgs;
+
   const menuEntry = `menuentry "No-USB Live ISO (${spec.label})" {
     insmod part_gpt
     insmod fat
@@ -90,9 +98,10 @@ export function generateGrubLoopbackEntry(config: GrubLoopbackConfig): {
     insmod loopback
     insmod iso9660
     set iso_path="${sanitizedIsoPath}"
-    search --no-floppy --set=root --file $iso_path
-    loopback loop (hd0,gpt${partIdx})$iso_path
-    linux (loop)${spec.kernelPath} ${spec.bootArgs} ${spec.isoParamPrefix}$iso_path${ramFlag} ---
+    search --no-floppy --set=root --file $iso_path${probeArchUuid}
+    loopback loop ($root)$iso_path
+    # Fallback manual device hint if search fails: (hd0,gpt${partIdx})$iso_path
+    linux (loop)${spec.kernelPath} ${effectiveBootArgs} ${spec.isoParamPrefix}$iso_path${ramFlag} ---
     initrd (loop)${spec.initrdPath}
 }`;
 

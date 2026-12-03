@@ -1300,7 +1300,7 @@ export const ExperiencePage: React.FC = () => {
           </span>
         </div>
         <Link to="/distributions" className="text-[#60A5FA] hover:underline font-medium">
-          Ready to choose a real distro? Compare all 8 →
+          Ready to choose a real distro? Compare all 9 →
         </Link>
       </div>
     </div>

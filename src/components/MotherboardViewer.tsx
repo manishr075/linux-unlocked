@@ -19,6 +19,8 @@ import {
   View,
   Volume2,
   VolumeX,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { HARDWARE_COMPONENTS, MACHINE_STACK_LAYERS } from '../data/hardware';
 import type {
@@ -156,9 +158,9 @@ const GPU_META: Record<
   },
   nvidia: {
     label: 'NVIDIA RTX',
-    driver: 'nvidia-open / Proprietary (Repo)',
+    driver: 'nvidia-open v570+ / Explicit Sync (Repo)',
     status: 'caution',
-    note: 'Requires Pop!_OS NVIDIA ISO, Ubuntu Additional Drivers, or RPM Fusion on Fedora.',
+    note: 'Open-kernel modules (default Turing+ RTX 20–50) with Wayland Explicit Sync cleanly resolve flicker, enabled via Pop!_OS/Bazzite NVIDIA ISOs, Ubuntu Additional Drivers, or RPM Fusion.',
   },
   intel: {
     label: 'Intel Arc / Iris',
@@ -173,16 +175,16 @@ const WIFI_META: Record<
   { label: string; driver: string; status: HardwareAlertLevel; note: string }
 > = {
   'intel-ax': {
-    label: 'Intel AX200 / AX210',
+    label: 'Intel AX200 / BE200',
     driver: 'iwlwifi + linux-firmware (In-Tree)',
     status: 'ok',
-    note: 'Out-of-the-box Wi-Fi 6/6E/Bluetooth support during Live session and after install.',
+    note: 'Mainline Wi-Fi 6/6E/7 (BE200/BE202 on kernel 6.5–6.14+) & Bluetooth work cleanly during Live session.',
   },
   'realtek-broadcom': {
     label: 'Realtek / Broadcom OEM',
-    driver: 'rtw89 / broadcom-wl (Verify USB ID)',
+    driver: 'rtw89 / RTL8922AU DKMS (Verify ID)',
     status: 'blocker',
-    note: 'Some chips lack firmware on default ISOs. Test Live media first and keep USB tethering handy.',
+    note: 'PCIe RTL8922AE/8852BE ships native in kernels 6.12+, whereas USB Wi-Fi 7 dongles (RTL8922AU) & Broadcom often need DKMS drivers. Keep USB tethering handy.',
   },
 };
 
@@ -1004,6 +1006,30 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       <RotateCcw className="w-3.5 h-3.5" />
                       Reset
                     </button>
+                    <div className="inline-flex items-center rounded-md bg-[#18181B] border border-[#27272A] overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUserInteract?.();
+                          engineRef.current?.zoomByFactor(0.84);
+                        }}
+                        aria-label="Zoom in 3D motherboard"
+                        className="p-1.5 text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors"
+                      >
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUserInteract?.();
+                          engineRef.current?.zoomByFactor(1.18);
+                        }}
+                        aria-label="Zoom out 3D motherboard"
+                        className="p-1.5 text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors border-l border-[#27272A]"
+                      >
+                        <ZoomOut className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
 
                   {isDev && (

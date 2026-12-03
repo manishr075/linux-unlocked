@@ -216,6 +216,14 @@ export const DistroEmblem: React.FC<{ id: string; size?: number }> = ({ id, size
           <circle cx="23.5" cy="24" r="1.6" fill="#22D3EE" />
         </svg>
       );
+    case 'bazzite':
+      return (
+        <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="8" fill="#18181B" stroke="#A855F7" strokeWidth="1.25" />
+          <path d="M12 12L24 18L12 24V12Z" stroke="#C084FC" strokeWidth="2.1" strokeLinejoin="round" />
+          <circle cx="24.5" cy="12" r="2" fill="#34D399" />
+        </svg>
+      );
     default:
       return (
         <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">

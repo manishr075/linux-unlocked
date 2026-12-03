@@ -121,8 +121,8 @@ export const COMPATIBILITY_ENTRIES: CompatibilityEntry[] = [
     category: 'Graphics cards',
     status: 'Reported compatible',
     notes:
-      'High gaming and CUDA compute performance via NVIDIA’s official open-kernel-module driver (555+ explicit sync resolves most Wayland issues), though drivers must be installed separately on Fedora/Debian.',
-    workaround: 'Choose Pop!_OS NVIDIA ISO or enable Ubuntu Additional Drivers / RPM Fusion on Fedora.',
+      'High gaming and CUDA performance via NVIDIA v570+ official open-kernel-module drivers (default for Turing+ RTX 20–50) paired with Wayland Explicit Sync, though Fedora/Debian still require repo setup.',
+    workaround: 'Choose Bazzite / Pop!_OS NVIDIA ISOs or enable Ubuntu Additional Drivers / RPM Fusion on Fedora.',
     verifiedDate: '2026-03-04',
     sourceLabel: 'ArchWiki NVIDIA Guide',
     sourceUrl: 'https://wiki.archlinux.org/',
@@ -130,22 +130,22 @@ export const COMPATIBILITY_ENTRIES: CompatibilityEntry[] = [
   // Wi-Fi adapters
   {
     id: 'comp-wifi-intel',
-    name: 'Intel Wi-Fi 6 / 6E / 7 Cards (AX200, AX210, BE200)',
+    name: 'Intel Wi-Fi 6 / 6E / 7 Cards (AX200, AX210, BE200, BE202)',
     category: 'Wi-Fi adapters',
     status: 'Verified compatible',
     notes:
-      'Gold standard for Linux laptops and desktops via the upstream in-tree iwlwifi driver and linux-firmware package.',
-    verifiedDate: '2026-02-18',
+      'Gold standard for Linux laptops and desktops via the upstream in-tree iwlwifi driver and linux-firmware (kernels 6.12+ handle BE200/BE202 cleanly).',
+    verifiedDate: '2026-03-08',
     sourceLabel: 'Linux Kernel Wireless Docs',
     sourceUrl: 'https://docs.kernel.org/',
   },
   {
     id: 'comp-wifi-realtek',
-    name: 'Budget Realtek USB Wi-Fi Dongles (RTL88xx / Generic OEM)',
+    name: 'Realtek Wi-Fi USB Dongles (RTL8922AU, RTL88xx & Generic OEM)',
     category: 'Wi-Fi adapters',
     status: 'Known issues',
     notes:
-      'Older Realtek chipsets have mainline rtw88/rtw89 support, while very cheap no-name USB dongles sometimes rely on unmaintained out-of-tree DKMS drivers.',
+      'While PCIe Realtek chips (RTL8852BE, RTL8922AE) ship natively inside rtw89 on kernels 6.12+, USB Wi-Fi 7 adapters (RTL8922AU) and budget dongles often need out-of-tree DKMS + usb_modeswitch.',
     workaround: 'Verify the exact USB ID via lsusb before buying, or choose an Intel AX210 / MediaTek MT7921 adapter.',
     verifiedDate: '2026-01-12',
     sourceLabel: 'Linux Hardware Database',

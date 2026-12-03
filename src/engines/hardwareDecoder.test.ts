@@ -52,6 +52,16 @@ Bus 002 Device 005: ID 17e9:6006 DisplayLink USB3.0 Dual Dock`,
   assert.ok(items.some((i) => i.subsystem.includes('DisplayLink') && i.kernelDriver.includes('evdi')));
 });
 
+test('decodeHardwareProbe distinguishes Realtek RTL8922AE PCIe native from RTL8922AU USB DKMS', () => {
+  const pcie = decodeHardwareProbe('03:00.0 Network controller [0280]: Realtek RTL8922AE Wi-Fi 7 [10ec:8922]');
+  assert.equal(pcie[0]?.status, 'Reported compatible');
+  assert.ok(pcie[0]?.kernelDriver.includes('rtw89_8922ae'));
+
+  const usb = decodeHardwareProbe('Bus 003 Device 002: ID 0b05:1b7d ASUS ROG USB-BE92 RTL8922AU');
+  assert.equal(usb[0]?.status, 'Known issues');
+  assert.ok(usb[0]?.guidance.includes('RTL8922AU'));
+});
+
 test('mapDecodedItemTo3DRoute maps NVIDIA, Intel VMD, and Realtek probes to 3D workbench query presets', () => {
   const items = decodeHardwareProbe(SAMPLE_LSPCI_NVIDIA_REALTEK);
   const nv = items.find((i) => i.subsystem.includes('NVIDIA'))!;
