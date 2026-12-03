@@ -4,6 +4,7 @@ import { DISTRIBUTIONS, scoreDistributions } from '../data/distributions';
 import { DEFAULT_MIGRATION_STATE, generateMigrationMarkdown } from '../data/migration';
 import { ATLAS_ARTICLES } from '../data/atlas';
 import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
+import { filterTranslatorEntries } from '../data/appTranslator';
 import { calculatePartitionPlan, generateGrubLoopbackEntry } from './grubLoopback';
 import {
   generateOfflineMentorReply,
@@ -144,4 +145,14 @@ test('Offline Mentor and Migration Auditor synthesize hardware, explain, and aud
   });
   assert.ok(audit.text.includes('Adobe Creative Cloud'));
   assert.ok(audit.text.includes('never format'));
+});
+
+test('Windows-to-Linux app translator filters Adobe/disk utilities cleanly', () => {
+  const adobe = filterTranslatorEntries('photoshop');
+  assert.equal(adobe.length, 1);
+  assert.equal(adobe[0].verdict, 'Blocker / Dual-Boot Recommended');
+
+  const sysTools = filterTranslatorEntries('', 'System Tools');
+  assert.ok(sysTools.some((e) => e.linuxEquivalent.includes('lspci')));
+  assert.ok(sysTools.some((e) => e.linuxEquivalent.includes('lsblk')));
 });
