@@ -1,2 +1,3 @@
-# Cloudflare Pages SPA Routing Fallback
+# SPA Routing Fallback for Static Hosts (Cloudflare Pages / Netlify)
 /*    /index.html   200
+

@@ -1,166 +1,77 @@
-# LINUX UNLOCKED — Your Computer. Your Freedom.
+# Linux Unlocked — *Your computer. Your freedom.*
 
-> The browser-based educational gateway to Linux. Discover, experience, and master Linux without installing anything on your computer.
+A vendor-neutral, interactive Linux educational platform covering computing fundamentals from ATX motherboard hardware to the Linux kernel, distributions, browser-safe terminal & desktop sandboxes, hardware compatibility, and safe migration planning.
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue.svg)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-18.3-cyan.svg)](https://react.dev/)
-[![Three.js](https://img.shields.io/badge/Three.js-0.187-black.svg)](https://threejs.org/)
-[![Vite](https://img.shields.io/badge/Vite-7.3-purple.svg)](https://vitejs.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Budget](https://img.shields.io/badge/Budget-%E2%82%B90-success.svg)](#the-0-budget-charter)
+## Features & 10 Routes
 
----
+| Route | Title | Highlights |
+| --- | --- | --- |
+| `/` | Home | Kinetic Awwwards editorial tour, spotlight bento with live desktop look-switcher, sticky 3D Three.js ATX motherboard ("Inside the Machine") with GLSL copper trace pulse shaders, subtle pointer micro-parallax, CAD workbench floor grid, scroll-choreographed 4-stage walkthrough + Auto-Tour 3D, X-Ray Blueprint edges, 3D-projected callout pins, explode scrub slider + 2D SVG fallback, 7-layer stack explorer synced with 3D signals, live mini-terminal, and quick distro matcher |
+| `/discover` | Discover Linux | 12 structured modules with live Beginner / Practical / Technical depth switching, interactive architecture diagrams, misconceptions, citations, and local progress persistence |
+| `/learn` | Linux Atlas | 14-category technical encyclopedia with search, depth toggle, scrollspy Table of Contents, reading progress bar, bookmarks, and recently viewed tracking |
+| `/experience` | Desktop Simulator | Browser-safe multi-window desktop environment with draggable/resizable windows, auto-tiling layout mode (`Tiling / COSMIC`), `WS1`/`WS2` workspace switcher, `Alt+Tab` window cycling, GNOME topbar clock, switchable desktop presets (Cinnamon, GNOME, KDE, Tiling), and 6 apps sharing an in-memory VFS & live package state synced with CLI `apt`/`dnf`/`flatpak` |
+| `/terminal` | Terminal Playground | In-memory VFS shell supporting 33 safe POSIX, package, service & hardware-sim commands (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `grep`, `head`, `tail`, `wc`, `tree`, `cp`, `mv`, `rm`, `chmod`, `whoami`, `uname`, `history`, `fastfetch`, `lspci`, `lscpu`, `lsblk`, `free`, `ps`, `dmesg`, `apt`, `dnf`, `flatpak`, `systemctl`, `help`, `clear`, `reset`), pipes (`\|`), chaining (`&&`), Tab completion, interactive visual `chmod` permission matrix, live command breakdown, 6-step beginner tutorial, and 4 intermediate missions |
+| `/distributions` | Distribution Explorer | 8 mainstream distributions with custom SVG emblems, tag & search filters, technical dossiers, up-to-4 comparison matrix with shareable URLs (`?compare=...`), and a 6-question weighted recommendation quiz |
+| `/compatibility` | Compatibility Guide | 10 hardware & software categories, 4 explicit evidence statuses (icon + color + text), companion links (**ProtonDB**, **AreWeAntiCheatYet**, **DistroSea**, **linux-hardware.org**), offline deterministic Hardware Probe Decoder (`lspci -nnk`, `lsusb`, Windows Hardware IDs -> direct `linux-hardware.org` device links, plus IPU6, Qualcomm Wi-Fi & DisplayLink detection), and a 4-step Live USB self-check guide |
+| `/migration` | Migration Planner | Mandatory safety banner, 8 persisted steps, interactive SSD partition sizer + live format safety table (including **No-USB Partition Install** via internal `FAT32` staging + 5-step sequence + distro-aware **GRUB2 Loopback Configurator**), interactive **UEFI & Live Media Boot Simulator** (USB vs Internal FAT32 Partition + firmware boot key reference + `Intel VMD/RST`, `Fast Startup`, `Secure Boot` MOK flags), automatic hardware compatibility cross-check, honest trade-offs (Adobe CC, Excel VBA, kernel anti-cheat), backup & readiness checklists, Print & Markdown (`.md`) export, plus SSE-streamed Deep-Thinking AI Audit (with offline pre-flight synthesis fallback on static hosts) |
+| `/about` | About & Privacy | Neutrality policy, WCAG 2.2 AA accessibility statement, live inspectable `localStorage` viewer, JSON export/import, and one-click reset |
+| `/sources` | Source Registry | Filterable catalog of 16 primary upstream documentation sources (kernel.org, GNU, ArchWiki, Debian, Fedora, Ubuntu, freedesktop.org, ProtonDB, LVFS, etc.) |
 
-## 1. Project Overview & Mission
+Additional global capabilities:
+- **Global Search (`Ctrl+K` / `Cmd+K`)**: Lazy-loaded Fuse.js fuzzy search across all 6 content domains with full keyboard (`↑`/`↓`/`Enter`/`Esc`) navigation.
+- **Linux Mentor AI Drawer**: Server-proxied streaming (SSE) Gemini assistant with XSS-safe Markdown rendering, supporting Fast (`gemini-3.1-flash-lite`), Balanced (`gemini-4-hydrogen`), and Deep Thinking (`gemini-4-hydrogen` with `ThinkingLevel.HIGH`) modes.
+- **100% Self-Hosted Fonts, Dynamic Route Meta & Offline PWA**: `@fontsource` Inter, Space Grotesk, and JetBrains Mono bundled locally with zero external font CDN calls, per-route `<title>` / `<meta description>` synchronization, and `vite-plugin-pwa` offline app-shell caching with interactive update/offline status notifications (`/api/*` routes excluded).
 
-**Linux Unlocked** is an independent, free, client-side educational platform designed to make Linux accessible, understandable, and enjoyable for everyone — from complete beginners who have never seen a terminal to experienced programmers and systems engineers.
+## Local Development Setup
 
-### Core Philosophy
-1. **Explain Without Propaganda:** Candidly present Linux advantages alongside genuine trade-offs (e.g. anti-cheat gaming barriers, proprietary creative software alternatives).
-2. **Learn by Doing:** Provide real interactive 3D architecture models, in-memory terminal sandboxes, and simulated desktop environments rather than walls of text.
-3. **Multi-Depth Learning:** Every core topic offers 3 distinct explanation depths:
-   - **Beginner:** Real-world analogies and zero jargon.
-   - **Practical:** Step-by-step commands and everyday workflows.
-   - **Technical:** Kernel system calls, POSIX standards, and internal architecture.
-4. **Ethical Transparency & Safety:** No fake hardware scanning; clear safeguards on destructive migration steps; zero mandatory accounts or telemetry.
-5. **The ₹0 Budget Charter:** Engineered from the ground up to operate indefinitely on free static hosting with zero paid APIs, zero external AI subscriptions, and zero cloud database costs.
+### Prerequisites
+- Node.js 22.18+ (or Bun 1.x / `tsx`)
 
----
+### Environment Variables
+Copy `.env.example` to `.env` and configure:
+```env
+GEMINI_API_KEY="your-gemini-api-key"
+APP_URL="http://localhost:3000"
+```
+> Note: `GEMINI_API_KEY` is read strictly on the Node.js server (`server.ts`) and never exposed to client bundles. All educational content, 3D visuals, terminal, desktop simulator, quiz, and migration planner work offline/locally without an API key; only the optional Linux Mentor / Quick Explainer / Deep Audit endpoints require `GEMINI_API_KEY`.
 
-## 2. Key Modules & Features
-
-- **Cinematic 3D Exploded Architecture (Module A):** Real-time native Three.js 3D stack visualizing the 6 layers of an operating system (Silicon, Monolithic Kernel, Init/systemd, Display/Wayland/PipeWire, Desktop Shell, Applications/Containers) with custom GLSL shaders and bidirectional GSAP scroll synchronization.
-- **Linux Discovery Journey (Module B):** 13 core topics with interactive diagrams (Kernel vs. Userland, FHS Filesystem Tree, Permissions Calculator, Distro Family Tree, Desktop Environment Showcase).
-- **Knowledge Atlas (Module C):** 22 categories across 6 domains with client-side Fuse.js fuzzy search, verified source citations, and learning paths.
-- **Interactive Desktop Simulation (Module D):** Multi-window manager supporting dragging, minimize, maximize, dual workspaces, file manager, text editor, settings, and wallpaper switching.
-- **Terminal Playground & In-Memory VFS (Module E):** Pure TypeScript sandboxed POSIX shell evaluating `pwd`, `ls`, `cd`, `mkdir`, `touch`, `rm`, `cat`, `head`, `tail`, `grep`, `find`, `chmod`, `cp`, `mv`, `whoami`, `uname`, `df`, `date`, `help`, pipes (`|`), and redirection (`>`, `>>`) with 8 guided missions.
-- **Distribution Explorer (Module G):** 7 comprehensive distro profiles (Mint, Ubuntu, Fedora, Debian, Arch, Zorin, Pop!_OS) with an interactive 6-question recommendation quiz and comparison matrix.
-- **Hardware & Software Compatibility (Modules H & I):** Curated database of laptops, Wi-Fi chipsets, GPUs, audio, and Windows applications with verified kernel evidence links and honest compatibility badges.
-- **Safe Migration Planner (Module J):** 7-step interactive walkthrough with pre-migration audits, destructive step safeguard modals, and localStorage checklist persistence.
-- **Transparency, Sources & Charter (Module K):** Mission charter, upstream documentation ledger (kernel.org, POSIX, freedesktop), and contribution guidelines.
-
----
-
-## 3. Technology Stack
-
-- **Runtime & UI:** React 18, TypeScript (Strict), Vite 7, Tailwind CSS
-- **3D Graphics Engine:** Native Three.js (WebGLRenderer, BufferGeometry, ShaderMaterial, custom GLSL vertex/fragment shaders)
-- **Animation & Motion:** GSAP 3 & ScrollTrigger (bidirectional scrubbing)
-- **Client-Side Search:** Fuse.js fuzzy search engine
-- **State Management:** Zustand, React Context
-- **Testing Framework:** Vitest 5
-- **Linting & Code Quality:** ESLint 9, TypeScript-ESLint
-
----
-
-## 4. Prerequisites
-
-- **Node.js:** v18.0.0 or higher (Node v20+ or v22 LTS recommended)
-- **Package Manager:** npm v9+ (or pnpm / yarn)
-- **Browser:** Modern Evergreen Browser with WebGL support (Chrome, Firefox, Safari, Edge)
-
----
-
-## 5. Quickstart & Installation
-
+### Commands
 ```bash
-# 1. Clone the repository
-git clone <repository-url>
-cd project
+# Install dependencies (using Bun or npm)
+bun install
 
-# 2. Install dependencies
-npm install
+# Run full-stack development server (Express + Vite middleware on port 3000)
+bun run dev
 
-# 3. Start local development server
-npm run dev
+# Run pure-logic & server API unit tests (21 tests)
+bun run test
 
-# 4. Open browser
-# Navigate to http://localhost:5173
+# Type-check with TypeScript strict mode & lint with ESLint (React Hooks + jsx-a11y)
+bun run lint
+
+# Build production client bundle (with PWA & self-hosted fonts) + bundled dist/server.js
+bun run build
+
+# Build for subpath static hosting (e.g., GitHub Pages at /linux-unlocked/)
+VITE_BASE_PATH=/linux-unlocked/ bun run build
+
+# Start compiled production server on Node 20+
+NODE_ENV=production bun run start
+
+# Run headless Chromium/Brave CDP end-to-end QA suite across all 10 routes & 4 viewports
+bun run qa
 ```
 
----
+## Architecture Overview
 
-## 6. Available Scripts
-
-| Command | Purpose |
-| :--- | :--- |
-| `npm run dev` | Starts Vite local development server on `http://localhost:5173` |
-| `npm test` | Runs the automated Vitest test suite (43 unit & simulation tests) |
-| `npm run typecheck` | Executes strict TypeScript compiler verification (`tsc --noEmit`) |
-| `npm run lint` | Runs ESLint 9 across all TypeScript and React source files |
-| `npm run build` | Produces optimized, code-split production bundle in `dist/` |
-| `npm run preview` | Previews the production build locally via Vite preview |
-
----
-
-## 7. Project Structure
-
-```
-project/
-├── public/                 # Static assets, favicon, Cloudflare & GitHub Pages SPA rules
-│   ├── _redirects         # Cloudflare Pages SPA rewrite rule (/* /index.html 200)
-│   ├── _headers           # Security headers (CSP, nosniff, frame options)
-│   ├── 404.html           # GitHub Pages client-side routing fallback
-│   └── favicon.svg        # Cyan-accented Linux Unlocked logo mark
-├── src/
-│   ├── animation/          # GSAP ScrollTrigger timeline controller (useExplodedScroll.ts)
-│   ├── app/                # Router configuration (AppRouter.tsx with lazy loading)
-│   ├── components/
-│   │   ├── atlas/         # Article viewer, learning roadmaps
-│   │   ├── discovery/     # Interactive diagrams (Kernel, FHS, Perms, Family Tree, DEs)
-│   │   ├── distros/       # Distro recommendation quiz & comparisons
-│   │   ├── layout/        # AppShell, NavBar, Footer
-│   │   ├── terminal/      # Sandboxed InteractiveTerminal UI
-│   │   ├── three/         # ThreeCanvasHost container with WebGL lifecycle handling
-│   │   ├── translator/    # TermLink and LevelSwitcher components
-│   │   └── ui/            # UI components (Button, Card, GlassPanel, Pill, Modal, etc.)
-│   ├── content/           # Typed static databases (Atlas, Distros, Hardware, Apps, Migration)
-│   ├── hooks/             # Utility hooks (useDeviceTier, useReducedMotion)
-│   ├── pages/             # Route pages (Home, Discover, Desktop, Atlas, Terminal, etc.)
-│   ├── simulations/       # Sandboxed engines:
-│   │   ├── filesystem/    # In-memory POSIX VirtualFileSystem (FileSystem.ts)
-│   │   └── shell/         # Deterministic POSIX ShellEngine (ShellEngine.ts)
-│   ├── state/             # Context providers & UI stores (LevelProvider, useUIStore)
-│   ├── styles/            # Design tokens & Tailwind entry styles
-│   ├── three/             # Native Three.js scenes & managers:
-│   │   ├── core/          # SceneManager (RAF, DPR, GPU disposal, context loss)
-│   │   └── scenes/        # ExplodedArchScene (GLSL shaders), BootScene
-│   ├── types/             # Shared TypeScript interfaces & types
-│   ├── App.tsx            # Application root wrapper
-│   └── main.tsx           # React DOM client entry point
-├── tests/                 # Automated test suites (43 tests)
-│   ├── atlasSearch.test.ts
-│   ├── distroQuiz.test.ts
-│   ├── filesystem.test.ts
-│   ├── missions.test.ts
-│   └── shellEngine.test.ts
-├── package.json           # Dependencies and build scripts
-├── tailwind.config.js     # Design system color palette and token configuration
-├── tsconfig.json          # TypeScript project references
-└── vite.config.ts         # Vite build configuration with manual chunk splitting
-```
-
----
-
-## 8. Security & Sandboxing Architecture
-
-- **No Remote Shells:** The terminal emulator runs 100% in-browser memory using a pure TypeScript POSIX evaluator. It cannot execute host commands or access your actual filesystem.
-- **Root Enclosure:** The Virtual Filesystem prevents traversal beyond its simulated root (`/`). Attempts to `cd ../..` from root remain safely confined to `/`.
-- **Zero Invasiveness:** The platform never scans or probes client hardware or local networks.
-- **XSS & Link Hardening:** Zero use of `dangerouslySetInnerHTML` or `eval()`. All external outbound links enforce `target="_blank" rel="noopener noreferrer"`.
-- **Privacy by Design:** Zero tracking cookies, zero analytics beacons, zero mandatory logins. Progress is stored strictly in client-side `localStorage`.
-
----
-
-## 9. Known Limitations
-
-- **Multithreading in Sandbox:** The in-memory shell evaluates pipelines sequentially through memory buffers rather than preemptive kernel threads.
-- **Hardware Compatibility Data:** Hardware profiles reflect standard Linux kernel support and community verification; specific revision OEM motherboard BIOS quirks may still require manual verification.
-- **3D Hardware Acceleration:** High-complexity Three.js layers adapt dynamically for low-power devices, but older integrated graphics without WebGL 2.0 support will display the accessible 2D architectural fallback.
-
----
-
-## 10. License
-
-This project is open-source and released under the **MIT License**.
-All educational documentation and content is dedicated to the public good under creative commons principles.
+- **Frontend**: React 19, TypeScript (`strict: true`), Tailwind CSS v4, Motion (`motion/react` `LazyMotion`), React Router v7 (`basename={import.meta.env.BASE_URL}`), Three.js (`MotherboardScene.ts` async-loaded after WebGL probe), Fuse.js (`search.ts` lazy-loaded on `Ctrl+K`), Lucide icons, self-hosted `@fontsource` typography, and `vite-plugin-pwa`.
+- **Pure Logic & API Engines**:
+  - `src/engines/vfs.ts`: Deterministic in-memory virtual filesystem, quoted shell tokenizer, pipe (`|`) & `&&` execution, `grep` & hardware-probe commands, root/self-nesting guardrails, Tab autocomplete, beginner tutorials, and intermediate mission verifiers.
+  - `src/engines/hardwareDecoder.ts`: Offline deterministic parser for `lspci -nnk`, `lsusb`, and Windows Device Manager Hardware IDs with direct `linux-hardware.org` device links.
+  - `src/engines/grubLoopback.ts`: Distro-aware GRUB2 loopback generator (`ubuntu-mint`, `fedora`, `debian-live`, `arch`) and interactive GPT partition layout sizer for `No-USB Partition Install`.
+  - `src/engines/offlineMentor.ts`: Deterministic local fallback synthesizer for Ask Mentor, Quick Summary, and Migration Audit when hosted statically (e.g., [GitHub Pages](https://manishr075.github.io/linux-unlocked/)) without a live `/api/ai/*` server.
+  - `src/data/distributions.ts`: Pure weighted distribution scoring engine (`scoreDistributions`).
+  - `src/engines/MotherboardScene.ts`: Procedural 8-component 3D ATX motherboard with GLSL copper trace pulse shaders, procedural CanvasTextures, CAD workbench grid/ring, `RoomEnvironment` IBL, X-Ray CAD Blueprint edges, 3D-to-2D projected callout anchors, exploded view damping & scrubbing, idle render pause, and explicit GPU resource disposal.
+- **Static Hosting Support**: Includes `public/_redirects` + `public/_headers` (Cloudflare Pages / Netlify) and `.github/workflows/deploy-pages.yml` (automated Vite subpath build & deployment to GitHub Pages).
+- **Backend (`server.ts` -> `dist/server.js`)**: Express server on port 3000 serving Vite in development (or `dist/` with immutable asset caching & security headers in production) and rate-limited `/api/ai/*` endpoints supporting SSE streaming.
+- **Persistence**: Typed client-side `localStorage` under `linux-unlocked-state-v1` with live inspection, JSON export/import, and reset on `/about`.

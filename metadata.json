@@ -1,0 +1,8 @@
+{
+  "name": "Linux Unlocked",
+  "description": "Your computer. Your freedom. An interactive educational platform, 3D hardware explorer, browser desktop simulator, terminal playground, distribution matcher, and backup-first migration planner for Linux.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,153 +1,299 @@
-/* ============================================================
-   Shared type definitions used across the application.
-   ============================================================ */
+export type ExplanationDepth = 'beginner' | 'practical' | 'technical';
 
-/** Three learning depth levels, switchable at any time. */
-export type LearningLevel = "beginner" | "practical" | "technical";
-
-export const LEARNING_LEVELS: LearningLevel[] = [
-  "beginner",
-  "practical",
-  "technical",
-];
-
-/** Visual / interaction theme. */
-export type Theme = "dark" | "light";
-
-/** Rough device capability classification for 3D / motion degradation. */
-export type DeviceTier = "high" | "medium" | "low";
-
-/* ---------- Glossary / Translator ---------- */
-
-export interface GlossaryTerm {
-  term: string;
-  /** Lowercased for case-insensitive lookup. */
-  aliases?: string[];
-  shortDef: string;
-  levels?: Partial<Record<LearningLevel, string>>;
-  related?: string[];
+export interface SourceReference {
+  id: string;
+  name: string;
+  publisher: string;
+  domain:
+    | 'Kernel & Core'
+    | 'Distributions'
+    | 'Desktop & Packaging'
+    | 'Hardware & Firmware'
+    | 'Gaming & Compatibility'
+    | 'Ecosystem & Standards';
+  url: string;
+  scope: string;
 }
 
-/* ---------- Atlas content ---------- */
+export interface DepthContent {
+  summary: string;
+  paragraphs: string[];
+  codeExample?: {
+    title: string;
+    language: string;
+    snippet: string;
+    caption: string;
+  };
+}
+
+export interface DiscoverModule {
+  id: string;
+  number: number;
+  slug: string;
+  title: string;
+  readMinutes: number;
+  intro: string;
+  analogy: {
+    title: string;
+    explanation: string;
+  };
+  depths: Record<ExplanationDepth, DepthContent>;
+  diagramType:
+    | 'kernel-vs-distro'
+    | 'os-layers'
+    | 'kernel-rings'
+    | 'os-comparison'
+    | 'distro-lineage'
+    | 'desktop-stack'
+    | 'fhs-tree'
+    | 'package-flow'
+    | 'foss-model'
+    | 'cloud-containers'
+    | 'embedded-stack'
+    | 'dev-toolchain';
+  realWorldExample: {
+    title: string;
+    detail: string;
+  };
+  keyConcepts: { term: string; definition: string }[];
+  misconceptions: { myth: string; reality: string }[];
+  relatedIds: string[];
+  sourceIds: string[];
+}
 
 export type AtlasCategory =
-  | "fundamentals"
-  | "kernel"
-  | "terminal"
-  | "scripting"
-  | "filesystem"
-  | "permissions"
-  | "networking"
-  | "security"
-  | "package-management"
-  | "distributions"
-  | "desktop-environments"
-  | "window-managers"
-  | "software-installation"
-  | "development"
-  | "programming"
-  | "servers-admin"
-  | "containers-virtualization"
-  | "gaming"
-  | "multimedia"
-  | "troubleshooting"
-  | "boot-recovery"
-  | "customization";
+  | 'Fundamentals'
+  | 'OS Architecture'
+  | 'Kernel'
+  | 'Filesystem'
+  | 'Terminal'
+  | 'Shells'
+  | 'Networking'
+  | 'Security'
+  | 'Package Management'
+  | 'Desktop Environments'
+  | 'Distributions'
+  | 'Processes'
+  | 'Permissions'
+  | 'Open-Source Ecosystem';
 
-export type ContentType =
-  | "dictionary"
-  | "concept"
-  | "command-reference"
-  | "tutorial"
-  | "documentation"
-  | "troubleshooting"
-  | "comparison"
-  | "visual"
-  | "learning-path";
-
-export interface ArticleExample {
-  command?: string;
-  output?: string;
-  note?: string;
-}
-
-export interface ArticleReference {
-  title: string;
-  url: string;
-  type: "official" | "community" | "man-page" | "kernel-doc";
-}
-
-export interface AtlasArticleMeta {
+export interface AtlasArticle {
   id: string;
   slug: string;
+  title: string;
   category: AtlasCategory;
-  title: string;
-  difficulty: 1 | 2 | 3 | 4 | 5;
-  contentType: ContentType;
-  prerequisites: string[];
-  related: string[];
-  estimatedMinutes: number;
-  references: ArticleReference[];
-  lastVerified: string; // ISO date
-  verifiedAgainst: string;
-  limitations?: string;
+  readMinutes: number;
+  summary: string;
+  toc: { id: string; label: string }[];
+  depths: Record<
+    ExplanationDepth,
+    {
+      sections: {
+        id: string;
+        heading: string;
+        body: string[];
+        code?: string;
+      }[];
+    }
+  >;
+  keyTakeaways: string[];
+  relatedIds: string[];
+  sourceIds: string[];
 }
 
-export interface AtlasArticle extends AtlasArticleMeta {
-  /** Raw markdown body containing ## Beginner / ## Practical / ## Technical sections. */
-  body: string;
-}
+export type DistroTag =
+  | 'Beginner'
+  | 'Developer'
+  | 'Gaming'
+  | 'Older Hardware'
+  | 'General Desktop'
+  | 'Customisation'
+  | 'Stability';
 
-/* ---------- Distro profiles ---------- */
-
-export interface DistroProfile {
+export interface Distribution {
   id: string;
-  slug: string;
   name: string;
-  basedOn: string | null;
-  desktops: string[];
+  tagline: string;
+  lineage: string;
+  audience: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  desktopEnvironments: string[];
   packageManager: string;
-  releaseModel: "rolling" | "point";
-  beginnerFriendly: boolean;
-  targetUsers: string;
-  pros: string[];
-  cons: string[];
-  tradeoffs: string;
-  hardwareRequirements: string;
-  idealFor: string[];
-  maintenanceLevel: "low" | "medium" | "high";
-  officialSite: string;
-  downloadNote: string;
-  lastVerified: string;
-  sources: string[];
+  packageFormats: string[];
+  releaseModel: string;
+  kernelPolicy: string;
+  tags: DistroTag[];
+  description: string;
+  advantages: string[];
+  limitations: string[];
+  officialUrl: string;
+  docsUrl: string;
+  accentHex: string;
+  weights: {
+    easeOfUse: number;
+    freshness: number;
+    stability: number;
+    gamingReady: number;
+    lowResource: number;
+    customization: number;
+    devEcosystem: number;
+  };
 }
 
-/* ---------- Terminal playground ---------- */
-
-export interface VirtualFile {
-  type: "file" | "dir";
-  content?: string;
-  children?: Record<string, VirtualFile>;
-  permissions?: string;
-}
-
-export interface MissionCheck {
-  /** Path in the VFS that must exist (or not). */
-  pathExists?: string;
-  pathNotExists?: string;
-  /** Expected stdout substring. */
-  outputContains?: string;
-  /** File content must contain. */
-  fileContains?: { path: string; content: string };
-}
-
-export interface TerminalMission {
+export interface QuizQuestion {
   id: string;
+  prompt: string;
+  helper: string;
+  options: {
+    id: string;
+    label: string;
+    detail: string;
+    scores: Partial<Distribution['weights']>;
+  }[];
+}
+
+export type CompatibilityCategory =
+  | 'Laptops'
+  | 'Desktop PCs'
+  | 'Graphics cards'
+  | 'Wi-Fi adapters'
+  | 'Bluetooth'
+  | 'Audio'
+  | 'Printers'
+  | 'Storage'
+  | 'Peripherals'
+  | 'Essential applications';
+
+export type CompatibilityStatus =
+  | 'Verified compatible'
+  | 'Reported compatible'
+  | 'Known issues'
+  | 'Unknown / insufficient evidence';
+
+export interface CompatibilityEntry {
+  id: string;
+  name: string;
+  category: CompatibilityCategory;
+  status: CompatibilityStatus;
+  notes: string;
+  workaround?: string;
+  verifiedDate: string;
+  sourceLabel: string;
+  sourceUrl: string;
+}
+
+export interface MigrationPlanState {
+  currentStep: number;
+  currentOs: 'Windows 11' | 'Windows 10' | 'macOS' | 'ChromeOS' | 'Other Linux';
+  primaryWorkflow: 'Everyday & Office' | 'Software Development' | 'Creative & Media' | 'PC Gaming' | 'Older Hardware Revival';
+  hardwareFormFactor: 'Laptop' | 'Desktop PC' | 'Mini PC / NUC';
+  gpuVendor: 'AMD Radeon' | 'Intel Integrated / Arc' | 'NVIDIA GeForce / RTX' | 'Apple Silicon / Unknown';
+  wifiChipset: 'Intel AX / BE' | 'AMD / MediaTek' | 'Realtek / Broadcom' | 'Unsure';
+  selectedSoftware: string[];
+  targetDistroId: string;
+  backupChecklist: Record<string, boolean>;
+  installMethod:
+    | 'Live USB'
+    | 'Virtual Machine'
+    | 'No-USB Partition Install'
+    | 'Dual Boot'
+    | 'Full Clean Install';
+  readinessChecklist: Record<string, boolean>;
+}
+
+export type VfsNodeType = 'dir' | 'file';
+
+export interface VfsNode {
+  name: string;
+  type: VfsNodeType;
+  permissions: string;
+  owner: string;
+  group: string;
+  modified: string;
+  content?: string;
+  children?: Record<string, VfsNode>;
+}
+
+export interface CommandBreakdown {
+  raw: string;
+  command: string;
+  flags: string[];
+  args: string[];
+  summary: string;
+  safetyNote: string;
+}
+
+export interface TerminalResult {
+  output: string[];
+  clear?: boolean;
+  reset?: boolean;
+  breakdown: CommandBreakdown;
+  error?: boolean;
+  packageChange?: { action: 'install' | 'remove'; pkgId: string };
+}
+
+export interface HardwareComponentSpec {
+  id: string;
+  name: string;
+  shortLabel: string;
+  subsystem: string;
+  kernelInterface: string;
+  busPath: string;
+  role: string;
+  linuxCommand: string;
+  cameraOffset: [number, number, number];
+  explodedY: number;
+  anchor: [number, number, number];
+}
+
+export interface DesktopWindowState {
+  id: string;
+  appId: 'files' | 'terminal' | 'editor' | 'monitor' | 'software' | 'settings';
   title: string;
-  difficulty: 1 | 2 | 3 | 4 | 5;
-  objectives: string[];
-  initialFs: Record<string, VirtualFile>;
-  checks: MissionCheck[];
-  hints: string[];
-  explanation: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  minimized: boolean;
+  maximized: boolean;
+  zIndex: number;
+  workspace?: 1 | 2;
+  payload?: { filePath?: string };
+}
+
+export interface DesktopPreferences {
+  wallpaper: 'graphite-grid' | 'kernel-slate' | 'alpine-dusk' | 'blueprint-navy';
+  accent: 'blue' | 'violet' | 'emerald' | 'cyan';
+  taskbarPosition: 'bottom' | 'top';
+  layoutPreset?: 'cinnamon' | 'gnome' | 'kde' | 'tiling';
+  installedPackages: string[];
+}
+
+export interface PersistedStoreState {
+  version: number;
+  preferredDepth: ExplanationDepth;
+  completedDiscoverIds: string[];
+  bookmarkedAtlasIds: string[];
+  recentAtlasIds: string[];
+  completedTutorialSteps: string[];
+  completedMissionIds?: string[];
+  quizAnswers: Record<string, string>;
+  compareDistroIds: string[];
+  migration: MigrationPlanState;
+  desktopPrefs: DesktopPreferences;
+}
+
+export interface SearchDocument {
+  id: string;
+  domain:
+    | 'Discover Lessons'
+    | 'Linux Atlas'
+    | 'Distributions'
+    | 'Terminal Commands'
+    | 'Compatibility'
+    | 'Migration Resources';
+  title: string;
+  subtitle: string;
+  keywords: string;
+  route: string;
 }

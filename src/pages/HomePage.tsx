@@ -1,723 +1,1190 @@
-/* ============================================================
-   LINUX UNLOCKED — Cinematic Homepage (Production-Grade)
-   ============================================================ */
-
-import { useRef, useCallback, useState } from "react";
-import { Link } from "react-router-dom";
-import { ThreeCanvasHost } from "@/components/three/ThreeCanvasHost";
-import { createBootScene } from "@/three/scenes/boot-sequence/BootScene";
-import { createExplodedArchScene } from "@/three/scenes/exploded-arch/ExplodedArchScene";
-import { useExplodedScroll } from "@/animation/useExplodedScroll";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useDeviceTier } from "@/hooks/useDeviceTier";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Pill } from "@/components/ui/Pill";
-import { HomeTerminalPreview } from "@/components/home/HomeTerminalPreview";
-import { ParadigmComparison } from "@/components/home/ParadigmComparison";
-import { DistroQuickMatcher } from "@/components/home/DistroQuickMatcher";
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { m } from 'motion/react';
 import {
   ArrowRight,
-  Terminal,
   BookOpen,
-  Monitor,
-  Compass,
-  Wrench,
-  Sparkles,
-  Layers,
-  Info,
   CheckCircle2,
-  AlertTriangle,
-  Activity,
-} from "lucide-react";
+  Cpu,
+  Gamepad2,
+  Layers,
+  LockOpen,
+  Monitor,
+  PackageCheck,
+  Play,
+  Terminal,
+  Zap,
+} from 'lucide-react';
+import { MotherboardViewer } from '../components/MotherboardViewer';
+import { MACHINE_STACK_LAYERS } from '../data/hardware';
+import { DISTRIBUTIONS } from '../data/distributions';
+import { COMPATIBILITY_ENTRIES } from '../data/compatibility';
+import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
+import { autocompleteInput } from '../engines/vfs';
+import { useAppStore } from '../store/AppStoreContext';
+import { DistroEmblem } from '../components/SharedVisuals';
+import {
+  EASE_EDITORIAL,
+  RevealBlock,
+  SpotlightCard,
+} from '../components/MotionPrimitives';
 
-// Chapter metadata for the exploded architecture with real Linux telemetry
-const ARCHITECTURE_LAYERS = [
+const ECOSYSTEM_ROWS = [
   {
-    index: 0,
-    title: "Layer 0: Silicon & Hardware Baseplate",
-    subtitle: "Physical Silicon Foundation",
-    analogy: "The bedrock and structural concrete foundation of a skyscraper.",
-    tagline: "CPU Execution Rings, RAM Paging, & PCIe Interconnects",
-    privilege: "Ring 0 (Physical Hardware)",
-    telemetry: "MMU Page Tables • PCIe Gen 5 Bus • Direct APIC Interrupts",
-    description:
-      "Linux communicates directly with physical silicon through privileged CPU execution rings (Ring 0). It abstracts motherboards, multi-core CPUs (x86_64, ARM64, RISC-V), memory chips, and high-speed PCI Express buses into a uniform computing plane.",
-    keyComponents: ["CPU Rings 0-3", "Physical Memory (RAM)", "PCIe Bus Lines", "Hardware Interrupts (IRQs)"],
-    accent: "cyan",
+    layer: 'Distributions',
+    role: 'Complete, curated OS combining kernel, apps, defaults, and security updates.',
+    examples: 'Ubuntu, Fedora Workstation, Linux Mint, Debian, openSUSE, Arch',
+    route: '/distributions',
   },
   {
-    index: 1,
-    title: "Layer 1: The Monolithic Linux Kernel",
-    subtitle: "The Master Orchestrator",
-    analogy: "The master conductor coordinating every musician in a massive orchestra.",
-    tagline: "CFS/EEVDF Scheduler, Virtual Filesystem (VFS), & Device Drivers",
-    privilege: "Ring 0 (Kernel Space)",
-    telemetry: "Syscall Latency < 45ns • EEVDF Scheduler • Monolithic Architecture",
-    description:
-      "The beating heart of the operating system. The kernel controls memory allocation, schedules process threads with microsecond latency, manages file operations through the VFS abstraction, and isolates system calls for rock-solid security.",
-    keyComponents: ["Process Scheduler (EEVDF)", "Memory Management (Paging/Swap)", "VFS Abstraction", "Kernel Device Drivers"],
-    accent: "cyan",
+    layer: 'Desktop Environments',
+    role: 'Interchangeable graphical shell, taskbar, settings, and window compositor.',
+    examples: 'GNOME, KDE Plasma 6, Cinnamon, XFCE, COSMIC',
+    route: '/experience',
   },
   {
-    index: 2,
-    title: "Layer 2: Init System & Core Daemons",
-    subtitle: "PID 1 — System Infrastructure",
-    analogy: "The municipal utility management team keeping power, water, and routing running 24/7.",
-    tagline: "systemd, udev, journald, & D-Bus Inter-Process Messaging",
-    privilege: "Ring 3 (PID 1 Root)",
-    telemetry: "Process ID 1 • Parallel Unit Activation • D-Bus / kdbus IPC",
-    description:
-      "When the kernel finishes booting, it hands control to PID 1 (predominantly systemd). PID 1 initializes hardware device nodes via udev, starts system services in parallel, collects logs, and routes IPC signals via D-Bus.",
-    keyComponents: ["systemd (PID 1)", "udev Device Manager", "journald Logging", "D-Bus Message Broker"],
-    accent: "electric",
+    layer: 'Package Managers',
+    role: 'Cryptographically signed repositories and universal desktop sandboxes.',
+    examples: 'APT (.deb), DNF / Zypper (.rpm), Pacman, Flatpak (Flathub)',
+    route: '/discover?module=package-managers',
   },
   {
-    index: 3,
-    title: "Layer 3: Display Server & Modern Audio",
-    subtitle: "Multimedia & Visual Pipelines",
-    analogy: "The high-definition multimedia switchboard transmitting live audio and visual signals.",
-    tagline: "Wayland Compositor Protocol & PipeWire Audio Graph",
-    privilege: "Ring 3 (User Session)",
-    telemetry: "Tear-Free Wayland RFC • PipeWire Pro Audio Graph • DRM / KMS",
-    description:
-      "Modern Linux desktop environments increasingly default to Wayland for secure, tear-free display compositing and per-window isolation, while X11 and XWayland remain actively supported for legacy applications and specialized GPU workflows. Alongside it, PipeWire coordinates audio and video streaming with low latency.",
-    keyComponents: ["Wayland Compositor", "PipeWire Pro Audio", "Mesa 3D Graphics", "Vulkan & DRM/KMS"],
-    accent: "electric",
-  },
-  {
-    index: 4,
-    title: "Layer 4: Desktop Environment & Shell",
-    subtitle: "User Interface Modularity",
-    analogy: "The fully customizable interior architecture and workstations of your house.",
-    tagline: "GNOME Shell, KDE Plasma, Xfce, or Tiling Compositors (Hyprland)",
-    privilege: "Ring 3 (Desktop Userland)",
-    telemetry: "Toolkit: GTK4 / Qt6 • Window Management: Dynamic Tiling & Floating",
-    description:
-      "Unlike Windows or macOS where the visual interface is locked to the operating system, Linux lets you choose or replace your entire desktop environment. Pick an intuitive interface like KDE/GNOME or a keyboard-driven tiling window manager like Hyprland.",
-    keyComponents: ["Window Compositor", "Application Launcher", "System Tray & Dock", "Theme Engine"],
-    accent: "violet",
-  },
-  {
-    index: 5,
-    title: "Layer 5: Applications & Containers",
-    subtitle: "Where You Work, Create & Play",
-    analogy: "The precision tools, appliances, and instruments you use to build and create.",
-    tagline: "Native Binaries, Flatpaks, Terminal Tools, & Podman/Docker Pods",
-    privilege: "Ring 3 (Sandboxed App Sandbox)",
-    telemetry: "cgroups v2 Resource Limits • Flatpak Bubblewrap • Native OCI Pods",
-    description:
-      "The software you interact with daily: Firefox, VS Code, Steam with Proton, Blender, and thousands of command-line tools. Modern packaging like Flatpak and containers isolate applications with granular permissions.",
-    keyComponents: ["Web Browsers & Office", "Steam / Proton Gaming", "Terminal Emulators", "Containers (Docker/Podman)"],
-    accent: "violet",
+    layer: 'Open Standards',
+    role: 'Shared protocols preventing single-vendor lock-in across desktops and clouds.',
+    examples: 'POSIX, Wayland, PipeWire, XDG Portals, OCI Containers, Vulkan',
+    route: '/learn?article=atlas-opensource-ecosystem',
   },
 ];
 
-type Perspective = "all" | "everyday" | "developer" | "gamer" | "privacy";
+const QUICK_GOALS = [
+  {
+    id: 'beginner',
+    label: 'Familiar Windows-like Desktop',
+    recommended: ['linux-mint', 'zorin-os'],
+    reason: 'Classic bottom taskbar, zero-surprise LTS updates, and welcoming onboarding.',
+  },
+  {
+    id: 'developer',
+    label: 'Modern Developer Workstation',
+    recommended: ['fedora', 'ubuntu'],
+    reason: 'Fresh kernels, native Podman/Docker containers, and strong upstream tooling.',
+  },
+  {
+    id: 'gaming',
+    label: 'PC Gaming & GPU Ready',
+    recommended: ['pop-os', 'fedora'],
+    reason: 'Streamlined NVIDIA/AMD graphics setup with up-to-date Mesa/Vulkan stacks.',
+  },
+  {
+    id: 'older',
+    label: 'Revive an Older Laptop',
+    recommended: ['linux-mint', 'debian'],
+    reason: 'Lightweight XFCE desktops that stay responsive on 4–8 GB RAM.',
+  },
+];
 
-export function HomePage() {
-  const reducedMotion = useReducedMotion();
-  const tier = useDeviceTier();
-  const skip3D = reducedMotion || tier === "low";
+const DESKTOP_LOOKS = [
+  {
+    id: 'cinnamon',
+    label: 'Cinnamon Classic',
+    distro: 'Linux Mint',
+    note: 'Familiar bottom panel, instant app menu & zero-friction transition from Windows.',
+  },
+  {
+    id: 'gnome',
+    label: 'GNOME Minimal',
+    distro: 'Fedora / Ubuntu',
+    note: 'Clean top bar, trackpad workspace gestures & distraction-free flow.',
+  },
+  {
+    id: 'kde',
+    label: 'KDE Plasma',
+    distro: 'openSUSE / Kubuntu',
+    note: 'Precision customization, HDR/Wayland polish & power-user control panels.',
+  },
+  {
+    id: 'tiling',
+    label: 'Tiling / COSMIC',
+    distro: 'Pop!_OS / Hyprland',
+    note: 'Automatic side-by-side window splits controlled cleanly from your keyboard.',
+  },
+] as const;
 
-  // Ref for the pinned exploded architecture section
-  const explodedSectionRef = useRef<HTMLDivElement>(null);
-  const { progressRef, activeLayer, scrollToLayer, setActiveLayer } = useExplodedScroll(
-    explodedSectionRef,
-    ARCHITECTURE_LAYERS.length
-  );
+const MINI_TERMINAL_PRESETS = [
+  'fastfetch',
+  'ls -la',
+  'cat /etc/os-release | grep NAME',
+  'lspci -nnk | grep amdgpu',
+  'tree',
+];
 
-  // Selected subsystem from 3D raycasting
-  const [selectedSubsystem, setSelectedSubsystem] = useState<string | null>(null);
+const LAYER_TO_HARDWARE: Record<string, string> = {
+  apps: 'cpu',
+  processes: 'cpu',
+  kernel: 'bus',
+  drivers: 'bus',
+  storage: 'nvme',
+  memory: 'ram',
+  cpu: 'cpu',
+};
 
-  // Perspective filter state for trade-offs
-  const [selectedPerspective, setSelectedPerspective] = useState<Perspective>("all");
+const HARDWARE_WALKTHROUGH_BEATS = [
+  {
+    id: 'beat-pcb',
+    num: '01',
+    title: 'ATX Silicon & ACPI Discovery',
+    detail: 'Motherboard buses expose every PCIe & USB lane to Linux via ACPI at boot.',
+    componentId: 'pcb',
+    explode: 0.12,
+    blueprint: false,
+    signal: false,
+  },
+  {
+    id: 'beat-cpu',
+    num: '02',
+    title: 'CPU Privilege Rings (Ring 0 / Ring 3)',
+    detail: 'Apps execute safely in Ring 3 and cross cleanly into the Linux kernel via syscalls.',
+    componentId: 'cpu',
+    explode: 0.48,
+    blueprint: false,
+    signal: true,
+  },
+  {
+    id: 'beat-nvme',
+    num: '03',
+    title: 'NVMe PCIe DMA & Virtual File System',
+    detail: 'Storage transfers 4 KiB blocks straight into DDR5 page cache with zero CPU waste.',
+    componentId: 'nvme',
+    explode: 0.78,
+    blueprint: true,
+    signal: true,
+  },
+  {
+    id: 'beat-gpu',
+    num: '04',
+    title: 'DRM/KMS Graphics & Wayland',
+    detail: 'Kernel mode-setting pairs with open Mesa Vulkan/OpenGL for tear-free frames.',
+    componentId: 'gpu',
+    explode: 1.0,
+    blueprint: false,
+    signal: true,
+  },
+] as const;
 
-  // Hero boot scene factory
-  const createHeroScene = useCallback(() => {
-    return createBootScene();
+export const HomePage: React.FC = () => {
+  const { runCommand, cwd, vfs, terminalHistory, updateDesktopPrefs } = useAppStore();
+  const [activeLayerIdx, setActiveLayerIdx] = useState(0);
+  const [tracing, setTracing] = useState(false);
+  const [tracedHwId, setTracedHwId] = useState<string | null>(null);
+  const [walkthroughBeatIdx, setWalkthroughBeatIdx] = useState<number | null>(null);
+  const [walkthroughExplode, setWalkthroughExplode] = useState<number | null>(null);
+  const [walkthroughBlueprint, setWalkthroughBlueprint] = useState<boolean | null>(null);
+  const [walkthroughFocusCam, setWalkthroughFocusCam] = useState(false);
+  const [scrollTourPaused, setScrollTourPaused] = useState(false);
+  const [autoTourActive, setAutoTourActive] = useState(false);
+  const [selectedGoal, setSelectedGoal] = useState(QUICK_GOALS[0].id);
+  const [desktopLook, setDesktopLook] = useState<(typeof DESKTOP_LOOKS)[number]['id']>('cinnamon');
+  const [miniInput, setMiniInput] = useState('');
+  const [miniHistoryIdx, setMiniHistoryIdx] = useState<number | null>(null);
+  const [miniLines, setMiniLines] = useState<
+    Array<{ cmd: string; cwd: string; out: string[]; error?: boolean }>
+  >([
+    {
+      cmd: 'uname -sr',
+      cwd: '/home/learner',
+      out: ['Linux 6.12.8-unlocked (Safe In-Memory Browser Sandbox)'],
+    },
+  ]);
+
+  const traceTimerRef = useRef<number | null>(null);
+  const beatRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const hasScrolledRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (traceTimerRef.current) window.clearInterval(traceTimerRef.current);
+    };
   }, []);
 
-  // Exploded architecture 3D scene factory
-  const createArchScene = useCallback(() => {
-    return createExplodedArchScene({
-      getProgress: () => progressRef.current,
-      onActiveLayerChange: (idx) => setActiveLayer(idx),
-      onSelectSubsystem: (info) => setSelectedSubsystem(info.name),
-    });
-  }, [progressRef, setActiveLayer]);
+  const applyWalkthroughBeat = (idx: number, focusCam = true) => {
+    const beat = HARDWARE_WALKTHROUGH_BEATS[idx];
+    if (!beat) return;
+    setWalkthroughBeatIdx(idx);
+    setTracedHwId(beat.componentId);
+    setWalkthroughExplode(beat.explode);
+    setWalkthroughBlueprint(beat.blueprint);
+    setWalkthroughFocusCam(focusCam);
+  };
+
+  // Scroll-choreographed 3D hardware beats (activates only after user scrolls down into beats)
+  useEffect(() => {
+    const onScroll = () => {
+      if (window.scrollY > 140) hasScrolledRef.current = true;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const els = beatRefs.current.filter((e): e is HTMLButtonElement => Boolean(e));
+    if (els.length === 0) return () => window.removeEventListener('scroll', onScroll);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!hasScrolledRef.current || scrollTourPaused || autoTourActive) return;
+        const hit = entries.find((e) => e.isIntersecting);
+        if (!hit) return;
+        const idx = Number(hit.target.getAttribute('data-beat-idx'));
+        if (!Number.isNaN(idx)) {
+          applyWalkthroughBeat(idx, false);
+        }
+      },
+      { rootMargin: '-25% 0px -30% 0px', threshold: 0.45 },
+    );
+
+    els.forEach((el) => observer.observe(el));
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+    };
+  }, [scrollTourPaused, autoTourActive]);
+
+  // Auto-tour cycle (initial beat applied in click handler to keep effect free of sync setState)
+  useEffect(() => {
+    if (!autoTourActive) return;
+    let step = walkthroughBeatIdx ?? 0;
+    const id = window.setInterval(() => {
+      step = (step + 1) % HARDWARE_WALKTHROUGH_BEATS.length;
+      applyWalkthroughBeat(step, true);
+    }, 2400);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoTourActive]);
+
+  const activeLayer = MACHINE_STACK_LAYERS[activeLayerIdx];
+  const currentGoal = QUICK_GOALS.find((g) => g.id === selectedGoal) ?? QUICK_GOALS[0];
+  const activeLookSpec = DESKTOP_LOOKS.find((l) => l.id === desktopLook) ?? DESKTOP_LOOKS[0];
+
+  const handleTraceSignal = () => {
+    if (tracing) return;
+    setTracing(true);
+    setActiveLayerIdx(0);
+    setTracedHwId(LAYER_TO_HARDWARE[MACHINE_STACK_LAYERS[0].id] ?? 'cpu');
+    let step = 0;
+    traceTimerRef.current = window.setInterval(() => {
+      step += 1;
+      if (step >= MACHINE_STACK_LAYERS.length) {
+        if (traceTimerRef.current) window.clearInterval(traceTimerRef.current);
+        traceTimerRef.current = null;
+        setTracing(false);
+      } else {
+        setActiveLayerIdx(step);
+        setTracedHwId(LAYER_TO_HARDWARE[MACHINE_STACK_LAYERS[step].id] ?? 'cpu');
+      }
+    }, 520);
+  };
+
+  const executeMini = (cmd: string) => {
+    const clean = cmd.trim();
+    if (!clean) return;
+    const prevCwd = cwd;
+    const res = runCommand(clean);
+    if (res.clear) {
+      setMiniLines([]);
+    } else {
+      setMiniLines((prev) => [
+        ...prev.slice(-4),
+        { cmd: clean, cwd: prevCwd, out: res.output, error: res.error },
+      ]);
+    }
+    setMiniInput('');
+    setMiniHistoryIdx(null);
+  };
+
+  const handleMiniKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      setMiniInput((curr) => autocompleteInput(curr, vfs, cwd));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (terminalHistory.length === 0) return;
+      const nextIdx =
+        miniHistoryIdx === null ? terminalHistory.length - 1 : Math.max(0, miniHistoryIdx - 1);
+      setMiniHistoryIdx(nextIdx);
+      setMiniInput(terminalHistory[nextIdx]);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (miniHistoryIdx === null) return;
+      if (miniHistoryIdx >= terminalHistory.length - 1) {
+        setMiniHistoryIdx(null);
+        setMiniInput('');
+      } else {
+        const nextIdx = miniHistoryIdx + 1;
+        setMiniHistoryIdx(nextIdx);
+        setMiniInput(terminalHistory[nextIdx]);
+      }
+    }
+  };
+
+  const statusCounts = {
+    verified: COMPATIBILITY_ENTRIES.filter((c) => c.status === 'Verified compatible').length,
+    reported: COMPATIBILITY_ENTRIES.filter((c) => c.status === 'Reported compatible').length,
+    issues: COMPATIBILITY_ENTRIES.filter((c) => c.status === 'Known issues').length,
+    unknown: COMPATIBILITY_ENTRIES.filter((c) => c.status === 'Unknown / insufficient evidence').length,
+  };
 
   return (
-    <div className="relative">
-      {/* ============================================================
-          SECTION 1: HERO (SPLIT LAYOUT: EDITORIAL LEFT, 3D RIGHT)
-          ============================================================ */}
-      <section className="relative min-h-[92vh] border-b border-white/[0.08] px-4 pt-8 pb-12 flex flex-col justify-between overflow-hidden">
-        {/* Subtle Ambient Radial Lighting */}
-        <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_70%_35%,rgba(34,211,238,0.14),transparent_65%)]" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 pt-10 pb-8">
+      {/* HERO + 3D HARDWARE STAGE */}
+      <section aria-labelledby="hero-heading" className="space-y-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="lg:col-span-8 space-y-4">
+            <p className="text-xs font-mono text-[#71717A] tracking-wide">
+              Systems architecture · 3D hardware · interactive browser sandbox
+            </p>
 
-        <div className="relative z-base mx-auto max-w-7xl w-full flex-1 flex flex-col justify-center">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-6">
-            {/* Left Column: Product messaging & primary actions (7 cols) */}
-            <div className="lg:col-span-7 text-left">
-              {/* Eyebrow */}
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3.5 py-1 text-xs font-semibold tracking-wider text-cyan uppercase backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan animate-pulse" />
-                THE INTERACTIVE GATEWAY TO LINUX
+            <m.h1
+              id="hero-heading"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+              className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.03] tracking-tight text-[#FAFAFA]"
+            >
+              Your computer.{' '}
+              <span className="text-[#A1A1AA]">Your freedom.</span>
+            </m.h1>
+
+            <m.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.06, ease: EASE_EDITORIAL }}
+              className="text-base sm:text-lg text-[#A1A1AA] leading-relaxed max-w-2xl"
+            >
+              Understand how your machine works from silicon to desktop. Try Linux safely in your
+              browser, compare distributions honestly, and plan a reversible switch.
+            </m.p>
+          </div>
+
+          <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2.5">
+            <Link
+              to="/discover"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              <span>Explore Linux</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/experience"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#101012] hover:bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#FAFAFA] text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              <Monitor className="w-4 h-4 text-[#A1A1AA]" />
+              <span>Experience Linux</span>
+            </Link>
+          </div>
+        </div>
+
+        <m.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.22, ease: EASE_EDITORIAL }}
+          className="space-y-4"
+        >
+          <div className="lg:sticky lg:top-20 z-20">
+            <MotherboardViewer
+              externalSelectedId={tracedHwId}
+              externalSignalActive={
+                tracing ||
+                (walkthroughBeatIdx !== null && HARDWARE_WALKTHROUGH_BEATS[walkthroughBeatIdx].signal)
+              }
+              externalExplodeAmount={walkthroughExplode}
+              externalBlueprint={walkthroughBlueprint}
+              externalFocusCamera={walkthroughFocusCam}
+              onUserInteract={() => {
+                setAutoTourActive(false);
+                setScrollTourPaused(true);
+              }}
+            />
+          </div>
+
+          {/* Scroll-Choreographed 3D Hardware Walkthrough Strip */}
+          <div className="rounded-lg border border-[#27272A] bg-[#101012]/90 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                <Layers className="w-3.5 h-3.5 text-[#60A5FA]" />
+                <span>3D Hardware Walkthrough · Click a stage or scroll to scrub</span>
               </div>
-
-              <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.035em] text-ink-primary leading-[1.08]">
-                Understand Linux.
-                <br />
-                <span className="text-gradient">Experience it.</span>
-                <br />
-                Make it yours.
-              </h1>
-
-              <p className="mt-5 text-base sm:text-lg text-ink-secondary leading-relaxed max-w-xl">
-                Explore how Linux works, experiment in a safe environment, and discover whether it belongs on your computer — without installing anything.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button
-                  size="lg"
+              <div className="flex items-center gap-2">
+                {scrollTourPaused && (
+                  <button
+                    type="button"
+                    onClick={() => setScrollTourPaused(false)}
+                    className="px-2.5 py-1 text-[11px] font-mono rounded bg-[#18181B] border border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]"
+                  >
+                    Resume Scroll Sync
+                  </button>
+                )}
+                <button
+                  type="button"
                   onClick={() => {
-                    explodedSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+                    setScrollTourPaused(false);
+                    setAutoTourActive((prev) => {
+                      const next = !prev;
+                      if (next) {
+                        applyWalkthroughBeat(walkthroughBeatIdx ?? 0, true);
+                      }
+                      return next;
+                    });
                   }}
-                  className="gap-2"
+                  aria-pressed={autoTourActive}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-mono rounded border transition-colors ${
+                    autoTourActive
+                      ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                      : 'bg-[#18181B] border-[#3F3F46] text-[#60A5FA] hover:bg-[#27272A]'
+                  }`}
                 >
-                  Explore Linux <Layers size={18} />
-                </Button>
-
-                <Link to="/terminal">
-                  <Button size="lg" variant="secondary" className="gap-2">
-                    <Terminal size={18} className="text-cyan" /> Try the Terminal
-                  </Button>
-                </Link>
-
-                <Link to="/distros">
-                  <Button size="lg" variant="ghost" className="gap-2 text-ink-secondary hover:text-ink-primary">
-                    Find Your Distro <ArrowRight size={16} />
-                  </Button>
-                </Link>
+                  <Play className="w-3 h-3" />
+                  {autoTourActive ? 'Stop 3D Tour' : 'Auto-Tour 3D'}
+                </button>
               </div>
             </div>
 
-            {/* Right Column: Native Three.js Computing Boot Scene (5 cols) */}
-            <div className="lg:col-span-5 h-[340px] sm:h-[420px] lg:h-[480px] w-full relative rounded-2xl border border-white/[0.08] bg-[#070a12]/80 overflow-hidden shadow-2xl backdrop-blur-xl group">
-              <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-cyan animate-ping" />
-                <span className="font-mono text-[11px] uppercase tracking-wider text-cyan">
-                  CPU Boot Core • Ring 0
-                </span>
-              </div>
-
-              <ThreeCanvasHost
-                createScene={createHeroScene}
-                className="h-full w-full"
-                fallback={
-                  <div className="flex h-full items-center justify-center bg-void p-6 text-center">
-                    <div>
-                      <Terminal className="mx-auto mb-2 text-cyan" size={36} />
-                      <p className="text-xs text-ink-muted font-mono">2D Processor Visualization</p>
-                    </div>
-                  </div>
-                }
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Trust Indicators & Product Pillars */}
-        <div className="relative z-base mx-auto max-w-7xl w-full pt-4">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="glass-card rounded-xl p-3.5 text-left">
-              <p className="text-[11px] font-mono text-ink-muted uppercase">Architecture</p>
-              <p className="text-sm font-semibold text-ink-primary mt-0.5">Monolithic Kernel</p>
-              <p className="text-[11px] text-cyan mt-1">Direct Hardware (Ring 0)</p>
-            </div>
-            <div className="glass-card rounded-xl p-3.5 text-left">
-              <p className="text-[11px] font-mono text-ink-muted uppercase">3D Engine</p>
-              <p className="text-sm font-semibold text-ink-primary mt-0.5">Native Three.js</p>
-              <p className="text-[11px] text-cyan mt-1">Direct WebGL Rendering</p>
-            </div>
-            <div className="glass-card rounded-xl p-3.5 text-left">
-              <p className="text-[11px] font-mono text-ink-muted uppercase">Privacy & Sovereignty</p>
-              <p className="text-sm font-semibold text-success mt-0.5">Zero Tracking</p>
-              <p className="text-[11px] text-ink-muted mt-1">100% In-Memory Sandbox</p>
-            </div>
-            <div className="glass-card rounded-xl p-3.5 text-left">
-              <p className="text-[11px] font-mono text-ink-muted uppercase">Comprehension</p>
-              <p className="text-sm font-semibold text-ink-primary mt-0.5">Multi-Depth</p>
-              <p className="text-[11px] text-electric mt-1">Beginner to Kernel Engineer</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================
-          SECTION 2: LIVE IN-BROWSER TERMINAL PREVIEW WIDGET
-          ============================================================ */}
-      <section className="relative mx-auto max-w-7xl px-4 py-20 border-b border-white/[0.08]">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs font-semibold text-cyan mb-3">
-            <Terminal size={14} /> Zero-Installation Sandbox
-          </div>
-          <h2 className="text-3xl font-bold md:text-4xl text-ink-primary">
-            Experiment with Linux commands right now
-          </h2>
-          <p className="mt-3 text-sm text-ink-secondary">
-            Execute real POSIX commands in a deterministic virtual filesystem in memory. No server connections, no host risk.
-          </p>
-        </div>
-
-        <HomeTerminalPreview />
-      </section>
-
-      {/* ============================================================
-          SECTION 3: SCROLL-DRIVEN EXPLODED ARCHITECTURE (CENTERPIECE)
-          ============================================================ */}
-      <section
-        ref={explodedSectionRef}
-        className="relative bg-void border-b border-white/[0.08]"
-        style={{ minHeight: "440vh" }}
-      >
-        {/* Sticky Desktop Split Layout Container */}
-        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col">
-          {/* Compact Top Chapter Selector Bar */}
-          <div className="w-full border-b border-white/[0.08] bg-[#07090e]/90 backdrop-blur-md px-4 py-2.5 z-20 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-cyan">LINUX ARCHITECTURE</span>
-              <span className="text-ink-muted text-xs hidden sm:inline">•</span>
-              <span className="text-xs text-ink-secondary hidden sm:inline">6-Layer Exploded Stack</span>
-            </div>
-
-            {/* Chapter Selector Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-              {ARCHITECTURE_LAYERS.map((layer) => {
-                const isActive = activeLayer === layer.index;
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {HARDWARE_WALKTHROUGH_BEATS.map((beat, idx) => {
+                const active = walkthroughBeatIdx === idx;
                 return (
                   <button
-                    key={layer.index}
-                    onClick={() => scrollToLayer(layer.index)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all shrink-0 ${
-                      isActive
-                        ? "border border-cyan/50 bg-cyan/20 text-cyan shadow-[0_0_12px_rgba(34,211,238,0.25)] font-bold"
-                        : "border border-white/[0.06] bg-surface/60 text-ink-muted hover:text-ink-primary hover:border-white/[0.15]"
+                    key={beat.id}
+                    ref={(el) => {
+                      beatRefs.current[idx] = el;
+                    }}
+                    data-beat-idx={idx}
+                    type="button"
+                    onClick={() => {
+                      setAutoTourActive(false);
+                      setScrollTourPaused(false);
+                      applyWalkthroughBeat(idx, true);
+                    }}
+                    className={`text-left p-3 rounded-lg border transition-all ${
+                      active
+                        ? 'bg-[#18181B] border-[#3B82F6] shadow-md'
+                        : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                     }`}
                   >
-                    <span className="font-mono mr-1">L{layer.index}</span>
-                    <span className="hidden md:inline">{layer.title.split(":")[1]?.trim()}</span>
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#60A5FA]">
+                      <span>STAGE {beat.num}</span>
+                      <span>{Math.round(beat.explode * 100)}% EXPLODED</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#FAFAFA] mt-1">{beat.title}</div>
+                    <p className="text-[11px] text-[#A1A1AA] mt-1 leading-relaxed">{beat.detail}</p>
                   </button>
                 );
               })}
             </div>
           </div>
+        </m.div>
+      </section>
 
-          {/* Main Stage: 68% 3D Viewport on Left, 32% Contextual Inspector Panel on Right */}
-          <div className="flex-1 flex flex-col lg:flex-row relative overflow-hidden">
-            {/* 3D Scene Viewport (68% width on desktop) */}
-            <div className="relative w-full lg:w-[68%] h-[50vh] lg:h-full overflow-hidden">
-              {!skip3D ? (
-                <ThreeCanvasHost
-                  createScene={createArchScene}
-                  className="h-full w-full"
-                />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center p-6 bg-void text-center">
-                  <div className="max-w-md">
-                    <Layers className="mx-auto mb-3 text-cyan" size={40} />
-                    <h3 className="text-lg font-bold">2D Architecture Mode</h3>
-                    <p className="mt-1 text-xs text-ink-secondary">
-                      Use the contextual inspector to explore kernel subsystems and hardware layers.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* 3D Picking Hint overlay */}
-              <div className="pointer-events-none absolute bottom-4 left-4 z-10 hidden sm:flex items-center gap-2 rounded-full border border-white/10 bg-[#07090e]/80 px-3 py-1 text-[11px] text-ink-muted backdrop-blur-md">
-                <Sparkles size={12} className="text-cyan" />
-                <span>Click any 3D subsystem to inspect internals</span>
-              </div>
+      {/* WHY LINUX */}
+      <RevealBlock>
+        <section aria-labelledby="love-linux-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-mono text-[#71717A]">Why Switch to Linux</p>
+              <h2 id="love-linux-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+                A computer that waits on you — not the other way around
+              </h2>
             </div>
-
-            {/* Contextual Inspector Panel (32% width on desktop) */}
-            <div className="w-full lg:w-[32%] lg:border-l border-white/[0.08] bg-[#070a12]/95 backdrop-blur-2xl p-4 lg:p-6 flex flex-col justify-between overflow-y-auto z-10">
-              {(() => {
-                const currentLayer = ARCHITECTURE_LAYERS[activeLayer] || ARCHITECTURE_LAYERS[0];
-                return (
-                  <div className="space-y-4">
-                    {/* Header info */}
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-bold text-cyan">
-                          {currentLayer.privilege}
-                        </span>
-                        <span className="text-[11px] font-mono text-ink-muted">
-                          Layer {currentLayer.index + 1} of 6
-                        </span>
-                      </div>
-                      <h2 className="text-xl lg:text-2xl font-bold text-ink-primary mt-1">
-                        {currentLayer.title}
-                      </h2>
-                      <p className="text-xs text-cyan font-medium mt-0.5">
-                        {currentLayer.tagline}
-                      </p>
-                    </div>
-
-                    {/* Selected Subsystem Callout */}
-                    {selectedSubsystem && (
-                      <div className="rounded-lg border border-cyan/30 bg-cyan/10 p-2.5 text-xs text-cyan flex items-center gap-2">
-                        <span className="h-1.5 w-1.5 rounded-full bg-cyan animate-pulse" />
-                        <span><strong>Selected Component:</strong> {selectedSubsystem}</span>
-                      </div>
-                    )}
-
-                    {/* Description */}
-                    <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                      {currentLayer.description}
-                    </p>
-
-                    {/* Telemetry pill */}
-                    <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3 text-xs text-ink-secondary">
-                      <div className="flex items-center gap-2 text-ink-primary font-mono font-semibold mb-1">
-                        <Activity size={14} className="text-cyan" /> Telemetry & Protocols
-                      </div>
-                      <p className="font-mono text-[11px] text-ink-muted leading-normal">
-                        {currentLayer.telemetry}
-                      </p>
-                    </div>
-
-                    {/* Everyday Analogy */}
-                    <div className="rounded-lg bg-surface/60 border border-white/[0.05] p-3 text-xs text-ink-secondary">
-                      <div className="flex items-center gap-2 text-ink-primary font-semibold mb-1">
-                        <Info size={14} className="text-electric" /> Everyday Analogy
-                      </div>
-                      <p className="leading-relaxed">
-                        {currentLayer.analogy}
-                      </p>
-                    </div>
-
-                    {/* Subsystem Components */}
-                    <div>
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-ink-muted mb-2">
-                        Subsystems & Interfaces
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {currentLayer.keyComponents.map((comp) => (
-                          <span
-                            key={comp}
-                            className="rounded-md border border-white/[0.08] bg-elevated/70 px-2 py-0.5 font-mono text-[11px] text-ink-primary"
-                          >
-                            {comp}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Prev / Next Layer Navigation Buttons */}
-              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3 mt-4">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={activeLayer === 0}
-                  onClick={() => scrollToLayer(Math.max(0, activeLayer - 1))}
-                  className="text-xs"
-                >
-                  Previous Layer
-                </Button>
-                <span className="font-mono text-xs text-ink-muted">
-                  L{activeLayer}
-                </span>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={activeLayer === ARCHITECTURE_LAYERS.length - 1}
-                  onClick={() => scrollToLayer(Math.min(ARCHITECTURE_LAYERS.length - 1, activeLayer + 1))}
-                  className="text-xs"
-                >
-                  Next Layer
-                </Button>
-              </div>
-            </div>
+            <Link
+              to="/distributions#quiz"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A1A1AA] hover:text-[#FAFAFA] whitespace-nowrap transition-colors"
+            >
+              Find Your Match in 6 Questions <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
-        </div>
-      </section>
 
-      {/* ============================================================
-          SECTION 4: PARADIGM COMPARISON — LINUX VS WINDOWS INTERACTIVE
-          ============================================================ */}
-      <section className="relative mx-auto max-w-7xl px-4 py-24 border-b border-white/[0.08]">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <Pill tone="cyan" className="mb-3">
-            Core Mental Model Shift
-          </Pill>
-          <h2 className="text-3xl font-bold md:text-4xl text-ink-primary">
-            What makes Linux fundamentally different?
-          </h2>
-          <p className="mt-3 text-sm text-ink-secondary leading-relaxed">
-            Linux is not a cosmetic clone of Windows. It is built on an entirely different philosophy of digital sovereignty, transparency, and architectural modularity.
-          </p>
-        </div>
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            {/* Wide Interactive Desktop Look-Switcher Card */}
+            <SpotlightCard className="md:col-span-7 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                  <span className="text-[#A1A1AA]">Interchangeable Desktop Looks</span>
+                  <span className="text-[#71717A]">{activeLookSpec.distro}</span>
+                </div>
+                <h3 className="text-xl font-semibold text-[#FAFAFA]">
+                  Choose how your OS feels — from familiar to futuristic
+                </h3>
+                <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+                  Unlike locked-in operating systems, Linux separates the kernel from the graphical
+                  shell. Prefer a classic taskbar, minimal Mac-style gestures, or keyboard-driven
+                  auto-tiling? Click below to preview.
+                </p>
+              </div>
 
-        <ParadigmComparison />
-      </section>
+              <div className="flex flex-wrap gap-1.5">
+                {DESKTOP_LOOKS.map((look) => {
+                  const active = look.id === desktopLook;
+                  return (
+                    <button
+                      key={look.id}
+                      type="button"
+                      onClick={() => setDesktopLook(look.id)}
+                      className={`relative px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                        active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#09090B]'
+                      }`}
+                    >
+                      {active && (
+                        <m.span
+                          layoutId="home-look-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-md bg-[#3B82F6]"
+                        />
+                      )}
+                      <span className="relative z-10">{look.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-      {/* ============================================================
-          SECTION 5: DISTRO QUICK MATCHER (30-SECOND TEASER)
-          ============================================================ */}
-      <section className="relative mx-auto max-w-7xl px-4 py-20 border-b border-white/[0.08]">
-        <DistroQuickMatcher />
-      </section>
+              {/* Interactive Miniature Desktop Mockup */}
+              <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-3 h-36 flex flex-col justify-between relative overflow-hidden cad-grid-bg">
+                {desktopLook === 'gnome' && (
+                  <div className="h-5 px-2.5 rounded bg-[#101012]/95 border border-[#27272A] flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
+                    <span className="text-[#60A5FA]">Activities</span>
+                    <span>17:58</span>
+                    <span>Wi-Fi · Vol</span>
+                  </div>
+                )}
 
-      {/* ============================================================
-          SECTION 6: HONEST ADVANTAGES VS TRADE-OFFS MATRIX
-          ============================================================ */}
-      <section className="relative mx-auto max-w-5xl px-4 py-20 border-b border-white/[0.08]">
-        <div className="glass-card rounded-2xl p-8 sm:p-12">
-          <div className="text-center max-w-2xl mx-auto">
-            <h2 className="text-2xl font-bold md:text-3xl text-ink-primary">
-              Honest Guidance: Advantages & Realistic Trade-offs
-            </h2>
-            <p className="mt-2 text-sm text-ink-secondary">
-              We never promote Linux blindly. Explore realistic expectations tailored to your specific computing requirements.
-            </p>
+                <div className="flex-1 flex items-center justify-center gap-2 py-2">
+                  {desktopLook === 'tiling' ? (
+                    <>
+                      <div className="flex-1 h-full rounded border border-[#3B82F6]/60 bg-[#101012] p-2 font-mono text-[10px] text-[#60A5FA]">
+                        tile 1 · nvim
+                      </div>
+                      <div className="flex-1 h-full flex flex-col gap-1.5">
+                        <div className="flex-1 rounded border border-[#A1A1AA]/60 bg-[#101012] p-1.5 font-mono text-[10px] text-[#D4D4D8]">
+                          tile 2 · terminal
+                        </div>
+                        <div className="flex-1 rounded border border-[#27272A] bg-[#101012] p-1.5 font-mono text-[10px] text-[#A1A1AA]">
+                          tile 3 · browser
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="w-4/5 h-20 rounded-md border border-[#3F3F46] bg-[#101012]/95 p-2.5 flex flex-col justify-between shadow-lg">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
+                        <span>{activeLookSpec.label}</span>
+                        <span className="text-[#10B981]">Wayland</span>
+                      </div>
+                      <div className="text-[11px] text-[#D1D5DB]">{activeLookSpec.note}</div>
+                    </div>
+                  )}
+                </div>
 
-            {/* Filter Pills */}
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              {(
-                [
-                  { id: "all", label: "All Users" },
-                  { id: "everyday", label: "Everyday Users" },
-                  { id: "developer", label: "Developers" },
-                  { id: "gamer", label: "PC Gamers" },
-                  { id: "privacy", label: "Privacy Advocates" },
-                ] as const
-              ).map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => setSelectedPerspective(p.id)}
-                  className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
-                    selectedPerspective === p.id
-                      ? "bg-cyan text-ink-onAccent font-bold shadow-[0_0_15px_rgba(34,211,238,0.25)]"
-                      : "bg-surface/80 text-ink-muted hover:text-ink-primary border border-white/[0.05]"
-                  }`}
+                {(desktopLook === 'cinnamon' || desktopLook === 'kde') && (
+                  <div className="h-6 px-2.5 rounded bg-[#101012]/95 border border-[#27272A] flex items-center justify-between text-[10px] font-mono text-[#A1A1AA]">
+                    <span className="text-[#60A5FA]">Menu · Files · Term</span>
+                    <span>{desktopLook === 'kde' ? 'Plasma 6 · Tray' : 'Cinnamon · 17:58'}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between text-xs pt-1">
+                <span className="text-[#A1A1AA]">Try this layout live in the browser</span>
+                <Link
+                  to="/experience"
+                  onClick={() => updateDesktopPrefs({ layoutPreset: desktopLook })}
+                  className="inline-flex items-center gap-1 font-medium text-[#60A5FA] hover:underline"
                 >
-                  {p.label}
+                  Open in Desktop Simulator <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </SpotlightCard>
+
+            {/* Right Stack of 2 Editorial Cards */}
+            <div className="md:col-span-5 grid grid-cols-1 gap-4">
+              <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 flex flex-col justify-between gap-3">
+                <div className="flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <LockOpen className="w-3.5 h-3.5 text-[#34D399]" />
+                    Zero Telemetry &amp; Forced Reboots
+                  </span>
+                  <span className="text-[#71717A]">Ownership</span>
+                </div>
+                <h3 className="text-lg font-semibold text-[#FAFAFA]">
+                  Updates apply cleanly while you keep working
+                </h3>
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                  No full-screen countdown interruptions, no baked-in start-menu ads, and no forced
+                  cloud accounts. You decide when to update and when to reboot.
+                </p>
+              </SpotlightCard>
+
+              <SpotlightCard className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 flex flex-col justify-between gap-3">
+                <div className="flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <PackageCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
+                    Signed Software Repositories
+                  </span>
+                  <span className="text-[#71717A]">Flathub · APT · DNF</span>
+                </div>
+                <h3 className="text-lg font-semibold text-[#FAFAFA]">
+                  Install apps without hunting sketchy web installers
+                </h3>
+                <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                  One cryptographic package center updates your browser, drivers, audio stack, and
+                  developer tools together with verifiable signatures.
+                </p>
+              </SpotlightCard>
+            </div>
+
+            {/* Bottom 3-Column Feature Trio */}
+            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                <Zap className="w-3.5 h-3.5 text-[#FAFAFA]" />
+                <span>Revives Aging Laptops</span>
+              </div>
+              <h3 className="text-base font-semibold text-[#FAFAFA]">
+                Lean memory footprint on 4–8 GB RAM
+              </h3>
+              <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                Lightweight desktops like XFCE and Cinnamon stay fast on 7+ year old laptops
+                instead of forcing premature hardware upgrades.
+              </p>
+            </SpotlightCard>
+
+            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                <Cpu className="w-3.5 h-3.5 text-[#FAFAFA]" />
+                <span>Native Cloud &amp; Dev Parity</span>
+              </div>
+              <h3 className="text-base font-semibold text-[#FAFAFA]">
+                Containers run natively — zero VM tax
+              </h3>
+              <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                Docker, Podman, compilers, and POSIX shells share the same kernel architecture as
+                production cloud servers.
+              </p>
+            </SpotlightCard>
+
+            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
+                <Gamepad2 className="w-3.5 h-3.5 text-[#FAFAFA]" />
+                <span>Steam &amp; Proton Momentum</span>
+              </div>
+              <h3 className="text-base font-semibold text-[#FAFAFA]">
+                Honest gaming clarity before you leap
+              </h3>
+              <p className="text-xs text-[#A1A1AA] leading-relaxed">
+                Thousands of Steam titles run via Proton — and we explicitly warn you about kernel
+                anti-cheat games &amp; Adobe CC upfront.
+              </p>
+            </SpotlightCard>
+          </div>
+        </section>
+      </RevealBlock>
+
+      {/* INTERACTIVE 7-LAYER STACK WITH 3D SIGNAL TRACING */}
+      <RevealBlock>
+        <section aria-labelledby="stack-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-mono text-[#71717A]">Kernel &amp; User Space Stack</p>
+              <h2 id="stack-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+                Interactive 7-layer stack: trace open() from Ring 3 to NVMe DMA
+              </h2>
+              <p className="text-xs sm:text-sm text-[#A1A1AA]">
+                Every distribution (Ubuntu, Fedora, Mint, Arch) shares the Linux kernel at Ring 0 and swaps user-space desktops, package formats, and defaults above it.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleTraceSignal}
+              disabled={tracing}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-60 text-white text-xs font-semibold transition-colors whitespace-nowrap self-start sm:self-auto"
+            >
+              <Play className="w-3.5 h-3.5" />
+              {tracing ? 'Tracing Signal Across 3D Bus...' : 'Trace open() Syscall'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-6 space-y-2" role="listbox" aria-label="7-layer operating system stack">
+              {MACHINE_STACK_LAYERS.map((layer, idx) => {
+                const isSelected = idx === activeLayerIdx;
+                const spaceTone =
+                  layer.space === 'User Space (Ring 3)'
+                    ? 'text-[#D4D4D8]'
+                    : layer.space === 'Kernel Space (Ring 0)'
+                      ? 'text-[#60A5FA]'
+                      : 'text-[#10B981]';
+                return (
+                  <button
+                    key={layer.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      setActiveLayerIdx(idx);
+                      setTracedHwId(LAYER_TO_HARDWARE[layer.id] ?? 'cpu');
+                    }}
+                    className={`w-full text-left px-4 py-3 rounded-lg border transition-all flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-[#18181B] border-[#3B82F6] translate-x-1'
+                        : 'bg-[#101012] border-[#27272A] hover:border-[#3F3F46]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-mono text-xs text-[#71717A] tabular-nums w-5 shrink-0">
+                        L{layer.level}
+                      </span>
+                      <span className="text-sm font-medium text-[#FAFAFA] truncate">{layer.name}</span>
+                    </div>
+                    <span className={`text-[11px] font-mono whitespace-nowrap shrink-0 ${spaceTone}`}>
+                      {layer.space}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between text-xs font-mono text-[#71717A]">
+                  <span>Layer {activeLayer.level} of 7</span>
+                  <span className="text-[#60A5FA]">{activeLayer.space}</span>
+                </div>
+                <h3 className="text-xl font-semibold text-[#FAFAFA]">{activeLayer.name}</h3>
+                <p className="text-sm text-[#A1A1AA] leading-relaxed">{activeLayer.summary}</p>
+
+                <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 space-y-1.5">
+                  <div className="text-[11px] font-mono text-[#60A5FA]">Active Signal Event</div>
+                  <p className="text-sm font-mono text-[#FAFAFA] leading-relaxed">
+                    {activeLayer.traceEvent}
+                  </p>
+                </div>
+
+                <p className="text-sm text-[#A1A1AA] leading-relaxed">{activeLayer.detail}</p>
+              </div>
+
+              <div className="pt-4 border-t border-[#27272A] space-y-1.5">
+                <div className="text-[11px] font-mono text-[#71717A]">Inspect this layer on Linux</div>
+                <pre className="rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 text-xs font-mono text-[#60A5FA] overflow-x-auto">
+                  $ {activeLayer.command}
+                </pre>
+              </div>
+            </SpotlightCard>
+          </div>
+        </section>
+      </RevealBlock>
+
+      {/* SECTION 5: DISCOVER THE ECOSYSTEM (Tabular Matrix) */}
+      <RevealBlock>
+        <section aria-labelledby="ecosystem-heading" className="space-y-5 pt-12 border-t border-[#27272A]">
+          <div className="space-y-1.5">
+            <p className="text-xs font-mono text-[#71717A]">Ecosystem Architecture</p>
+            <h2 id="ecosystem-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+              How the pieces of the Linux ecosystem fit together
+            </h2>
+          </div>
+
+          <div className="overflow-x-auto rounded-lg border border-[#27272A] bg-[#101012]">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-[#27272A] text-xs font-mono text-[#71717A] bg-[#0C0C0F]">
+                  <th className="py-3.5 px-5 font-medium">Layer</th>
+                  <th className="py-3.5 px-5 font-medium">Responsibility</th>
+                  <th className="py-3.5 px-5 font-medium">Key Examples</th>
+                  <th className="py-3.5 px-5 font-medium text-right">Explore</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#27272A]">
+                {ECOSYSTEM_ROWS.map((row) => (
+                  <tr key={row.layer} className="hover:bg-[#18181B]/60 transition-colors">
+                    <td className="py-4 px-5 font-medium text-[#FAFAFA] whitespace-nowrap">{row.layer}</td>
+                    <td className="py-4 px-5 text-[#A1A1AA]">{row.role}</td>
+                    <td className="py-4 px-5 font-mono text-xs text-[#A1A1AA]">{row.examples}</td>
+                    <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <Link
+                        to={row.route}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#60A5FA] hover:underline"
+                      >
+                        Inspect <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </RevealBlock>
+
+      {/* SECTIONS 6 & 7: EXPERIENCE DESKTOP PREVIEW + LIVE MINI-TERMINAL */}
+      <RevealBlock>
+        <section aria-labelledby="sandbox-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-[#27272A]">
+          <SpotlightCard className="lg:col-span-5 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <p className="text-xs font-mono text-[#71717A]">Browser Desktop Simulator</p>
+              <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-[#FAFAFA]">
+                Experience a Linux desktop without installing anything
+              </h2>
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
+                Launch a safe educational desktop right in your browser: drag, minimize, and maximize
+                windows, switch desktop styles, edit shared virtual files, and inspect processes.
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-3 space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#71717A] border-b border-[#27272A] pb-2">
+                <span>Linux Unlocked Desktop Demo</span>
+                <span>6 Interactive Apps</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-xs font-mono text-[#A1A1AA]">
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Files (VFS)</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Terminal</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Text Editor</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Sys Monitor</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Software</div>
+                <div className="p-2 rounded bg-[#101012] border border-[#27272A]">Settings</div>
+              </div>
+            </div>
+
+            <Link
+              to="/experience"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white text-sm font-semibold transition-colors"
+            >
+              <Monitor className="w-4 h-4" />
+              Launch Browser Desktop Simulator
+            </Link>
+          </SpotlightCard>
+
+          <SpotlightCard className="lg:col-span-7 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-mono text-[#71717A]">Live Safe Terminal Preview</p>
+                <h2 className="font-display font-semibold text-2xl text-[#FAFAFA] mt-1">
+                  Try real Linux commands right now
+                </h2>
+              </div>
+              <Link
+                to="/terminal"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#60A5FA] hover:underline whitespace-nowrap"
+              >
+                Open Full Terminal Playground <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {MINI_TERMINAL_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => executeMini(preset)}
+                  className="px-2.5 py-1 text-xs font-mono rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#60A5FA] transition-colors"
+                >
+                  {preset}
                 </button>
               ))}
             </div>
+
+            <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 font-mono text-xs space-y-2.5 min-h-[190px] max-h-[240px] overflow-y-auto">
+              {miniLines.map((entry, i) => (
+                <div key={`${entry.cmd}-${i}`} className="space-y-1">
+                  <div className="text-[#60A5FA]">
+                    learner@sandbox:<span className="text-[#D4D4D8]">{entry.cwd}</span>$ {entry.cmd}
+                  </div>
+                  {entry.out.map((line, j) => (
+                    <div
+                      key={j}
+                      className={`whitespace-pre-wrap ${entry.error ? 'text-[#F59E0B]' : 'text-[#FAFAFA]'}`}
+                    >
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                executeMini(miniInput);
+              }}
+              className="flex items-center gap-2"
+            >
+              <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#09090B] border border-[#27272A] focus-within:border-[#3B82F6]">
+                <Terminal className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
+                <input
+                  type="text"
+                  value={miniInput}
+                  onChange={(e) => setMiniInput(e.target.value)}
+                  onKeyDown={handleMiniKeyDown}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Try fastfetch, cat /etc/os-release | grep NAME, or Tab..."
+                  aria-label="Run a safe command in the mini terminal"
+                  className="w-full bg-transparent font-mono text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors whitespace-nowrap"
+              >
+                Run
+              </button>
+            </form>
+          </SpotlightCard>
+        </section>
+      </RevealBlock>
+
+      {/* SECTION 8: FIND YOUR DISTRIBUTION (Quick 4-Goal Matcher) */}
+      <RevealBlock>
+        <section aria-labelledby="distro-matcher-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-mono text-[#71717A]">Choose Without Guesswork</p>
+              <h2 id="distro-matcher-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+                Quick distribution matcher by goal
+              </h2>
+            </div>
+            <Link
+              to="/distributions"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#60A5FA] hover:underline whitespace-nowrap"
+            >
+              Compare All 8 & Take Full Quiz <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {/* Advantages Column */}
-            <div className="rounded-xl border border-success/30 bg-success/[0.02] p-6 shadow-sm">
-              <h3 className="flex items-center gap-2 text-base font-bold text-success">
-                <CheckCircle2 size={18} /> Proven Advantages
-              </h3>
-              <ul className="mt-4 space-y-3 text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                <li className="flex items-start gap-2">
-                  <span className="text-success font-bold mt-0.5">•</span>
-                  <span>100% Free and Open Source — zero licensing fees, activations, or subscription paywalls.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-success font-bold mt-0.5">•</span>
-                  <span>Complete privacy by default with zero behavioral telemetry sent to remote corporations.</span>
-                </li>
-                {(selectedPerspective === "all" || selectedPerspective === "developer") && (
-                  <li className="flex items-start gap-2">
-                    <span className="text-success font-bold mt-0.5">•</span>
-                    <span>First-class native container runtimes (Docker/Podman) without a heavy virtualization VM.</span>
-                  </li>
-                )}
-                {(selectedPerspective === "all" || selectedPerspective === "gamer") && (
-                  <li className="flex items-start gap-2">
-                    <span className="text-success font-bold mt-0.5">•</span>
-                    <span>Valve Proton runs over 16,000+ Windows Steam games natively with zero complex tweaking.</span>
-                  </li>
-                )}
-                {(selectedPerspective === "all" || selectedPerspective === "everyday") && (
-                  <li className="flex items-start gap-2">
-                    <span className="text-success font-bold mt-0.5">•</span>
-                    <span>Immune to typical Windows `.exe` executable malware, cryptominers, and background spyware.</span>
-                  </li>
-                )}
-              </ul>
-            </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Quick distribution goal">
+            {QUICK_GOALS.map((g) => {
+              const active = selectedGoal === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedGoal(g.id)}
+                  className={`relative px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                    active
+                      ? 'border-[#3B82F6] text-white'
+                      : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                  }`}
+                >
+                  {active && (
+                    <m.span
+                      layoutId="home-goal-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 rounded-lg bg-[#3B82F6]"
+                    />
+                  )}
+                  <span className="relative z-10">{g.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-            {/* Trade-offs Column */}
-            <div className="rounded-xl border border-warning/30 bg-warning/[0.02] p-6 shadow-sm">
-              <h3 className="flex items-center gap-2 text-base font-bold text-warning">
-                <AlertTriangle size={18} /> Realistic Trade-offs
-              </h3>
-              <ul className="mt-4 space-y-3 text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                {(selectedPerspective === "all" || selectedPerspective === "gamer") && (
-                  <li className="flex items-start gap-2">
-                    <span className="text-warning font-bold mt-0.5">•</span>
-                    <span>Multiplayer games requiring proprietary kernel-level anti-cheat (e.g. Valorant, Fortnite) do not run on Linux.</span>
-                  </li>
-                )}
-                {(selectedPerspective === "all" || selectedPerspective === "everyday") && (
-                  <li className="flex items-start gap-2">
-                    <span className="text-warning font-bold mt-0.5">•</span>
-                    <span>Adobe Creative Cloud (Photoshop, Premiere) requires alternatives like OnlyOffice, GIMP, Krita, or DaVinci Resolve.</span>
-                  </li>
-                )}
-                <li className="flex items-start gap-2">
-                  <span className="text-warning font-bold mt-0.5">•</span>
-                  <span>Certain laptop peripherals (e.g., proprietary fingerprint scanners or Broadcom Wi-Fi chips) may need firmware installed.</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-warning font-bold mt-0.5">•</span>
-                  <span>There is an initial learning curve if you choose to explore advanced terminal administration.</span>
-                </li>
-              </ul>
+          <div className="rounded-lg border border-[#27272A] bg-[#101012] p-6 space-y-5">
+            <p className="text-sm text-[#A1A1AA]">{currentGoal.reason}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {currentGoal.recommended.map((id) => {
+                const distro = DISTRIBUTIONS.find((d) => d.id === id);
+                if (!distro) return null;
+                return (
+                  <SpotlightCard
+                    key={distro.id}
+                    className="p-4 rounded-lg bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] flex items-start justify-between gap-4"
+                  >
+                    <div className="flex items-start gap-3">
+                      <DistroEmblem id={distro.id} size={36} />
+                      <div>
+                        <h3 className="text-base font-semibold text-[#FAFAFA]">{distro.name}</h3>
+                        <p className="text-xs text-[#A1A1AA] mt-0.5">{distro.tagline}</p>
+                        <p className="text-[11px] font-mono text-[#71717A] mt-2">
+                          {distro.difficulty} · {distro.packageManager}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to={`/distributions?inspect=${distro.id}`}
+                      className="text-xs font-medium text-[#60A5FA] hover:underline whitespace-nowrap shrink-0"
+                    >
+                      Inspect
+                    </Link>
+                  </SpotlightCard>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </RevealBlock>
 
-      {/* ============================================================
-          SECTION 7: COMPLETE PLATFORM GATEWAYS
-          ============================================================ */}
-      <section className="mx-auto max-w-7xl px-4 py-24 border-b border-white/[0.08]">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <Pill tone="violet" className="mb-3">
-            Exploration Modules
-          </Pill>
-          <h2 className="text-3xl font-bold text-ink-primary md:text-4xl">
-            Everything you need to master Linux
-          </h2>
-          <p className="mt-2 text-sm text-ink-secondary">
-            From understanding the kernel architecture to test-driving commands and planning a safe migration.
-          </p>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <Card>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan border border-cyan/20">
-                <Compass size={22} />
-              </div>
-              <h3 className="text-lg font-bold text-ink-primary">Discover Linux</h3>
+      {/* SECTIONS 9 & 10: COMPATIBILITY PREVIEW + 4-STAGE MIGRATION ROADMAP */}
+      <RevealBlock>
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-[#27272A]">
+          <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-2">
+              <p className="text-xs font-mono text-[#71717A]">Honest Hardware &amp; App Evidence</p>
+              <h2 className="font-display font-semibold text-2xl text-[#FAFAFA]">
+                Verify compatibility before you switch
+              </h2>
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
+                Every device and application entry carries an explicit evidence status and clickable
+                upstream reference — never fabricated compatibility claims.
+              </p>
             </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              Explore kernel vs. userland boundaries, FHS 3.0 filesystem trees, desktop environments (GNOME, KDE), and permissions.
-            </p>
-            <Link to="/discover" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan hover:underline">
-              Launch Discovery Explorer <ArrowRight size={14} />
-            </Link>
-          </Card>
 
-          <Card>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan border border-cyan/20">
-                <BookOpen size={22} />
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
+                <div className="font-mono text-xl font-semibold text-[#10B981] tabular-nums">
+                  {statusCounts.verified}
+                </div>
+                <div className="text-[#A1A1AA] mt-0.5">Verified compatible</div>
               </div>
-              <h3 className="text-lg font-bold text-ink-primary">Knowledge Atlas</h3>
-            </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              A 22-domain reference library with fuzzy search, upstream citations, and multi-depth level translations.
-            </p>
-            <Link to="/atlas" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan hover:underline">
-              Browse Knowledge Atlas <ArrowRight size={14} />
-            </Link>
-          </Card>
-
-          <Card>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan border border-cyan/20">
-                <Terminal size={22} />
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
+                <div className="font-mono text-xl font-semibold text-[#06B6D4] tabular-nums">
+                  {statusCounts.reported}
+                </div>
+                <div className="text-[#A1A1AA] mt-0.5">Reported compatible</div>
               </div>
-              <h3 className="text-lg font-bold text-ink-primary">Terminal Playground</h3>
-            </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              POSIX-compliant in-memory shell engine with pipelines, redirects, rm, head, tail, grep, and 8 guided missions.
-            </p>
-            <Link to="/terminal" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan hover:underline">
-              Open Terminal Simulator <ArrowRight size={14} />
-            </Link>
-          </Card>
-
-          <Card>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan border border-cyan/20">
-                <Monitor size={22} />
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
+                <div className="font-mono text-xl font-semibold text-[#F59E0B] tabular-nums">
+                  {statusCounts.issues}
+                </div>
+                <div className="text-[#A1A1AA] mt-0.5">Known issues / blockers</div>
               </div>
-              <h3 className="text-lg font-bold text-ink-primary">Simulated Desktop</h3>
-            </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              Experience a simulated Linux desktop in your browser. Launch the file manager, terminal app, and drag windows.
-            </p>
-            <Link to="/desktop" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan hover:underline">
-              Launch Desktop Sandbox <ArrowRight size={14} />
-            </Link>
-          </Card>
-
-          <Card>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan border border-cyan/20">
-                <Layers size={22} />
+              <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A]">
+                <div className="font-mono text-xl font-semibold text-[#94A3B8] tabular-nums">
+                  {statusCounts.unknown}
+                </div>
+                <div className="text-[#A1A1AA] mt-0.5">Insufficient evidence</div>
               </div>
-              <h3 className="text-lg font-bold text-ink-primary">Distro Recommendation</h3>
             </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              Compare Ubuntu, Fedora, Mint, Debian, Arch, and more. Take our interactive 6-question recommendation quiz.
-            </p>
-            <Link to="/distros" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan hover:underline">
-              Find Your Distro <ArrowRight size={14} />
-            </Link>
-          </Card>
 
-          <Card>
-            <div className="flex items-center gap-3 mb-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan border border-cyan/20">
-                <Wrench size={22} />
-              </div>
-              <h3 className="text-lg font-bold text-ink-primary">Migration Planner</h3>
+            <Link
+              to="/compatibility"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#60A5FA] hover:underline"
+            >
+              Inspect All 10 Compatibility Categories <ArrowRight className="w-4 h-4" />
+            </Link>
+          </SpotlightCard>
+
+          <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-2">
+              <p className="text-xs font-mono text-[#71717A]">Backup-First Switching</p>
+              <h2 className="font-display font-semibold text-2xl text-[#FAFAFA]">
+                Four safe stages to migrate with confidence
+              </h2>
+              <p className="text-sm text-[#A1A1AA] leading-relaxed">
+                Never format a drive blindly. Follow our structured 8-step planner with BitLocker
+                warnings, blocker checks, and printable Markdown export.
+              </p>
             </div>
-            <p className="text-xs text-ink-secondary leading-relaxed">
-              Verify hardware & software compatibility and plan a safe dual-boot or full migration with zero data loss.
-            </p>
-            <Link to="/migrate" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan hover:underline">
-              Start Migration Plan <ArrowRight size={14} />
-            </Link>
-          </Card>
-        </div>
-      </section>
 
-      {/* ============================================================
-          SECTION 8: INVITATION CTA
-          ============================================================ */}
-      <section className="relative bg-gradient-to-b from-void to-base py-24 text-center">
-        <div className="mx-auto max-w-4xl px-4">
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan/30 bg-cyan/10 shadow-[0_0_20px_rgba(34,211,238,0.2)]">
-            <Sparkles size={28} className="text-cyan" />
-          </div>
-          <h2 className="text-4xl font-extrabold md:text-5xl text-ink-primary tracking-tight">
-            Experience Linux safely today.
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-ink-secondary leading-relaxed">
-            Zero installation required, zero corporate tracking, zero financial commitment. Begin with intuitive analogies or dive straight into low-level operating system architecture.
-          </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-4">
-            <Link to="/discover">
-              <Button size="lg" className="gap-2">
-                Begin Discovery Journey <ArrowRight size={18} />
-              </Button>
+            <ol className="space-y-3 text-sm">
+              {[
+                { n: '1', t: 'Audit Daily Software & Blockers', d: 'Identify Adobe CC, VBA, or anti-cheat dependencies early.' },
+                { n: '2', t: 'Verify 3-2-1 Backups & Recovery Keys', d: 'Save offline copies and record Windows BitLocker keys.' },
+                { n: '3', t: 'Boot via Live USB OR No-USB FAT32 Partition', d: 'Verify Wi-Fi, audio, sleep, and GPU zero-risk—even without a flash drive via a temporary FAT32 partition.' },
+                { n: '4', t: 'Choose VM, No-USB Partition, Dual Boot, or Clean Install', d: 'Match partition layout and risk profile to your workflow.' },
+              ].map((s) => (
+                <li key={s.n} className="flex items-start gap-3">
+                  <span className="w-6 h-6 rounded-md bg-[#18181B] border border-[#27272A] font-mono text-xs text-[#60A5FA] flex items-center justify-center shrink-0 mt-0.5">
+                    {s.n}
+                  </span>
+                  <div>
+                    <div className="font-medium text-[#FAFAFA]">{s.t}</div>
+                    <div className="text-xs text-[#A1A1AA]">{s.d}</div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <Link
+              to="/migration"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#60A5FA] hover:underline"
+            >
+              Open 8-Step Migration Planner <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link to="/terminal">
-              <Button size="lg" variant="secondary" className="gap-2">
-                <Terminal size={18} /> Open Terminal Simulator
-              </Button>
+          </SpotlightCard>
+        </section>
+      </RevealBlock>
+
+      {/* SECTION 11: LINUX ATLAS CURATED ENTRY POINTS */}
+      <RevealBlock>
+        <section aria-labelledby="atlas-preview-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-mono text-[#71717A]">Structured Knowledge Library</p>
+              <h2 id="atlas-preview-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+                Explore the Linux Atlas across 14 technical domains
+              </h2>
+            </div>
+            <Link
+              to="/learn"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#A1A1AA] hover:text-[#FAFAFA] whitespace-nowrap transition-colors"
+            >
+              Browse All 14 Categories <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
-      </section>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {ATLAS_FEATURED_PREVIEWS.map((article) => (
+              <SpotlightCard
+                key={article.id}
+                className="rounded-lg border border-[#27272A] bg-[#101012] hover:border-[#3F3F46]"
+              >
+                <Link
+                  to={`/learn?article=${article.id}`}
+                  className="group p-5 h-full flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2">
+                    <div className="text-xs font-mono text-[#71717A]">
+                      {article.category} · {article.readMinutes} min
+                    </div>
+                    <h3 className="text-base font-semibold text-[#FAFAFA] group-hover:text-white transition-colors">
+                      {article.title}
+                    </h3>
+                    <p className="text-xs text-[#A1A1AA] leading-relaxed">{article.summary}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#A1A1AA] group-hover:text-[#FAFAFA] transition-colors">
+                    Read article <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              </SpotlightCard>
+            ))}
+          </div>
+        </section>
+      </RevealBlock>
+
+      {/* FINAL CALL TO ACTION */}
+      <RevealBlock>
+        <section className="pt-12 border-t border-[#27272A] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-xs font-mono text-[#71717A]">Self-paced documentation &amp; labs</p>
+            <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+              Ready to inspect how the machine really works?
+            </h2>
+            <p className="text-sm text-[#A1A1AA]">
+              Start with our 12-module Discover track, run commands in the isolated terminal, or
+              review upstream citations in the Source Registry.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link
+              to="/discover"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              <BookOpen className="w-4 h-4" />
+              Start Module 01
+            </Link>
+            <Link
+              to="/sources"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#101012] hover:bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#FAFAFA] text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+              View Source Registry
+            </Link>
+          </div>
+        </section>
+      </RevealBlock>
     </div>
   );
-}
+};
