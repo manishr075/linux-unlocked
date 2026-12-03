@@ -66,44 +66,56 @@ export async function runInlineWasmSumBench(n = 50000): Promise<WasmBenchResult>
   };
 }
 
+async function withProbeTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timerId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((resolve) => {
+        timerId = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } catch {
+    return fallback;
+  } finally {
+    if (timerId !== undefined) clearTimeout(timerId);
+  }
+}
+
 export async function probeBrowserGraphicsCapabilities(): Promise<BrowserGraphicsCapabilityReport> {
   const nav = typeof navigator !== 'undefined' ? (navigator as unknown as Record<string, unknown>) : {};
-  const gpuApi = nav.gpu as { requestAdapter?: () => Promise<{ info?: { architecture?: string; vendor?: string; description?: string } } | null> } | undefined;
-
-  let webgpuSupported = false;
-  let webgpuAdapterInfo = 'Unavailable (check --enable-unsafe-webgpu on Linux)';
-  if (gpuApi && typeof gpuApi.requestAdapter === 'function') {
-    try {
-      const adapter = await gpuApi.requestAdapter();
-      if (adapter) {
-        webgpuSupported = true;
-        const info = adapter.info;
-        webgpuAdapterInfo =
-          [info?.vendor, info?.architecture, info?.description].filter(Boolean).join(' · ') ||
-          'WebGPU Adapter Ready';
-      } else {
-        webgpuAdapterInfo = 'navigator.gpu present, no hardware/Vulkan adapter returned';
-      }
-    } catch {
-      webgpuAdapterInfo = 'WebGPU probe blocked or unsupported in sandbox';
-    }
-  }
-
+  const gpuApi = nav.gpu as
+    | { requestAdapter?: () => Promise<{ info?: { architecture?: string; vendor?: string; description?: string } } | null> }
+    | undefined;
   const xrApi = nav.xr as { isSessionSupported?: (mode: string) => Promise<boolean> } | undefined;
-  let webxrInlineSupported = false;
-  let webxrImmersiveVrSupported = false;
-  if (xrApi && typeof xrApi.isSessionSupported === 'function') {
-    try {
-      webxrInlineSupported = await xrApi.isSessionSupported('inline');
-    } catch {
-      webxrInlineSupported = false;
-    }
-    try {
-      webxrImmersiveVrSupported = await xrApi.isSessionSupported('immersive-vr');
-    } catch {
-      webxrImmersiveVrSupported = false;
-    }
-  }
+
+  const gpuPromise =
+    gpuApi && typeof gpuApi.requestAdapter === 'function'
+      ? withProbeTimeout(gpuApi.requestAdapter(), 400, null)
+      : Promise.resolve(null);
+  const xrInlinePromise =
+    xrApi && typeof xrApi.isSessionSupported === 'function'
+      ? withProbeTimeout(xrApi.isSessionSupported('inline'), 400, false)
+      : Promise.resolve(false);
+  const xrVrPromise =
+    xrApi && typeof xrApi.isSessionSupported === 'function'
+      ? withProbeTimeout(xrApi.isSessionSupported('immersive-vr'), 400, false)
+      : Promise.resolve(false);
+
+  const [adapter, webxrInlineSupported, webxrImmersiveVrSupported] = await Promise.all([
+    gpuPromise,
+    xrInlinePromise,
+    xrVrPromise,
+  ]);
+
+  const webgpuSupported = Boolean(adapter);
+  const info = adapter?.info;
+  const webgpuAdapterInfo = adapter
+    ? [info?.vendor, info?.architecture, info?.description].filter(Boolean).join(' · ') ||
+      'WebGPU Adapter Ready'
+    : gpuApi
+      ? 'navigator.gpu present, no hardware/Vulkan adapter returned'
+      : 'Unavailable (check --enable-unsafe-webgpu on Linux)';
 
   const win = typeof window !== 'undefined' ? (window as unknown as Record<string, unknown>) : {};
   const webAudioHrtfSupported = Boolean(win.AudioContext || win.webkitAudioContext);
