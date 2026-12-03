@@ -1,4 +1,5 @@
 export type ExplanationDepth = 'beginner' | 'practical' | 'technical';
+export type SiteMode = 'user' | 'dev';
 
 export interface SourceReference {
   id: string;
@@ -271,6 +272,7 @@ export interface DesktopPreferences {
 
 export interface PersistedStoreState {
   version: number;
+  siteMode: SiteMode;
   preferredDepth: ExplanationDepth;
   completedDiscoverIds: string[];
   bookmarkedAtlasIds: string[];

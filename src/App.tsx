@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { AppStoreProvider } from './store/AppStoreContext';
 import { Header } from './components/Header';
@@ -7,8 +7,8 @@ import { Footer } from './components/Footer';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { LinuxMentorDrawer } from './components/LinuxMentorDrawer';
 import { ScrollProgressRail } from './components/MotionPrimitives';
+import { SmoothScrollController } from './components/SmoothScrollController';
 import { PwaStatusBanner } from './components/PwaStatusBanner';
-import { useDocumentRouteMeta } from './utils/routeMeta';
 import { HomePage } from './pages/HomePage';
 
 const DiscoverPage = lazy(() =>
@@ -39,24 +39,6 @@ const SourcesPage = lazy(() =>
   import('./pages/SourcesPage').then((m) => ({ default: m.SourcesPage })),
 );
 
-const ScrollToTop: React.FC = () => {
-  const { pathname, hash } = useLocation();
-  useDocumentRouteMeta();
-
-  useEffect(() => {
-    if (hash) {
-      const target = document.getElementById(hash.slice(1));
-      if (target) {
-        target.scrollIntoView();
-        return;
-      }
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname, hash]);
-
-  return null;
-};
-
 const RouteFallback: React.FC = () => (
   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center">
     <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#27272A] bg-[#101012] text-xs font-mono text-[#A1A1AA]">
@@ -72,7 +54,7 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <AppStoreProvider>
           <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <ScrollToTop />
+            <SmoothScrollController />
             <ScrollProgressRail />
             <div className="min-h-screen flex flex-col bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#3B82F6]/30 selection:text-white">
               <a

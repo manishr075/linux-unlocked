@@ -253,14 +253,72 @@ async function main() {
       mobile: false,
     });
 
-    // 1. Home 3D Explode View, Blueprint, Auto-Tour, Mini-Terminal, Offline Fonts & PWA
+    // 1A. Home User Mode: Calm PC Anatomy Stage & Windows->Linux Translator
     await client.navigateAndWaitReady(`${BASE_URL}/`, 1200);
+    const userHomeCheck = await client.evalJs(`(async () => {
+      const stage = document.querySelector('[data-testid="motherboard-3d-stage"]');
+      const hasUserView = Boolean(document.querySelector('[data-testid="home-user-view"]'));
+      const hasUserHwGuide = Boolean(document.querySelector('[data-testid="user-hw-explainer"]'));
+      const peekBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Peek Inside'));
+      peekBtn?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const peekExploded = stage?.getAttribute('data-exploded') === 'true';
+      const translatorInput = document.querySelector('input[aria-label="Translate Windows or macOS app to Linux equivalent"]');
+      if (translatorInput) {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        setter.call(translatorInput, 'diskmgmt');
+        translatorInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      await new Promise(r => setTimeout(r, 80));
+      const translatorHasLsblk = document.body.textContent.includes('GParted / GNOME Disks');
+      return {
+        hasUserView,
+        hasUserHwGuide,
+        hasCanvas: Boolean(stage?.querySelector('canvas')),
+        peekExploded,
+        translatorHasLsblk,
+        noSyscallClutter: !document.querySelector('[data-testid="workbench-syscall"]'),
+      };
+    })()`);
+    await client.captureIfRequested('home-user-1440.png');
+    if (
+      !userHomeCheck.hasUserView ||
+      !userHomeCheck.hasUserHwGuide ||
+      !userHomeCheck.hasCanvas ||
+      !userHomeCheck.peekExploded ||
+      !userHomeCheck.translatorHasLsblk ||
+      !userHomeCheck.noSyscallClutter
+    ) {
+      throw new Error(`Home User Mode check failed: ${JSON.stringify(userHomeCheck)}`);
+    }
+
+    // 1B. Switch to Dev Mode: GLSL Lenses, Cannon-es Physics, GSAP ScrollTrigger, 4-Tab Workbench, Mini-Terminal & Graphics Lab
+    await client.evalJs(`(async () => {
+      const devBtn = Array.from(document.querySelectorAll('[data-testid="site-mode-switcher"] button')).find(b => b.textContent.includes('Dev'));
+      devBtn?.click();
+      await new Promise(r => setTimeout(r, 250));
+      const thermalBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Thermal IR');
+      thermalBtn?.click();
+      await new Promise(r => setTimeout(r, 150));
+    })()`);
+    await client.captureIfRequested('home-thermal-1440.png');
     const homeCheck = await client.evalJs(`(async () => {
       const stage = document.querySelector('[data-testid="motherboard-3d-stage"]');
+      const hasDevView = Boolean(document.querySelector('[data-testid="home-dev-view"]'));
+      const lensWasThermal = stage?.getAttribute('data-lens') === 'thermal';
+      const asciiBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'ASCII');
+      asciiBtn?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const hasAsciiCanvas = Boolean(document.querySelector('[data-testid="ascii-shader-canvas"]'));
+      const pbrBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'PBR');
+      pbrBtn?.click();
+      await new Promise(r => setTimeout(r, 80));
+      const dropBtn = document.querySelector('[data-testid="physics-drop-btn"]');
+      dropBtn?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const physicsSpawned = dropBtn?.textContent?.includes('(1)');
       const explodeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Explode View'));
-      explodeBtn?.click();
-      const blueprintBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Blueprint'));
-      blueprintBtn?.click();
+      if (stage?.getAttribute('data-exploded') !== 'true') explodeBtn?.click();
       const probeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Run Probe Here'));
       probeBtn?.click();
       await new Promise(r => setTimeout(r, 80));
@@ -284,15 +342,14 @@ async function main() {
       inspectTab?.click();
       const fastfetchBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'fastfetch');
       fastfetchBtn?.click();
-      const translatorInput = document.querySelector('input[aria-label="Translate Windows or macOS app to Linux equivalent"]');
-      if (translatorInput) {
-        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-        setter.call(translatorInput, 'diskmgmt');
-        translatorInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      await new Promise(r => setTimeout(r, 80));
-      const translatorHasLsblk = document.body.textContent.includes('GParted / GNOME Disks');
+      const graphicsLabText = document.querySelector('[data-testid="graphics-lab-panel"]')?.textContent || '';
       const beatCount = document.querySelectorAll('[data-beat-idx]').length;
+      const blueprintBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Blueprint'));
+      blueprintBtn?.click();
+      await new Promise(r => setTimeout(r, 60));
+      const blueprintPressed = blueprintBtn?.getAttribute('aria-pressed') === 'true';
+      blueprintBtn?.click();
+      await new Promise(r => setTimeout(r, 80));
       const tourBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Auto-Tour 3D'));
       tourBtn?.click();
       await new Promise(r => setTimeout(r, 350));
@@ -300,13 +357,18 @@ async function main() {
       const manifestHref = document.querySelector('link[rel="manifest"]')?.getAttribute('href') || '';
       const loadedFontFamilies = Array.from(document.fonts).map(f => f.family);
       return {
+        hasDevView,
         explodedAttr: stage?.getAttribute('data-exploded'),
         hasCanvas: Boolean(stage?.querySelector('canvas')),
+        lensWasThermal,
+        blueprintPressed,
+        hasAsciiCanvas,
+        physicsSpawned,
         hasWorkload76C,
         inlineCliOk: inlineCliText.includes('lscpu'),
         driverSelectedId,
         syscallTabOk: syscallText.includes('Trace open()'),
-        translatorHasLsblk,
+        hasGraphicsLab: graphicsLabText.includes('PlayCanvas') && graphicsLabText.includes('Lenis'),
         bodyHasFastfetch: document.body.textContent.includes('Linux Unlocked Sandbox 2026'),
         beatCount,
         tourActiveText,
@@ -316,16 +378,21 @@ async function main() {
     })()`);
     await client.captureIfRequested('home-1440.png');
     if (
+      !homeCheck.hasDevView ||
       !homeCheck.hasCanvas ||
       homeCheck.explodedAttr !== 'true' ||
+      !homeCheck.lensWasThermal ||
+      !homeCheck.blueprintPressed ||
+      !homeCheck.hasAsciiCanvas ||
+      !homeCheck.physicsSpawned ||
       !homeCheck.hasWorkload76C ||
       !homeCheck.bodyHasFastfetch ||
       !homeCheck.inlineCliOk ||
       homeCheck.driverSelectedId !== 'nvme' ||
       !homeCheck.syscallTabOk ||
-      !homeCheck.translatorHasLsblk
+      !homeCheck.hasGraphicsLab
     ) {
-      throw new Error(`Home 3D / workbench / translator check failed: ${JSON.stringify(homeCheck)}`);
+      throw new Error(`Home Dev Mode 3D / shaders / physics / workbench check failed: ${JSON.stringify(homeCheck)}`);
     }
     if (homeCheck.beatCount < 4 || !homeCheck.tourActiveText) {
       throw new Error(`Home 3D walkthrough / Auto-Tour check failed: ${JSON.stringify(homeCheck)}`);
@@ -610,6 +677,7 @@ async function main() {
           totalRouteChecks: routeAudit.length,
           zeroOverflowAllViewports: routeAudit.every((r) => !r.overflow && r.h1Text.length > 0),
           externalFontRequests,
+          userHomeCheck,
           homeCheck,
           discoverCheck,
           terminalCheck,

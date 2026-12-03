@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { m } from 'motion/react';
-import { Menu, Search, X } from 'lucide-react';
+import { Code2, Menu, Search, User, X } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 
 const PRIMARY_GOALS = [
-  { label: 'Discover', to: '/discover', matchPrefixes: ['/discover'] },
-  { label: 'Experience', to: '/experience', matchPrefixes: ['/experience', '/terminal'] },
-  { label: 'Learn', to: '/learn', matchPrefixes: ['/learn'] },
-  { label: 'Choose', to: '/distributions', matchPrefixes: ['/distributions', '/compatibility'] },
-  { label: 'Switch', to: '/migration', matchPrefixes: ['/migration'] },
+  { label: 'Discover', devLabel: '01 Kernel', to: '/discover', matchPrefixes: ['/discover'] },
+  { label: 'Experience', devLabel: '02 Sandbox', to: '/experience', matchPrefixes: ['/experience', '/terminal'] },
+  { label: 'Learn', devLabel: '03 Atlas', to: '/learn', matchPrefixes: ['/learn'] },
+  { label: 'Choose', devLabel: '04 Hardware', to: '/distributions', matchPrefixes: ['/distributions', '/compatibility'] },
+  { label: 'Switch', devLabel: '05 Migrate', to: '/migration', matchPrefixes: ['/migration'] },
 ];
 
 const ALL_MOBILE_LINKS = [
@@ -26,7 +26,8 @@ const ALL_MOBILE_LINKS = [
 ];
 
 export const Header: React.FC = () => {
-  const { setSearchOpen } = useAppStore();
+  const { state, setSiteMode, setSearchOpen } = useAppStore();
+  const isDev = state.siteMode === 'dev';
   const [openPath, setOpenPath] = useState<string | null>(null);
   const location = useLocation();
   const mobileOpen = openPath === location.pathname;
@@ -37,11 +38,11 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-[#09090B]/92 backdrop-blur-md border-b border-[#27272A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Brand Wordmark */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 text-[#FAFAFA] font-display font-semibold text-base tracking-tight whitespace-nowrap shrink-0 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-[#FAFAFA] font-display font-semibold text-sm sm:text-base tracking-tight whitespace-nowrap shrink-0 hover:text-white transition-colors"
         >
           <svg
             width="22"
@@ -51,17 +52,22 @@ export const Header: React.FC = () => {
             aria-hidden="true"
             className="shrink-0 transition-transform duration-200 group-hover:scale-105"
           >
-            <rect x="2" y="2" width="20" height="20" rx="4" stroke="#3B82F6" strokeWidth="1.75" />
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke={isDev ? '#60A5FA' : '#3B82F6'} strokeWidth="1.75" />
             <path d="M7 9L11 12L7 15" stroke="#FAFAFA" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="12.5" y1="15" x2="17" y2="15" stroke="#60A5FA" strokeWidth="1.75" strokeLinecap="round" />
+            <line x1="12.5" y1="15" x2="17" y2="15" stroke={isDev ? '#10B981' : '#60A5FA'} strokeWidth="1.75" strokeLinecap="round" />
           </svg>
           <span>Linux Unlocked</span>
+          {isDev && (
+            <span className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#18181B] border border-[#3F3F46] text-[#60A5FA]">
+              DEV
+            </span>
+          )}
         </Link>
 
         {/* Zone 2: 5 Primary Goal Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
+          className={`hidden md:flex items-center gap-3.5 lg:gap-6 ${isDev ? 'font-mono text-xs' : 'text-sm font-medium'}`}
         >
           {PRIMARY_GOALS.map((item) => {
             const isActive = item.matchPrefixes.some((p) => location.pathname.startsWith(p));
@@ -73,13 +79,13 @@ export const Header: React.FC = () => {
                   isActive ? 'text-[#FAFAFA]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
-                {item.label}
+                {isDev ? item.devLabel : item.label}
                 {isActive && (
                   <m.span
                     layoutId="header-nav-indicator"
                     transition={{ type: 'spring', stiffness: 450, damping: 36 }}
                     aria-hidden="true"
-                    className="absolute bottom-0 left-0 right-0 h-px bg-[#FAFAFA]"
+                    className={`absolute bottom-0 left-0 right-0 h-px ${isDev ? 'bg-[#60A5FA]' : 'bg-[#FAFAFA]'}`}
                   />
                 )}
               </NavLink>
@@ -87,19 +93,65 @@ export const Header: React.FC = () => {
           })}
         </nav>
 
-        {/* Zone 3: 1 Primary Action (Global Search Ctrl+K) + Mobile Drawer Trigger */}
+        {/* Zone 3: Mode Switch (User | Dev) + Search + Mobile Drawer */}
         <div className="flex items-center gap-2 shrink-0">
+          <div
+            role="group"
+            aria-label="Interface mode switcher"
+            data-testid="site-mode-switcher"
+            className="inline-flex items-center p-0.5 rounded-lg bg-[#101012] border border-[#27272A] text-[11px] font-medium"
+          >
+            <button
+              type="button"
+              onClick={() => setSiteMode('user')}
+              aria-pressed={!isDev}
+              title="User Mode — Calm plain-English PC switcher guide"
+              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
+                !isDev ? 'text-[#09090B] font-semibold' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+              }`}
+            >
+              {!isDev && (
+                <m.span
+                  layoutId="header-mode-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-md bg-[#FAFAFA]"
+                />
+              )}
+              <User className="w-3 h-3 relative z-10" />
+              <span className="relative z-10">User</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSiteMode('dev')}
+              aria-pressed={isDev}
+              title="Dev Mode — Kernel telemetry, GLSL shaders, Cannon.js physics & GSAP scrollytelling (Alt+M)"
+              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-mono transition-colors whitespace-nowrap ${
+                isDev ? 'text-white font-semibold' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+              }`}
+            >
+              {isDev && (
+                <m.span
+                  layoutId="header-mode-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-md bg-[#3B82F6]"
+                />
+              )}
+              <Code2 className="w-3 h-3 relative z-10" />
+              <span className="relative z-10">Dev</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             onMouseEnter={prefetchSearch}
             onFocus={prefetchSearch}
             aria-label="Open global search (Ctrl+K)"
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] rounded-lg transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 text-xs font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <Search className="w-3.5 h-3.5 text-[#60A5FA]" />
-            <span>Search</span>
-            <kbd className="hidden sm:inline-block ml-1 text-[10px] font-mono text-[#A1A1AA] px-1.5 py-0.5 rounded bg-[#09090B] border border-[#27272A]">
+            <span className="hidden lg:inline">Search</span>
+            <kbd className="hidden xl:inline-block ml-1 text-[10px] font-mono text-[#A1A1AA] px-1.5 py-0.5 rounded bg-[#09090B] border border-[#27272A]">
               ⌘K
             </kbd>
           </button>

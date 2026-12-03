@@ -4,6 +4,7 @@ import type {
   ExplanationDepth,
   MigrationPlanState,
   PersistedStoreState,
+  SiteMode,
   TerminalResult,
   VfsNode,
 } from '../types';
@@ -21,6 +22,7 @@ export const STORAGE_KEY = 'linux-unlocked-state-v1';
 
 export const DEFAULT_PERSISTED_STATE: PersistedStoreState = {
   version: 1,
+  siteMode: 'user',
   preferredDepth: 'beginner',
   completedDiscoverIds: [],
   bookmarkedAtlasIds: [],
@@ -81,6 +83,7 @@ function readPersistedState(): PersistedStoreState {
 
 interface AppStoreContextValue {
   state: PersistedStoreState;
+  setSiteMode: (mode: SiteMode) => void;
   setPreferredDepth: (depth: ExplanationDepth) => void;
   toggleDiscoverComplete: (moduleId: string) => void;
   toggleAtlasBookmark: (articleId: string) => void;
@@ -140,6 +143,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [vfs, cwd, terminalHistory, state.desktopPrefs.installedPackages]);
 
   useEffect(() => {
+    document.documentElement.dataset.siteMode = state.siteMode;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -147,16 +151,31 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [state]);
 
-  // Global Ctrl+K / Cmd+K shortcut
+  // Global Ctrl+K / Cmd+K and Alt+M mode switcher
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+      } else if (e.altKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        setState((prev) => ({
+          ...prev,
+          siteMode: prev.siteMode === 'user' ? 'dev' : 'user',
+          preferredDepth: prev.siteMode === 'user' ? 'technical' : 'beginner',
+        }));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const setSiteMode = useCallback((mode: SiteMode) => {
+    setState((prev) => ({
+      ...prev,
+      siteMode: mode,
+      preferredDepth: mode === 'dev' ? 'technical' : 'beginner',
+    }));
   }, []);
 
   const setPreferredDepth = useCallback((depth: ExplanationDepth) => {
@@ -408,6 +427,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const value = useMemo<AppStoreContextValue>(
     () => ({
       state,
+      setSiteMode,
       setPreferredDepth,
       toggleDiscoverComplete,
       toggleAtlasBookmark,
@@ -443,6 +463,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }),
     [
       state,
+      setSiteMode,
       setPreferredDepth,
       toggleDiscoverComplete,
       toggleAtlasBookmark,
