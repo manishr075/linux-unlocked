@@ -73,6 +73,20 @@ class CdpClient {
     fs.writeFileSync(path.join(SCREENSHOT_DIR, fileName), Buffer.from(shot.data, 'base64'));
   }
 
+  async navigateAndWaitReady(url, settleMs = 150) {
+    await this.send('Page.navigate', { url });
+    const start = Date.now();
+    while (Date.now() - start < 10000) {
+      const ready = await this.evalJs(`(() => {
+        const h1 = document.querySelector('h1');
+        return Boolean(h1 && h1.textContent && h1.textContent.trim().length > 0);
+      })()`);
+      if (ready) break;
+      await sleep(80);
+    }
+    if (settleMs > 0) await sleep(settleMs);
+  }
+
   close() {
     this.ws.close();
   }
@@ -192,8 +206,7 @@ async function main() {
       });
 
       for (const route of routes) {
-        await client.send('Page.navigate', { url: `${BASE_URL}${route}` });
-        await sleep(900);
+        await client.navigateAndWaitReady(`${BASE_URL}${route}`, 120);
         const check = await client.evalJs(`(() => {
           const h1 = document.querySelector('h1');
           return {
@@ -227,8 +240,7 @@ async function main() {
     });
 
     // 1. Home 3D Explode View, Blueprint, Auto-Tour, Mini-Terminal, Offline Fonts & PWA
-    await client.send('Page.navigate', { url: `${BASE_URL}/` });
-    await sleep(1600);
+    await client.navigateAndWaitReady(`${BASE_URL}/`, 1200);
     const homeCheck = await client.evalJs(`(async () => {
       const stage = document.querySelector('[data-testid="motherboard-3d-stage"]');
       const explodeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Explode View'));
@@ -311,8 +323,7 @@ async function main() {
     })()`);
 
     // 2. Discover 3-level switching & completion persistence
-    await client.send('Page.navigate', { url: `${BASE_URL}/discover` });
-    await sleep(900);
+    await client.navigateAndWaitReady(`${BASE_URL}/discover`, 150);
     const discoverCheck = await client.evalJs(`(async () => {
       const techBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Technical');
       techBtn?.click();
@@ -333,8 +344,7 @@ async function main() {
     }
 
     // 3. Terminal Playground grep + pipe + VFS CRUD + Intermediate Missions
-    await client.send('Page.navigate', { url: `${BASE_URL}/terminal` });
-    await sleep(900);
+    await client.navigateAndWaitReady(`${BASE_URL}/terminal`, 150);
     const terminalCheck = await client.evalJs(`(async () => {
       const input = document.querySelector('input[aria-label="Terminal command input"]');
       const form = input.closest('form');
@@ -383,8 +393,7 @@ async function main() {
     }
 
     // 4. Desktop Simulator: Auto-Tiling, WS2 Workspace Switch, Software Sync & Text Editor Save
-    await client.send('Page.navigate', { url: `${BASE_URL}/experience` });
-    await sleep(900);
+    await client.navigateAndWaitReady(`${BASE_URL}/experience`, 150);
     const expCheck = await client.evalJs(`(async () => {
       const tilingBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Tiling / COSMIC'));
       tilingBtn?.click();
@@ -413,8 +422,7 @@ async function main() {
     }
 
     // 5. Compatibility Hardware Probe Decoder
-    await client.send('Page.navigate', { url: `${BASE_URL}/compatibility` });
-    await sleep(900);
+    await client.navigateAndWaitReady(`${BASE_URL}/compatibility`, 150);
     const compatCheck = await client.evalJs(`(async () => {
       const nvSampleBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('NVIDIA / Realtek Sample'));
       nvSampleBtn?.click();
@@ -438,8 +446,7 @@ async function main() {
     }
 
     // 6. Migration Step 6 Disk Layout Visualizer (Dual Boot + No-USB Partition) + Step 8 Markdown + Live Boot Lab
-    await client.send('Page.navigate', { url: `${BASE_URL}/migration` });
-    await sleep(900);
+    await client.navigateAndWaitReady(`${BASE_URL}/migration`, 150);
     const migCheck = await client.evalJs(`(async () => {
       const step6Btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Install Path'));
       step6Btn?.click();
@@ -494,8 +501,7 @@ async function main() {
     }
 
     // 6b. Shareable Distributions Compare URL (?compare=arch-linux,fedora) & dynamic title check
-    await client.send('Page.navigate', { url: `${BASE_URL}/distributions?compare=arch-linux,fedora#compare` });
-    await sleep(750);
+    await client.navigateAndWaitReady(`${BASE_URL}/distributions?compare=arch-linux,fedora#compare`, 150);
     const distroShareCheck = await client.evalJs(`(() => {
       const compareText = document.getElementById('compare')?.textContent || '';
       return {
@@ -545,8 +551,7 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: true,
     });
-    await client.send('Page.navigate', { url: `${BASE_URL}/` });
-    await sleep(1400);
+    await client.navigateAndWaitReady(`${BASE_URL}/`, 1000);
     await client.captureIfRequested('home-mobile-390.png');
 
     if (externalFontRequests.length > 0) {
