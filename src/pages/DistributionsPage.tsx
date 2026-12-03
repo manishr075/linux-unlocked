@@ -82,7 +82,10 @@ export const DistributionsPage: React.FC = () => {
 
   const handleCopyShareLink = async () => {
     const compareList = effectiveCompareIds.join(',');
-    const url = `${window.location.origin}/distributions?inspect=${encodeURIComponent(activeInspectDistro.id)}&compare=${encodeURIComponent(compareList)}#compare`;
+    const base = import.meta.env.BASE_URL.endsWith('/')
+      ? import.meta.env.BASE_URL.slice(0, -1)
+      : import.meta.env.BASE_URL;
+    const url = `${window.location.origin}${base}/distributions?inspect=${encodeURIComponent(activeInspectDistro.id)}&compare=${encodeURIComponent(compareList)}#compare`;
     try {
       await navigator.clipboard.writeText(url);
       setShareCopied(true);
@@ -184,14 +187,14 @@ export const DistributionsPage: React.FC = () => {
       <section id="catalog" className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="relative w-full lg:max-w-sm">
-            <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#8F8F99] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter by name, package manager, lineage..."
               aria-label="Filter distributions"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-[#3B82F6]"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-[#3B82F6]"
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter distributions by tag">
@@ -280,11 +283,11 @@ export const DistributionsPage: React.FC = () => {
 
                     <dl className="space-y-1.5 pt-2 border-t border-[#27272A] text-xs">
                       <div className="flex justify-between gap-2">
-                        <dt className="text-[#71717A] shrink-0">Lineage</dt>
+                        <dt className="text-[#8F8F99] shrink-0">Lineage</dt>
                         <dd className="text-[#FAFAFA] text-right truncate">{distro.lineage}</dd>
                       </div>
                       <div className="flex justify-between gap-2">
-                        <dt className="text-[#71717A] shrink-0">Desktop</dt>
+                        <dt className="text-[#8F8F99] shrink-0">Desktop</dt>
                         <dd className="text-[#FAFAFA] text-right truncate">
                           {distro.desktopEnvironments[0]}
                         </dd>
@@ -392,25 +395,25 @@ export const DistributionsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 space-y-1">
-            <div className="text-[11px] font-mono uppercase text-[#71717A]">Desktop Environments</div>
+            <div className="text-[11px] font-mono uppercase text-[#8F8F99]">Desktop Environments</div>
             <div className="text-xs text-[#FAFAFA] leading-relaxed">
               {activeInspectDistro.desktopEnvironments.join(', ')}
             </div>
           </div>
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 space-y-1">
-            <div className="text-[11px] font-mono uppercase text-[#71717A]">Package Ecosystem</div>
+            <div className="text-[11px] font-mono uppercase text-[#8F8F99]">Package Ecosystem</div>
             <div className="text-xs text-[#FAFAFA] leading-relaxed">
               {activeInspectDistro.packageManager}
             </div>
           </div>
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 space-y-1">
-            <div className="text-[11px] font-mono uppercase text-[#71717A]">Release Cadence</div>
+            <div className="text-[11px] font-mono uppercase text-[#8F8F99]">Release Cadence</div>
             <div className="text-xs text-[#FAFAFA] leading-relaxed">
               {activeInspectDistro.releaseModel}
             </div>
           </div>
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 space-y-1">
-            <div className="text-[11px] font-mono uppercase text-[#71717A]">Kernel Policy</div>
+            <div className="text-[11px] font-mono uppercase text-[#8F8F99]">Kernel Policy</div>
             <div className="text-xs text-[#FAFAFA] leading-relaxed">
               {activeInspectDistro.kernelPolicy}
             </div>
@@ -515,7 +518,7 @@ export const DistributionsPage: React.FC = () => {
             <table className="w-full text-left border-collapse min-w-[680px]">
               <thead>
                 <tr className="border-b border-[#27272A] bg-[#09090B]">
-                  <th className="p-4 text-xs font-mono uppercase text-[#71717A] w-44">
+                  <th className="p-4 text-xs font-mono uppercase text-[#8F8F99] w-44">
                     Attribute
                   </th>
                   {comparedDistros.map((d) => (
@@ -528,7 +531,7 @@ export const DistributionsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleToggleCompare(d.id)}
-                          className="text-[11px] text-[#71717A] hover:text-[#FAFAFA]"
+                          className="text-[11px] text-[#8F8F99] hover:text-[#FAFAFA]"
                           aria-label={`Remove ${d.name} from comparison`}
                         >
                           Remove
@@ -641,7 +644,7 @@ export const DistributionsPage: React.FC = () => {
                     </span>
                     {q.prompt}
                   </legend>
-                  <p className="text-xs text-[#71717A]">{q.helper}</p>
+                  <p className="text-xs text-[#8F8F99]">{q.helper}</p>
                   <div className="space-y-2 pt-1">
                     {q.options.map((opt) => {
                       const active = selected === opt.id;
@@ -713,7 +716,7 @@ export const DistributionsPage: React.FC = () => {
                         <div className="text-base font-mono font-semibold text-[#FAFAFA]">
                           {match.matchPercent}%
                         </div>
-                        <div className="text-[10px] font-mono text-[#71717A]">FIT SCORE</div>
+                        <div className="text-[10px] font-mono text-[#8F8F99]">FIT SCORE</div>
                       </div>
                     </div>
 

@@ -318,7 +318,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                   )}
                 </div>
                 {mItem.meta && (
-                  <span className="mt-1 text-[11px] font-mono text-[#71717A]">{mItem.meta}</span>
+                  <span className="mt-1 text-[11px] font-mono text-[#8F8F99]">{mItem.meta}</span>
                 )}
               </div>
             ))}
@@ -344,7 +344,7 @@ export const LinuxMentorDrawer: React.FC = () => {
 
             {messages.length <= 1 && (
               <div className="pt-2 space-y-2">
-                <p className="text-xs font-mono text-[#71717A]">Suggested questions</p>
+                <p className="text-xs font-mono text-[#8F8F99]">Suggested questions</p>
                 {STARTER_PROMPTS.map((q) => (
                   <button
                     key={q}
@@ -374,7 +374,7 @@ export const LinuxMentorDrawer: React.FC = () => {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about kernels, commands, distros, or hardware..."
               aria-label="Message Linux Systems Mentor"
-              className="flex-1 px-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#71717A] focus:border-[#3B82F6] focus:outline-none"
+              className="flex-1 px-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:border-[#3B82F6] focus:outline-none"
             />
             {loading ? (
               <button

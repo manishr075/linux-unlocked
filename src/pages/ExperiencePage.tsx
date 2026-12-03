@@ -13,10 +13,19 @@ import {
   Package,
   Save,
   Settings,
+  ShieldCheck,
   Terminal as TerminalIcon,
   X,
 } from 'lucide-react';
 import type { DesktopPreferences, DesktopWindowState } from '../types';
+import {
+  DEFAULT_FLATPAK_PERMISSIONS,
+  FLATPAK_PERMISSION_SPECS,
+  resolveExeAdvice,
+  type ExeInterceptAdvice,
+  type FlatpakPermissionKey,
+  type FlatpakPermissionsMap,
+} from '../data/desktopApps';
 import { useAppStore } from '../store/AppStoreContext';
 import { autocompleteInput, normalizePath, resolveNode } from '../engines/vfs';
 
@@ -39,9 +48,9 @@ const SIMULATED_PROCESSES = [
 
 const WALLPAPER_STYLES: Record<DesktopPreferences['wallpaper'], string> = {
   'graphite-grid': 'bg-[#09090B] cad-grid-bg',
-  'kernel-slate': 'bg-gradient-to-br from-[#0B1120] via-[#111827] to-[#09090B]',
-  'alpine-dusk': 'bg-gradient-to-br from-[#131126] via-[#0F172A] to-[#090D16]',
-  'blueprint-navy': 'bg-gradient-to-tr from-[#081226] via-[#0F1F3D] to-[#09090B]',
+  'kernel-slate': 'bg-gradient-to-br from-[#0B0C10] via-[#101218] to-[#09090B]',
+  'alpine-dusk': 'bg-gradient-to-br from-[#0E0E12] via-[#141418] to-[#09090B]',
+  'blueprint-navy': 'bg-gradient-to-tr from-[#070E1D] via-[#0B172E] to-[#09090B]',
 };
 
 const ACCENT_CLASSES: Record<DesktopPreferences['accent'], string> = {
@@ -115,6 +124,18 @@ export const ExperiencePage: React.FC = () => {
   const [filesDir, setFilesDir] = useState('/home/learner');
   const [showHidden, setShowHidden] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
+  const [exeDialog, setExeDialog] = useState<ExeInterceptAdvice | null>(null);
+  const [softwareTab, setSoftwareTab] = useState<'catalog' | 'permissions'>('catalog');
+  const [permAppId, setPermAppId] = useState<string>('firefox');
+  const [flatpakPerms, setFlatpakPerms] = useState<FlatpakPermissionsMap>(
+    () => DEFAULT_FLATPAK_PERMISSIONS,
+  );
+  const toggleFlatpakPerm = (appId: string, key: FlatpakPermissionKey) => {
+    setFlatpakPerms((prev) => ({
+      ...prev,
+      [appId]: { ...prev[appId], [key]: !prev[appId]?.[key] },
+    }));
+  };
   const [editorPath, setEditorPath] = useState('/home/learner/welcome.txt');
   const [editorDraft, setEditorDraft] = useState(() => {
     const node = resolveNode(vfs, '/home/learner/welcome.txt');
@@ -473,7 +494,7 @@ export const ExperiencePage: React.FC = () => {
                 onClick={() => (w.minimized ? focusWindow(w.id) : toggleMinimize(w.id))}
                 className={`px-2.5 py-1 rounded text-xs font-mono truncate max-w-[140px] border transition-colors ${
                   w.minimized
-                    ? 'bg-[#101012] border-[#27272A] text-[#71717A]'
+                    ? 'bg-[#101012] border-[#27272A] text-[#8F8F99]'
                     : 'bg-[#18181B] border-[#3F3F46] text-[#FAFAFA]'
                 }`}
               >
@@ -518,7 +539,7 @@ export const ExperiencePage: React.FC = () => {
             taskbarAtTop ? 'top-12' : 'bottom-12'
           } z-40 w-68 rounded-lg border border-[#3F3F46] bg-[#101012] shadow-2xl p-2 space-y-1`}
         >
-          <div className="px-2.5 py-1 text-[11px] font-mono text-[#71717A]">
+          <div className="px-2.5 py-1 text-[11px] font-mono text-[#8F8F99]">
             Core System Apps
           </div>
           {[
@@ -544,7 +565,7 @@ export const ExperiencePage: React.FC = () => {
           })}
           {installedSoftwareDetails.length > 0 && (
             <>
-              <div className="px-2.5 pt-2 pb-1 text-[11px] font-mono text-[#71717A] border-t border-[#27272A]">
+              <div className="px-2.5 pt-2 pb-1 text-[11px] font-mono text-[#8F8F99] border-t border-[#27272A]">
                 Installed Packages ({installedSoftwareDetails.length})
               </div>
               <div className="grid grid-cols-2 gap-1 px-1 pb-1">
@@ -576,7 +597,7 @@ export const ExperiencePage: React.FC = () => {
       {/* Header & Honest Simulation Disclosure */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="text-xs font-mono text-[#71717A]">
+          <div className="text-xs font-mono text-[#8F8F99]">
             Browser Desktop Simulator · Shared In-Memory VFS
           </div>
           <h1 className="font-display font-bold text-3xl text-[#FAFAFA]">
@@ -759,7 +780,7 @@ export const ExperiencePage: React.FC = () => {
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#27272A]">
                         <div className="flex flex-wrap items-center gap-1 font-mono">
-                          {['/', '/home/learner', '/etc', '/proc'].map((p) => (
+                          {['/', '/home/learner', '/home/learner/Downloads', '/etc', '/proc'].map((p) => (
                             <button
                               key={p}
                               type="button"
@@ -770,7 +791,7 @@ export const ExperiencePage: React.FC = () => {
                                   : 'bg-[#09090B] text-[#A1A1AA] hover:text-[#FAFAFA]'
                               }`}
                             >
-                              {p}
+                              {p === '/home/learner/Downloads' ? 'Downloads' : p}
                             </button>
                           ))}
                         </div>
@@ -783,6 +804,52 @@ export const ExperiencePage: React.FC = () => {
                           Hidden (.dotfiles)
                         </label>
                       </div>
+
+                      {exeDialog && (
+                        <div
+                          data-testid="exe-interceptor-banner"
+                          className="rounded-md border border-[#F59E0B]/50 bg-[#F59E0B]/10 p-3 space-y-2 text-xs"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <span className="font-mono text-[10px] uppercase text-[#F59E0B]">
+                                Windows .exe Detected · {exeDialog.verdict}
+                              </span>
+                              <div className="font-semibold text-[#FAFAFA] mt-0.5">
+                                {exeDialog.filename} → {exeDialog.recommendedName}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setExeDialog(null)}
+                              className="text-[#A1A1AA] hover:text-[#FAFAFA] px-1"
+                              aria-label="Dismiss installer notice"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                          <p className="text-[11px] text-[#D4D4D8] leading-relaxed">{exeDialog.summary}</p>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <code className="text-[10px] font-mono text-[#60A5FA]">{exeDialog.commandHint}</code>
+                            {exeDialog.recommendedPkgId && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (exeDialog.recommendedPkgId && !state.desktopPrefs.installedPackages.includes(exeDialog.recommendedPkgId)) {
+                                    toggleSoftwarePackage(exeDialog.recommendedPkgId);
+                                  }
+                                  setSoftwareTab('catalog');
+                                  openApp('software');
+                                  setExeDialog(null);
+                                }}
+                                className="px-2.5 py-1 rounded bg-[#3B82F6] text-white font-medium text-[11px]"
+                              >
+                                Install Native in Software Center
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
                       <div className="flex items-center gap-2">
                         <input
@@ -822,6 +889,8 @@ export const ExperiencePage: React.FC = () => {
                               onClick={() => {
                                 if (entry.type === 'dir') {
                                   navigateFilesDir(fullPath);
+                                } else if (entry.name.toLowerCase().endsWith('.exe')) {
+                                  setExeDialog(resolveExeAdvice(entry.name));
                                 } else {
                                   openApp('editor', fullPath);
                                 }
@@ -836,8 +905,12 @@ export const ExperiencePage: React.FC = () => {
                                 )}
                                 {entry.name}
                               </span>
-                              <span className="font-mono text-[11px] text-[#71717A]">
-                                {entry.type === 'dir' ? 'Folder' : 'Edit'}
+                              <span className="font-mono text-[11px] text-[#8F8F99]">
+                                {entry.type === 'dir'
+                                  ? 'Folder'
+                                  : entry.name.toLowerCase().endsWith('.exe')
+                                    ? 'Inspect .exe'
+                                    : 'Edit'}
                               </span>
                             </button>
                           );
@@ -929,21 +1002,21 @@ export const ExperiencePage: React.FC = () => {
                     <div className="space-y-4">
                       <div className="grid grid-cols-3 gap-2.5">
                         <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                          <div className="text-[#71717A] font-mono">Kernel</div>
+                          <div className="text-[#8F8F99] font-mono">Kernel</div>
                           <div className="text-[#FAFAFA] font-mono mt-0.5">6.12.8-unlocked</div>
                         </div>
                         <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                          <div className="text-[#71717A] font-mono">CPU Load (Sim)</div>
+                          <div className="text-[#8F8F99] font-mono">CPU Load (Sim)</div>
                           <div className="text-[#60A5FA] font-mono mt-0.5 tabular-nums">{cpuLoad}% · 8 Cores</div>
                         </div>
                         <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                          <div className="text-[#71717A] font-mono">RAM Used (Sim)</div>
+                          <div className="text-[#8F8F99] font-mono">RAM Used (Sim)</div>
                           <div className="text-[#10B981] font-mono mt-0.5 tabular-nums">1.2 / 16.0 GiB</div>
                         </div>
                       </div>
                       <table className="w-full text-left font-mono text-[11px] border-collapse">
                         <thead>
-                          <tr className="border-b border-[#27272A] text-[#71717A]">
+                          <tr className="border-b border-[#27272A] text-[#8F8F99]">
                             <th className="py-1.5">PID</th>
                             <th className="py-1.5">Process</th>
                             <th className="py-1.5">CPU</th>
@@ -966,47 +1039,122 @@ export const ExperiencePage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* APP 5: SOFTWARE CENTER */}
+                  {/* APP 5: SOFTWARE CENTER + FLATPAK PERMISSION GUARD */}
                   {win.appId === 'software' && (
-                    <div className="space-y-2.5">
-                      <p className="text-[#A1A1AA]">
-                        Demonstrates curated repository & Flathub package toggles (saved locally):
-                      </p>
-                      <div className="divide-y divide-[#27272A] border border-[#27272A] rounded-md bg-[#09090B]">
-                        {SOFTWARE_CATALOG.map((pkg) => {
-                          const installed = state.desktopPrefs.installedPackages.includes(pkg.id);
-                          return (
-                            <div
-                              key={pkg.id}
-                              className="p-3 flex items-center justify-between gap-3"
-                            >
-                              <div>
-                                <div className="font-medium text-[#FAFAFA]">{pkg.name}</div>
-                                <div className="text-[11px] text-[#A1A1AA]">
-                                  {pkg.desc} · <span className="font-mono">{pkg.origin} · {pkg.size}</span>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#27272A] pb-2">
+                        <span className="text-[#A1A1AA] text-[11px]">
+                          Signed Flathub / Repo &amp; XDG Permission Control
+                        </span>
+                        <div className="inline-flex rounded border border-[#27272A] bg-[#09090B] p-0.5 font-mono text-[11px]">
+                          <button
+                            type="button"
+                            onClick={() => setSoftwareTab('catalog')}
+                            className={`px-2 py-0.5 rounded ${
+                              softwareTab === 'catalog' ? 'bg-[#3B82F6] text-white' : 'text-[#A1A1AA]'
+                            }`}
+                          >
+                            Apps
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSoftwareTab('permissions')}
+                            className={`px-2 py-0.5 rounded inline-flex items-center gap-1 ${
+                              softwareTab === 'permissions' ? 'bg-[#10B981] text-[#052E16] font-semibold' : 'text-[#A1A1AA]'
+                            }`}
+                          >
+                            <ShieldCheck className="w-3 h-3" />
+                            Permissions (Flatseal)
+                          </button>
+                        </div>
+                      </div>
+
+                      {softwareTab === 'catalog' ? (
+                        <div className="divide-y divide-[#27272A] border border-[#27272A] rounded-md bg-[#09090B]">
+                          {SOFTWARE_CATALOG.map((pkg) => {
+                            const installed = state.desktopPrefs.installedPackages.includes(pkg.id);
+                            return (
+                              <div
+                                key={pkg.id}
+                                className="p-3 flex items-center justify-between gap-3"
+                              >
+                                <div>
+                                  <div className="font-medium text-[#FAFAFA]">{pkg.name}</div>
+                                  <div className="text-[11px] text-[#A1A1AA]">
+                                    {pkg.desc} · <span className="font-mono">{pkg.origin} · {pkg.size}</span>
+                                  </div>
                                 </div>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSoftwarePackage(pkg.id)}
+                                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium whitespace-nowrap ${
+                                    installed
+                                      ? 'bg-[#10B981]/15 border border-[#10B981]/50 text-[#10B981]'
+                                      : 'bg-[#3B82F6] text-white'
+                                  }`}
+                                >
+                                  {installed ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5" /> Installed
+                                    </>
+                                  ) : (
+                                    'Install'
+                                  )}
+                                </button>
                               </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="space-y-3" data-testid="flatpak-permissions-panel">
+                          <div className="flex flex-wrap gap-1.5">
+                            {Object.keys(flatpakPerms).map((appId) => (
                               <button
+                                key={appId}
                                 type="button"
-                                onClick={() => toggleSoftwarePackage(pkg.id)}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium whitespace-nowrap ${
-                                  installed
-                                    ? 'bg-[#10B981]/15 border border-[#10B981]/50 text-[#10B981]'
-                                    : 'bg-[#3B82F6] text-white'
+                                onClick={() => setPermAppId(appId)}
+                                className={`px-2.5 py-1 rounded font-mono text-[11px] border ${
+                                  permAppId === appId
+                                    ? 'bg-[#18181B] border-[#3B82F6] text-[#FAFAFA]'
+                                    : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA]'
                                 }`}
                               >
-                                {installed ? (
-                                  <>
-                                    <Check className="w-3.5 h-3.5" /> Installed
-                                  </>
-                                ) : (
-                                  'Install'
-                                )}
+                                {appId}
                               </button>
-                            </div>
-                          );
-                        })}
-                      </div>
+                            ))}
+                          </div>
+
+                          <div className="divide-y divide-[#27272A] border border-[#27272A] rounded-md bg-[#09090B]">
+                            {FLATPAK_PERMISSION_SPECS.map((spec) => {
+                              const enabled = Boolean(flatpakPerms[permAppId]?.[spec.key]);
+                              return (
+                                <label
+                                  key={spec.key}
+                                  className="p-2.5 flex items-start justify-between gap-3 cursor-pointer"
+                                >
+                                  <div>
+                                    <div className="text-xs font-medium text-[#FAFAFA]">{spec.label}</div>
+                                    <div className="text-[11px] text-[#A1A1AA]">{spec.portalNote}</div>
+                                  </div>
+                                  <input
+                                    type="checkbox"
+                                    checked={enabled}
+                                    onChange={() => toggleFlatpakPerm(permAppId, spec.key)}
+                                    className="mt-1 accent-[#10B981]"
+                                  />
+                                </label>
+                              );
+                            })}
+                          </div>
+
+                          <div className="rounded bg-[#09090B] border border-[#27272A] px-2.5 py-2 font-mono text-[10px] text-[#60A5FA] overflow-x-auto whitespace-nowrap">
+                            $ flatpak override --user org.{permAppId}.App{' '}
+                            {FLATPAK_PERMISSION_SPECS.map((s) =>
+                              flatpakPerms[permAppId]?.[s.key] ? s.flagOn : s.flagOff,
+                            ).join(' ')}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1014,7 +1162,7 @@ export const ExperiencePage: React.FC = () => {
                   {win.appId === 'settings' && (
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <div className="font-mono text-[#71717A]">Wallpaper Theme</div>
+                        <div className="font-mono text-[#8F8F99]">Wallpaper Theme</div>
                         <div className="grid grid-cols-2 gap-2">
                           {(
                             [
@@ -1041,7 +1189,7 @@ export const ExperiencePage: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <div className="font-mono text-[#71717A]">Accent Color</div>
+                        <div className="font-mono text-[#8F8F99]">Accent Color</div>
                         <div className="flex gap-2">
                           {(['blue', 'violet', 'emerald', 'cyan'] as const).map((acc) => (
                             <button
@@ -1062,7 +1210,7 @@ export const ExperiencePage: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <div className="font-mono text-[#71717A]">Desktop Look Preset</div>
+                        <div className="font-mono text-[#8F8F99]">Desktop Look Preset</div>
                         <div className="grid grid-cols-2 gap-2">
                           {(
                             [
@@ -1091,7 +1239,7 @@ export const ExperiencePage: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <div className="font-mono text-[#71717A]">Taskbar Position</div>
+                        <div className="font-mono text-[#8F8F99]">Taskbar Position</div>
                         <div className="flex gap-2">
                           {(['bottom', 'top'] as const).map((pos) => (
                             <button
@@ -1129,7 +1277,7 @@ export const ExperiencePage: React.FC = () => {
                     className="hidden sm:block absolute bottom-0 right-0 w-4 h-4 cursor-se-resize touch-none"
                     title="Drag to resize window"
                   >
-                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-[#71717A] ml-0.5 mt-0.5" fill="none">
+                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-[#8F8F99] ml-0.5 mt-0.5" fill="none">
                       <path d="M5 14L14 5M9 14L14 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                     </svg>
                   </div>

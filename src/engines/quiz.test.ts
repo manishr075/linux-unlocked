@@ -5,6 +5,7 @@ import { DEFAULT_MIGRATION_STATE, generateMigrationMarkdown } from '../data/migr
 import { ATLAS_ARTICLES } from '../data/atlas';
 import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
 import { filterTranslatorEntries } from '../data/appTranslator';
+import { DEFAULT_FLATPAK_PERMISSIONS, resolveExeAdvice } from '../data/desktopApps';
 import { calculatePartitionPlan, generateGrubLoopbackEntry } from './grubLoopback';
 import {
   generateOfflineMentorReply,
@@ -155,4 +156,16 @@ test('Windows-to-Linux app translator filters Adobe/disk utilities cleanly', () 
   const sysTools = filterTranslatorEntries('', 'System Tools');
   assert.ok(sysTools.some((e) => e.linuxEquivalent.includes('lspci')));
   assert.ok(sysTools.some((e) => e.linuxEquivalent.includes('lsblk')));
+});
+
+test('Desktop Simulator Flatpak permission defaults and Windows .exe interceptor work cleanly', () => {
+  assert.equal(DEFAULT_FLATPAK_PERMISSIONS.vlc.network, false);
+  assert.equal(DEFAULT_FLATPAK_PERMISSIONS.firefox.homeFiles, false);
+
+  const vlcExe = resolveExeAdvice('vlc-setup.exe');
+  assert.equal(vlcExe.verdict, 'Native Package Available');
+  assert.equal(vlcExe.recommendedPkgId, 'vlc');
+
+  const adobeExe = resolveExeAdvice('photoshop-cc.exe');
+  assert.equal(adobeExe.verdict, 'Blocker Warning');
 });

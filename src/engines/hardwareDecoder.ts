@@ -383,3 +383,21 @@ export function decodeHardwareProbe(rawInput: string): DecodedHardwareItem[] {
 
   return results;
 }
+
+/**
+ * Maps a decoded PCI/USB item to the closest interactive 3D workbench query
+ * parameter on the homepage so users can visually inspect the hardware layer.
+ */
+export function mapDecodedItemTo3DRoute(item: DecodedHardwareItem): string {
+  const sub = item.subsystem.toLowerCase();
+  if (sub.includes('vmd') || sub.includes('rst')) return '/?component=nvme&driver=intel-vmd';
+  if (sub.includes('nvme') || sub.includes('storage')) return '/?component=nvme';
+  if (sub.includes('nvidia')) return '/?component=gpu&driver=nvidia';
+  if (sub.includes('radeon') || sub.includes('amd')) return '/?component=gpu&driver=amd';
+  if (sub.includes('graphics')) return '/?component=gpu';
+  if (sub.includes('realtek') || sub.includes('broadcom')) return '/?component=io&driver=realtek';
+  if (sub.includes('wi-fi') || sub.includes('bluetooth') || sub.includes('ethernet') || sub.includes('audio') || sub.includes('dock')) {
+    return '/?component=io';
+  }
+  return '/?component=pcb';
+}

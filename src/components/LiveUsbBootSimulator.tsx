@@ -430,7 +430,7 @@ export const LiveUsbBootSimulator: React.FC<{
           <strong className="text-[#FAFAFA]">HP</strong> F9 · <strong className="text-[#FAFAFA]">ASUS</strong> F8 ·{' '}
           <strong className="text-[#FAFAFA]">MSI</strong> F11 · <strong className="text-[#FAFAFA]">Acer</strong> F12
         </span>
-        <span className="text-[#71717A]">
+        <span className="text-[#8F8F99]">
           Windows shortcut: <code className="text-[#60A5FA]">Shift + Restart</code> → Troubleshoot → UEFI Firmware Settings
         </span>
       </div>

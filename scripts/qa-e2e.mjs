@@ -250,6 +250,10 @@ async function main() {
       const probeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Run Probe Here'));
       probeBtn?.click();
       await new Promise(r => setTimeout(r, 80));
+      const protonBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Proton 3D'));
+      protonBtn?.click();
+      await new Promise(r => setTimeout(r, 80));
+      const hasWorkload76C = document.body.textContent.includes('76°C');
       const inlineCliText = document.querySelector('[data-testid="workbench-inline-cli-output"]')?.textContent || '';
       const driverTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Drivers'));
       driverTab?.click();
@@ -284,6 +288,7 @@ async function main() {
       return {
         explodedAttr: stage?.getAttribute('data-exploded'),
         hasCanvas: Boolean(stage?.querySelector('canvas')),
+        hasWorkload76C,
         inlineCliOk: inlineCliText.includes('lscpu'),
         driverSelectedId,
         syscallTabOk: syscallText.includes('Trace open()'),
@@ -299,6 +304,7 @@ async function main() {
     if (
       !homeCheck.hasCanvas ||
       homeCheck.explodedAttr !== 'true' ||
+      !homeCheck.hasWorkload76C ||
       !homeCheck.bodyHasFastfetch ||
       !homeCheck.inlineCliOk ||
       homeCheck.driverSelectedId !== 'nvme' ||
@@ -328,6 +334,10 @@ async function main() {
       const techBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Technical');
       techBtn?.click();
       await new Promise(r => setTimeout(r, 250));
+      const diagramOptions = document.querySelectorAll('[data-testid="discover-diagram"] [role="option"]');
+      diagramOptions[1]?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const diagramLayer2 = Boolean(document.querySelector('[data-testid="discover-diagram-detail"]')?.textContent?.includes('Layer 2/'));
       const depthBody = document.querySelector('[data-testid="discover-depth-body"]');
       const completeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Mark Module Complete'));
       completeBtn?.click();
@@ -335,11 +345,12 @@ async function main() {
       const stored = JSON.parse(localStorage.getItem('linux-unlocked-state-v1') || '{}');
       return {
         depthAttr: depthBody?.getAttribute('data-depth'),
+        diagramLayer2,
         hasMonolithicText: Boolean(depthBody?.textContent?.includes('monolithic kernel')),
         completedIds: stored.completedDiscoverIds || [],
       };
     })()`);
-    if (discoverCheck.depthAttr !== 'technical' || !discoverCheck.hasMonolithicText || discoverCheck.completedIds.length === 0) {
+    if (discoverCheck.depthAttr !== 'technical' || !discoverCheck.diagramLayer2 || !discoverCheck.hasMonolithicText || discoverCheck.completedIds.length === 0) {
       throw new Error(`Discover check failed: ${JSON.stringify(discoverCheck)}`);
     }
 
@@ -405,6 +416,20 @@ async function main() {
       const ws1Btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'WS1');
       ws1Btn?.click();
       await new Promise(r => setTimeout(r, 100));
+      const downloadsBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Downloads');
+      downloadsBtn?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const vlcExeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('vlc-setup.exe'));
+      vlcExeBtn?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const hasExeInterceptor = Boolean(document.querySelector('[data-testid="exe-interceptor-banner"]')?.textContent?.includes('Native Package Available'));
+      const installNativeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Install Native in Software Center'));
+      installNativeBtn?.click();
+      await new Promise(r => setTimeout(r, 150));
+      const flatsealTabBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Permissions (Flatseal)'));
+      flatsealTabBtn?.click();
+      await new Promise(r => setTimeout(r, 120));
+      const hasFlatsealPanel = Boolean(document.querySelector('[data-testid="flatpak-permissions-panel"]'));
       const openEditorBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Open Text Editor'));
       openEditorBtn?.click();
       await new Promise(r => setTimeout(r, 150));
@@ -413,11 +438,13 @@ async function main() {
       await new Promise(r => setTimeout(r, 120));
       return {
         hasAutoTile,
+        hasExeInterceptor,
+        hasFlatsealPanel,
         hasEditorStatus: document.body.textContent.includes('Saved to /home/learner/welcome.txt'),
       };
     })()`);
     await client.captureIfRequested('experience-1440.png');
-    if (!expCheck.hasAutoTile || !expCheck.hasEditorStatus) {
+    if (!expCheck.hasAutoTile || !expCheck.hasExeInterceptor || !expCheck.hasFlatsealPanel || !expCheck.hasEditorStatus) {
       throw new Error(`Experience desktop simulator check failed: ${JSON.stringify(expCheck)}`);
     }
 
@@ -432,6 +459,7 @@ async function main() {
         hasNvidia: resultsText.includes('nvidia'),
         hasRealtek: resultsText.includes('8852be') || resultsText.includes('rtw89'),
         hasKnownIssues: resultsText.includes('Known issues'),
+        hasInspect3D: resultsText.includes('Inspect in 3D'),
         hasLinuxHwLookup: resultsText.includes('linux-hardware.org [10de:2882]'),
       };
     })()`);
@@ -440,6 +468,7 @@ async function main() {
       !compatCheck.hasNvidia ||
       !compatCheck.hasRealtek ||
       !compatCheck.hasKnownIssues ||
+      !compatCheck.hasInspect3D ||
       !compatCheck.hasLinuxHwLookup
     ) {
       throw new Error(`Compatibility Hardware Decoder check failed: ${JSON.stringify(compatCheck)}`);

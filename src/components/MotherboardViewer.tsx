@@ -23,6 +23,7 @@ import type {
   HardwareAlertLevel,
   MotherboardSceneEngine,
   ProjectedAnchor,
+  WorkloadProfile,
 } from '../engines/MotherboardScene';
 import { useAppStore } from '../store/AppStoreContext';
 import { detectWebGLCapability } from '../utils/webglProbe';
@@ -34,6 +35,8 @@ export interface MotherboardViewerProps {
   externalExplodeAmount?: number | null;
   externalBlueprint?: boolean | null;
   externalFocusCamera?: boolean;
+  initialComponent?: string | null;
+  initialDriverPreset?: string | null;
   onUserInteract?: () => void;
 }
 
@@ -42,6 +45,16 @@ type GpuProfile = 'amd' | 'nvidia' | 'intel';
 type WifiProfile = 'intel-ax' | 'realtek-broadcom';
 type StorageProfile = 'ahci-nvme' | 'intel-vmd';
 type BootScenario = 'usb' | 'nousb-fat32' | 'fast-startup-lock';
+
+const WORKLOAD_META: Record<
+  WorkloadProfile,
+  { label: string; temp: string; clock: string; fanRpm: string; power: string }
+> = {
+  idle: { label: 'Idle', temp: '38°C', clock: '2.1 GHz', fanRpm: '920 RPM', power: '14 W' },
+  'container-build': { label: 'Build', temp: '68°C', clock: '4.9 GHz', fanRpm: '1840 RPM', power: '88 W' },
+  'gaming-shader': { label: 'Proton 3D', temp: '76°C', clock: '5.1 GHz', fanRpm: '2620 RPM', power: '142 W' },
+  'nousb-toram': { label: 'FAT32 toram', temp: '49°C', clock: '4.4 GHz', fanRpm: '1380 RPM', power: '41 W' },
+};
 
 const SYSCALL_LAYER_TO_HW: Record<string, string> = {
   apps: 'cpu',
@@ -130,6 +143,8 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   externalExplodeAmount = null,
   externalBlueprint = null,
   externalFocusCamera = false,
+  initialComponent = null,
+  initialDriverPreset = null,
   onUserInteract,
 }) => {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
@@ -139,26 +154,39 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   const [webglFailed, setWebglFailed] = useState(() => !detectWebGLCapability().available);
   const [force2D, setForce2D] = useState(false);
   const [engineReady, setEngineReady] = useState(false);
-  const [selectedId, setSelectedId] = useState<string>('cpu');
+  const [selectedId, setSelectedId] = useState<string>(() =>
+    initialComponent && HARDWARE_COMPONENTS.some((c) => c.id === initialComponent)
+      ? initialComponent
+      : 'cpu',
+  );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [explodeAmount, setExplodeAmount] = useState(0);
   const [blueprint, setBlueprint] = useState(false);
   const [signalBoost, setSignalBoost] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const [workloadProfile, setWorkloadProfile] = useState<WorkloadProfile>('idle');
   const [dockCollapsed, setDockCollapsed] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false,
   );
 
   // Integrated multi-feature workbench state (3D + Site features unified)
-  const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>('inspect');
+  const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>(() =>
+    initialDriverPreset ? 'drivers' : 'inspect',
+  );
   const [liveProbeOut, setLiveProbeOut] = useState<{
     componentId: string;
     command: string;
     lines: string[];
   } | null>(null);
-  const [gpuProfile, setGpuProfile] = useState<GpuProfile>('amd');
-  const [wifiProfile, setWifiProfile] = useState<WifiProfile>('intel-ax');
-  const [storageProfile, setStorageProfile] = useState<StorageProfile>('ahci-nvme');
+  const [gpuProfile, setGpuProfile] = useState<GpuProfile>(() =>
+    initialDriverPreset === 'nvidia' ? 'nvidia' : 'amd',
+  );
+  const [wifiProfile, setWifiProfile] = useState<WifiProfile>(() =>
+    initialDriverPreset === 'realtek' ? 'realtek-broadcom' : 'intel-ax',
+  );
+  const [storageProfile, setStorageProfile] = useState<StorageProfile>(() =>
+    initialDriverPreset === 'intel-vmd' ? 'intel-vmd' : 'ahci-nvme',
+  );
   const [bootScenario, setBootScenario] = useState<BootScenario>('nousb-fat32');
   const [syscallIdx, setSyscallIdx] = useState(0);
   const [tracingSyscall, setTracingSyscall] = useState(false);
@@ -285,6 +313,16 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
     engineRef.current?.setComponentAlerts(activeAlerts);
   }, [engineReady, activeAlerts]);
 
+  useEffect(() => {
+    if (!engineReady) return;
+    engineRef.current?.setWorkloadProfile(workloadProfile);
+  }, [engineReady, workloadProfile]);
+
+  useEffect(() => {
+    if (!engineReady || !initialComponent) return;
+    engineRef.current?.setSelectedComponent(initialComponent, true);
+  }, [engineReady, initialComponent]);
+
   const activeSpec =
     HARDWARE_COMPONENTS.find((c) => c.id === displayedSelectedId) ?? HARDWARE_COMPONENTS[1];
   const hoveredSpec = hoveredId
@@ -375,7 +413,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
               <div ref={canvasMountRef} className="w-full h-full min-h-[380px] sm:min-h-[450px]" />
 
               {!engineReady && (
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-[#71717A]">
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-[#8F8F99]">
                   <div className="w-8 h-8 rounded-full border-2 border-[#3B82F6]/30 border-t-[#60A5FA] animate-spin" />
                   <span>Initializing Three.js Hardware Assembly...</span>
                 </div>
@@ -652,7 +690,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   <div className="flex items-center gap-3 px-1">
                     <label
                       htmlFor="explode-scrub"
-                      className="text-[10px] font-mono uppercase text-[#71717A] whitespace-nowrap"
+                      className="text-[10px] font-mono uppercase text-[#8F8F99] whitespace-nowrap"
                     >
                       Explode Depth
                     </label>
@@ -728,7 +766,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
             {workbenchTab === 'syscall' && (
               <div className="space-y-2.5" data-testid="workbench-syscall">
                 <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                  <span className="text-[#71717A]">Ring 3 → Ring 0 → NVMe DMA</span>
+                  <span className="text-[#8F8F99]">Ring 3 → Ring 0 → NVMe DMA</span>
                   <button
                     type="button"
                     onClick={handleTraceSyscallIn3D}
@@ -772,7 +810,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   <div className="text-[#34D399]">
                     {MACHINE_STACK_LAYERS[syscallIdx]?.traceEvent}
                   </div>
-                  <div className="text-[#71717A] truncate">
+                  <div className="text-[#8F8F99] truncate">
                     $ {MACHINE_STACK_LAYERS[syscallIdx]?.command}
                   </div>
                 </div>
@@ -782,7 +820,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
             {/* MODE 1: Inspect + Live Inline CLI Probe */}
             {workbenchTab === 'inspect' && (
               <div className="space-y-3.5" data-testid="workbench-inspect">
-                <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#71717A]">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#8F8F99]">
                   <span>Hardware Telemetry Inspector</span>
                   <span className="px-2 py-0.5 rounded bg-[#09090B] border border-[#27272A] text-[#60A5FA]">
                     {activeSpec.shortLabel}
@@ -798,14 +836,41 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
                 <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">{activeSpec.role}</p>
 
+                {/* Dynamic 3D Workload & hwmon Telemetry */}
+                <div className="rounded-md bg-[#09090B] border border-[#27272A] p-2.5 space-y-2 text-[11px] font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[#8F8F99]">Simulated Workload (3D Fans / Thermal)</span>
+                    <span className="text-[#60A5FA] tabular-nums">
+                      {WORKLOAD_META[workloadProfile].temp} · {WORKLOAD_META[workloadProfile].clock} · {WORKLOAD_META[workloadProfile].fanRpm}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1" role="group" aria-label="Select simulated hardware workload">
+                    {(['idle', 'container-build', 'gaming-shader', 'nousb-toram'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setWorkloadProfile(mode)}
+                        aria-pressed={workloadProfile === mode}
+                        className={`px-1.5 py-1 rounded text-[10px] border transition-colors ${
+                          workloadProfile === mode
+                            ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                            : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        }`}
+                      >
+                        {WORKLOAD_META[mode].label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <dl className="space-y-2.5 pt-3 border-t border-[#27272A] text-xs">
                   <div>
-                    <dt className="font-mono text-[#71717A]">Linux Kernel Interface</dt>
+                    <dt className="font-mono text-[#8F8F99]">Linux Kernel Interface</dt>
                     <dd className="mt-0.5 text-[#FAFAFA] font-mono">{activeSpec.kernelInterface}</dd>
                   </div>
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="font-mono text-[#71717A]">Inspect on Real Linux</dt>
+                      <dt className="font-mono text-[#8F8F99]">Inspect on Real Linux</dt>
                       <div className="flex items-center gap-2.5">
                         <button
                           type="button"
@@ -857,7 +922,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
             {/* MODE 2: 3D-Linked Driver & Firmware Risk Simulator */}
             {workbenchTab === 'drivers' && (
               <div className="space-y-3.5" data-testid="workbench-drivers">
-                <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#71717A]">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#8F8F99]">
                   <span>3D Hardware Driver &amp; BIOS Probe</span>
                   <Link to="/compatibility" className="text-[#60A5FA] hover:underline">
                     Decode lspci →
@@ -977,7 +1042,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
             {/* MODE 3: Interactive 3D Boot Signal Flow (USB vs No-USB Internal FAT32) */}
             {workbenchTab === 'boot' && (
               <div className="space-y-3.5" data-testid="workbench-boot">
-                <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#71717A]">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#8F8F99]">
                   <span>3D Hardware Boot Data Flow</span>
                   <Link to="/migration#live-usb-lab" className="text-[#60A5FA] hover:underline">
                     Full Boot Simulator →
@@ -1060,11 +1125,18 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
         </div>
       </div>
 
-      {/* Accessible Keyboard Component Selector Bar (all 8 components) */}
+      {/* Accessible Keyboard Component Selector Bar (all 8 components; press 1-8 when focused) */}
       <div
         className="border-t border-[#27272A] bg-[#0C0C0F] px-4 py-3"
         role="toolbar"
         aria-label="Inspect motherboard hardware components"
+        onKeyDown={(e) => {
+          const num = Number(e.key);
+          if (num >= 1 && num <= HARDWARE_COMPONENTS.length) {
+            e.preventDefault();
+            handleSelectFromToolbar(HARDWARE_COMPONENTS[num - 1].id, true);
+          }
+        }}
       >
         <div className="flex flex-wrap items-center gap-1.5">
           {HARDWARE_COMPONENTS.map((comp, idx) => {

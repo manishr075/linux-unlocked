@@ -13,11 +13,11 @@
   --status-verified: #10B981;
   --status-reported: #06B6D4;
   --status-issues: #F59E0B;
-  --status-unknown: #71717A;
+  --status-unknown: #8F8F99;
 
   --text-primary: #FAFAFA;
   --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
+  --text-muted: #8F8F99;
 
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
