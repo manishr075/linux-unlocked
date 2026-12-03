@@ -346,7 +346,10 @@ async function main() {
       probeBrowserBtn?.click();
       const expandGraphicsBtn = document.querySelector('[data-testid="toggle-all-graphics-btn"]');
       expandGraphicsBtn?.click();
-      await new Promise(r => setTimeout(r, 250));
+      for (let w = 0; w < 20; w++) {
+        if (document.querySelector('[data-testid="browser-probe-results"]')) break;
+        await new Promise(r => setTimeout(r, 100));
+      }
       const probeResultsText = document.querySelector('[data-testid="browser-probe-results"]')?.textContent || '';
       const graphicsLabText = document.querySelector('[data-testid="graphics-lab-panel"]')?.textContent || '';
       const beatCount = document.querySelectorAll('[data-beat-idx]').length;
