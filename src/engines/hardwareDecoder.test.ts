@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   decodeHardwareProbe,
+  mapDecodedItemTo3DRoute,
   SAMPLE_LSPCI_AMD_INTEL,
   SAMPLE_LSPCI_NVIDIA_REALTEK,
 } from './hardwareDecoder';
@@ -49,5 +50,15 @@ Bus 002 Device 005: ID 17e9:6006 DisplayLink USB3.0 Dual Dock`,
   assert.ok(items.some((i) => i.subsystem.includes('IPU6') && i.status === 'Known issues'));
   assert.ok(items.some((i) => i.subsystem.includes('Qualcomm') && i.status === 'Reported compatible'));
   assert.ok(items.some((i) => i.subsystem.includes('DisplayLink') && i.kernelDriver.includes('evdi')));
+});
+
+test('mapDecodedItemTo3DRoute maps NVIDIA, Intel VMD, and Realtek probes to 3D workbench query presets', () => {
+  const items = decodeHardwareProbe(SAMPLE_LSPCI_NVIDIA_REALTEK);
+  const nv = items.find((i) => i.subsystem.includes('NVIDIA'))!;
+  const vmd = items.find((i) => i.subsystem.includes('VMD'))!;
+  const realtek = items.find((i) => i.subsystem.includes('Realtek'))!;
+  assert.equal(mapDecodedItemTo3DRoute(nv), '/?component=gpu&driver=nvidia');
+  assert.equal(mapDecodedItemTo3DRoute(vmd), '/?component=nvme&driver=intel-vmd');
+  assert.equal(mapDecodedItemTo3DRoute(realtek), '/?component=io&driver=realtek');
 });
 

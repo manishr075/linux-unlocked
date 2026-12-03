@@ -55,7 +55,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="md:col-span-2 space-y-2.5">
-            <h2 className="text-xs font-mono text-[#71717A]">Discover & Learn</h2>
+            <h2 className="text-xs font-mono text-[#8F8F99]">Discover & Learn</h2>
             <ul className="space-y-2 text-sm text-[#A1A1AA]">
               <li>
                 <Link to="/" className="hover:text-[#FAFAFA] transition-colors">
@@ -76,7 +76,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="md:col-span-3 space-y-2.5">
-            <h2 className="text-xs font-mono text-[#71717A]">Interactive Sandboxes</h2>
+            <h2 className="text-xs font-mono text-[#8F8F99]">Interactive Sandboxes</h2>
             <ul className="space-y-2 text-sm text-[#A1A1AA]">
               <li>
                 <Link to="/experience" className="hover:text-[#FAFAFA] transition-colors">
@@ -92,7 +92,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="md:col-span-3 space-y-2.5">
-            <h2 className="text-xs font-mono text-[#71717A]">Choose, Switch & Verify</h2>
+            <h2 className="text-xs font-mono text-[#8F8F99]">Choose, Switch & Verify</h2>
             <ul className="space-y-2 text-sm text-[#A1A1AA]">
               <li>
                 <Link to="/distributions" className="hover:text-[#FAFAFA] transition-colors">
@@ -123,7 +123,7 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#71717A]">
+        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-[#8F8F99]">
           <p>
             Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries.
             Distribution names and trademarks belong to their respective upstream projects.

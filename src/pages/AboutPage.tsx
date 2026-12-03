@@ -227,25 +227,25 @@ export const AboutPage: React.FC = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-3">
-            <div className="text-[#71717A] font-mono">Discover Modules</div>
+            <div className="text-[#8F8F99] font-mono">Discover Modules</div>
             <div className="text-lg font-mono font-semibold text-[#FAFAFA] mt-0.5">
               {state.completedDiscoverIds.length} / {DISCOVER_MODULES.length}
             </div>
           </div>
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-3">
-            <div className="text-[#71717A] font-mono">Atlas Bookmarks</div>
+            <div className="text-[#8F8F99] font-mono">Atlas Bookmarks</div>
             <div className="text-lg font-mono font-semibold text-[#FAFAFA] mt-0.5">
               {state.bookmarkedAtlasIds.length}
             </div>
           </div>
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-3">
-            <div className="text-[#71717A] font-mono">Terminal Lab Steps</div>
+            <div className="text-[#8F8F99] font-mono">Terminal Lab Steps</div>
             <div className="text-lg font-mono font-semibold text-[#FAFAFA] mt-0.5">
               {state.completedTutorialSteps.length} / {GUIDED_TUTORIAL_STEPS.length}
             </div>
           </div>
           <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-3">
-            <div className="text-[#71717A] font-mono">Preferred Depth</div>
+            <div className="text-[#8F8F99] font-mono">Preferred Depth</div>
             <div className="text-lg font-mono font-semibold text-[#60A5FA] mt-0.5 capitalize">
               {state.preferredDepth}
             </div>
@@ -253,7 +253,7 @@ export const AboutPage: React.FC = () => {
         </div>
 
         <div className="space-y-1.5">
-          <div className="text-xs font-mono text-[#71717A]">
+          <div className="text-xs font-mono text-[#8F8F99]">
             Raw Stored JSON (Read-Only Live View)
           </div>
           <pre className="max-h-72 overflow-auto rounded-lg bg-[#09090B] border border-[#27272A] p-4 text-[11px] font-mono text-[#A1A1AA] leading-relaxed">
@@ -261,7 +261,7 @@ export const AboutPage: React.FC = () => {
           </pre>
         </div>
 
-        <div className="text-xs text-[#71717A] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#27272A]">
+        <div className="text-xs text-[#8F8F99] flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#27272A]">
           <span>Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries.</span>
           <Link to="/sources" className="inline-flex items-center gap-1 text-[#60A5FA] hover:underline">
             View Source Registry

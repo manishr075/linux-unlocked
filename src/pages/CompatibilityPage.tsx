@@ -23,6 +23,7 @@ import {
 } from '../data/compatibility';
 import {
   decodeHardwareProbe,
+  mapDecodedItemTo3DRoute,
   SAMPLE_LSPCI_AMD_INTEL,
   SAMPLE_LSPCI_NVIDIA_REALTEK,
   type DecodedHardwareItem,
@@ -160,7 +161,7 @@ export const CompatibilityPage: React.FC = () => {
             }`}
           >
             <div className="text-xs font-medium text-[#FAFAFA]">All Statuses</div>
-            <div className="text-[11px] font-mono text-[#71717A] mt-0.5">
+            <div className="text-[11px] font-mono text-[#8F8F99] mt-0.5">
               {COMPATIBILITY_ENTRIES.length} entries
             </div>
           </button>
@@ -180,7 +181,7 @@ export const CompatibilityPage: React.FC = () => {
                 }`}
               >
                 <StatusIndicator status={status} />
-                <div className="text-[11px] font-mono text-[#71717A] mt-1">
+                <div className="text-[11px] font-mono text-[#8F8F99] mt-1">
                   {statusCounts[status]} documented
                 </div>
               </button>
@@ -247,7 +248,7 @@ export const CompatibilityPage: React.FC = () => {
               rows={8}
               spellCheck={false}
               placeholder="Example: 03:00.0 VGA compatible controller [0300]: AMD Radeon RX 7800 XT [1002:747e]&#10;  Kernel driver in use: amdgpu"
-              className="w-full rounded-lg bg-[#09090B] border border-[#27272A] p-3 font-mono text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-[#3B82F6] leading-relaxed"
+              className="w-full rounded-lg bg-[#09090B] border border-[#27272A] p-3 font-mono text-xs text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-[#3B82F6] leading-relaxed"
             />
           </div>
 
@@ -267,7 +268,7 @@ export const CompatibilityPage: React.FC = () => {
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#71717A]">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#8F8F99]">
                         <span className="px-2 py-0.5 rounded bg-[#18181B] text-[#A1A1AA]">
                           {item.subsystem}
                         </span>
@@ -310,18 +311,24 @@ export const CompatibilityPage: React.FC = () => {
                         </a>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        askMentor(
-                          `Analyze this decoded hardware entry for Linux driver support and Live USB checks:\n${item.rawLine}`,
-                        )
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[11px] text-[#FAFAFA] transition-colors"
-                    >
-                      <Terminal className="w-3 h-3 text-[#60A5FA]" />
-                      Ask Mentor
-                    </button>
+                      <Link
+                        to={mapDecodedItemTo3DRoute(item)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[11px] font-mono text-[#60A5FA] transition-colors"
+                      >
+                        Inspect in 3D →
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          askMentor(
+                            `Analyze this decoded hardware entry for Linux driver support and Live USB checks:\n${item.rawLine}`,
+                          )
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[11px] text-[#FAFAFA] transition-colors"
+                      >
+                        <Terminal className="w-3 h-3 text-[#60A5FA]" />
+                        Ask Mentor
+                      </button>
                   </div>
                 </div>
               ))
@@ -329,7 +336,7 @@ export const CompatibilityPage: React.FC = () => {
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#27272A] text-xs">
-          <span className="font-mono text-[#71717A]">
+          <span className="font-mono text-[#8F8F99]">
             Companion Databases &amp; Live Testing:
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -358,14 +365,14 @@ export const CompatibilityPage: React.FC = () => {
       <section className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative w-full md:max-w-md">
-            <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#8F8F99] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search hardware, GPUs, Wi-Fi chipsets, Adobe, Proton..."
               aria-label="Search compatibility entries"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-[#3B82F6]"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-[#3B82F6]"
             />
           </div>
           <div className="text-xs font-mono text-[#A1A1AA]">
@@ -438,7 +445,7 @@ export const CompatibilityPage: React.FC = () => {
                 <article className="p-5 h-full flex flex-col justify-between gap-4">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#27272A]">
-                      <span className="text-[11px] font-mono uppercase text-[#71717A]">
+                      <span className="text-[11px] font-mono uppercase text-[#8F8F99]">
                         {entry.category}
                       </span>
                       <StatusIndicator status={entry.status} />
@@ -463,7 +470,7 @@ export const CompatibilityPage: React.FC = () => {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#27272A] text-xs">
-                    <span className="font-mono text-[#71717A]">
+                    <span className="font-mono text-[#8F8F99]">
                       Checked {entry.verifiedDate}
                     </span>
                     <a
@@ -528,7 +535,7 @@ export const CompatibilityPage: React.FC = () => {
               </div>
               <div className="rounded-md bg-[#101012] border border-[#27272A] px-3 py-2 flex items-center justify-between gap-2">
                 <code className="text-[11px] font-mono text-[#34D399] break-all">
-                  <Terminal className="w-3 h-3 inline mr-1.5 text-[#71717A]" />
+                  <Terminal className="w-3 h-3 inline mr-1.5 text-[#8F8F99]" />
                   {step.command}
                 </code>
                 <button

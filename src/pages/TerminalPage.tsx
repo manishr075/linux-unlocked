@@ -157,7 +157,7 @@ export const TerminalPage: React.FC = () => {
       {/* Header & Safety Disclosure */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#27272A]">
         <div className="space-y-1.5">
-          <div className="text-xs font-mono text-[#71717A]">
+          <div className="text-xs font-mono text-[#8F8F99]">
             Safe In-Memory Browser Sandbox · {TERMINAL_COMMANDS_LIST.length} POSIX, Package &amp; Hardware Commands
           </div>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
@@ -217,7 +217,7 @@ export const TerminalPage: React.FC = () => {
                 <TerminalIcon className="w-3.5 h-3.5 text-[#60A5FA]" />
                 <span>learner@linux-unlocked:{cwd}</span>
               </span>
-              <span className="text-[11px] text-[#71717A]">Tab autocomplete · ↑/↓ history</span>
+              <span className="text-[11px] text-[#8F8F99]">Tab autocomplete · ↑/↓ history</span>
             </div>
 
             <div
@@ -264,7 +264,7 @@ export const TerminalPage: React.FC = () => {
                 spellCheck={false}
                 placeholder="Type a command (e.g. ls -la)"
                 aria-label="Terminal command input"
-                className="flex-1 bg-transparent text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
+                className="flex-1 bg-transparent text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none"
               />
               <button
                 type="submit"
@@ -277,7 +277,7 @@ export const TerminalPage: React.FC = () => {
 
           {/* Supported Commands Strip */}
           <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-2">
-            <div className="text-xs font-mono text-[#71717A]">
+            <div className="text-xs font-mono text-[#8F8F99]">
               All {TERMINAL_COMMANDS_LIST.length} Supported Safe Sandbox Commands (Click for usage)
             </div>
             <div className="flex flex-wrap gap-1.5 font-mono text-xs">
@@ -349,7 +349,7 @@ export const TerminalPage: React.FC = () => {
                             className={`flex-1 py-1 rounded font-mono text-[11px] border transition-colors ${
                               on
                                 ? 'bg-[#3B82F6]/20 border-[#3B82F6] text-[#60A5FA]'
-                                : 'bg-[#101012] border-[#27272A] text-[#71717A]'
+                                : 'bg-[#101012] border-[#27272A] text-[#8F8F99]'
                             }`}
                           >
                             {ch}
@@ -381,17 +381,17 @@ export const TerminalPage: React.FC = () => {
 
             <dl className="grid grid-cols-3 gap-2 text-xs font-mono">
               <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                <dt className="text-[#71717A] text-[10px]">Command</dt>
+                <dt className="text-[#8F8F99] text-[10px]">Command</dt>
                 <dd className="text-[#60A5FA] mt-0.5 truncate">{lastBreakdown.command || '—'}</dd>
               </div>
               <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                <dt className="text-[#71717A] text-[10px]">Flags</dt>
+                <dt className="text-[#8F8F99] text-[10px]">Flags</dt>
                 <dd className="text-[#A78BFA] mt-0.5 truncate">
                   {lastBreakdown.flags.length > 0 ? lastBreakdown.flags.join(' ') : 'none'}
                 </dd>
               </div>
               <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                <dt className="text-[#71717A] text-[10px]">Arguments</dt>
+                <dt className="text-[#8F8F99] text-[10px]">Arguments</dt>
                 <dd className="text-[#10B981] mt-0.5 truncate">
                   {lastBreakdown.args.length > 0 ? lastBreakdown.args.join(' ') : 'none'}
                 </dd>
@@ -399,7 +399,7 @@ export const TerminalPage: React.FC = () => {
             </dl>
 
             <p className="text-xs text-[#A1A1AA] leading-relaxed">{lastBreakdown.summary}</p>
-            <p className="text-[11px] font-mono text-[#71717A]">{lastBreakdown.safetyNote}</p>
+            <p className="text-[11px] font-mono text-[#8F8F99]">{lastBreakdown.safetyNote}</p>
 
             {lastBreakdown.raw && (
               <QuickAiExplainButton

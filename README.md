@@ -43,7 +43,7 @@ bun install
 # Run full-stack development server (Express + Vite middleware on port 3000)
 bun run dev
 
-# Run pure-logic & server API unit tests (21 tests)
+# Run pure-logic & server API unit tests (24 tests)
 bun run test
 
 # Type-check with TypeScript strict mode & lint with ESLint (React Hooks + jsx-a11y)

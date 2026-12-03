@@ -102,7 +102,7 @@ export const LearnPage: React.FC = () => {
       {/* Header + Search */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#27272A]">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-mono text-[#71717A]">
+          <div className="text-xs font-mono text-[#8F8F99]">
             Linux Atlas · 14 Technical Categories
           </div>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
@@ -120,14 +120,14 @@ export const LearnPage: React.FC = () => {
             Filter Linux Atlas articles
           </label>
           <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#101012] border border-[#27272A] focus-within:border-[#3B82F6]">
-            <Search className="w-4 h-4 text-[#71717A] shrink-0" />
+            <Search className="w-4 h-4 text-[#8F8F99] shrink-0" />
             <input
               id="atlas-search"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter articles by topic or keyword..."
-              className="w-full bg-transparent text-sm text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none"
             />
           </div>
         </div>
@@ -180,7 +180,7 @@ export const LearnPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
         <aside className="lg:col-span-3 rounded-lg border border-[#27272A] bg-[#101012] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#27272A] bg-[#0C0C0F] text-xs font-mono text-[#71717A] flex items-center justify-between">
+          <div className="px-4 py-3 border-b border-[#27272A] bg-[#0C0C0F] text-xs font-mono text-[#8F8F99] flex items-center justify-between">
             <span>Articles</span>
             <span className="tabular-nums">{filteredArticles.length}</span>
           </div>
@@ -202,7 +202,7 @@ export const LearnPage: React.FC = () => {
                       active ? 'bg-[#18181B]' : 'hover:bg-[#18181B]/50'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#71717A]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#8F8F99]">
                       <span>{art.category}</span>
                       {saved && <BookmarkCheck className="w-3.5 h-3.5 text-[#60A5FA]" />}
                     </div>
@@ -223,7 +223,7 @@ export const LearnPage: React.FC = () => {
         {/* Center Article Reader */}
         <article className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 sm:p-8 space-y-6">
           {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-mono text-[#71717A]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-mono text-[#8F8F99]">
             <Link to="/" className="hover:text-[#FAFAFA]">
               Home
             </Link>
@@ -235,7 +235,7 @@ export const LearnPage: React.FC = () => {
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-xs font-mono text-[#71717A]">
+              <span className="text-xs font-mono text-[#8F8F99]">
                 {activeArticle.category} · {activeArticle.readMinutes} min read
               </span>
               <button
@@ -258,7 +258,7 @@ export const LearnPage: React.FC = () => {
           </div>
 
           <div className="pb-5 border-b border-[#27272A] flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-mono text-[#71717A]">Explanation Depth</span>
+            <span className="text-xs font-mono text-[#8F8F99]">Explanation Depth</span>
             <DepthSwitcher value={depth} onChange={setPreferredDepth} />
           </div>
 
@@ -302,7 +302,7 @@ export const LearnPage: React.FC = () => {
 
           {/* Upstream Sources */}
           <div className="pt-4 border-t border-[#27272A] space-y-2 text-xs">
-            <h3 className="font-mono text-[#71717A]">Upstream Reference Links</h3>
+            <h3 className="font-mono text-[#8F8F99]">Upstream Reference Links</h3>
             <div className="flex flex-wrap gap-3">
               {activeArticle.sourceIds.map((sid) => {
                 const src = SOURCE_BY_ID[sid];
@@ -326,7 +326,7 @@ export const LearnPage: React.FC = () => {
         {/* Right Column: Table of Contents, Related, Recently Viewed */}
         <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-24">
           <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-3">
-            <h3 className="text-xs font-mono text-[#71717A]">On This Page</h3>
+            <h3 className="text-xs font-mono text-[#8F8F99]">On This Page</h3>
             <ul className="space-y-2 text-xs">
               {activeArticle.toc.map((entry) => {
                 const isTocActive = activeSectionId === entry.id;
@@ -349,7 +349,7 @@ export const LearnPage: React.FC = () => {
           </div>
 
           <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-3">
-            <h3 className="text-xs font-mono text-[#71717A]">Related Articles</h3>
+            <h3 className="text-xs font-mono text-[#8F8F99]">Related Articles</h3>
             <div className="space-y-2">
               {activeArticle.relatedIds.map((rid) => {
                 const rel = ATLAS_ARTICLES.find((a) => a.id === rid);
@@ -370,7 +370,7 @@ export const LearnPage: React.FC = () => {
 
           {state.recentAtlasIds.length > 0 && (
             <div className="rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-[#71717A]">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-[#8F8F99]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>Recently Viewed</span>
               </div>

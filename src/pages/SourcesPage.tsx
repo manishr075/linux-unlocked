@@ -50,14 +50,14 @@ export const SourcesPage: React.FC = () => {
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative w-full md:max-w-md">
-            <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#8F8F99] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search sources by project, publisher, or topic..."
               aria-label="Search source registry"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-[#3B82F6]"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-[#3B82F6]"
             />
           </div>
           <span className="text-xs font-mono text-[#A1A1AA]">
@@ -118,7 +118,7 @@ export const SourcesPage: React.FC = () => {
         <div className="rounded-lg border border-[#27272A] bg-[#101012] overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
-              <tr className="border-b border-[#27272A] bg-[#09090B] text-[11px] font-mono uppercase text-[#71717A]">
+              <tr className="border-b border-[#27272A] bg-[#09090B] text-[11px] font-mono uppercase text-[#8F8F99]">
                 <th className="p-4 w-64">Source & Publisher</th>
                 <th className="p-4 w-44">Domain</th>
                 <th className="p-4">Verification Scope</th>
@@ -133,7 +133,7 @@ export const SourcesPage: React.FC = () => {
                       <BookOpen className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
                       <span>{src.name}</span>
                     </div>
-                    <div className="text-xs font-mono text-[#71717A] mt-1 pl-6">
+                    <div className="text-xs font-mono text-[#8F8F99] mt-1 pl-6">
                       {src.publisher}
                     </div>
                   </td>

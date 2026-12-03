@@ -42,7 +42,7 @@ export const PwaStatusBanner: React.FC = () => {
           setNeedRefresh(false);
         }}
         aria-label="Dismiss offline status notice"
-        className="p-1 rounded text-[#71717A] hover:text-[#FAFAFA]"
+        className="p-1 rounded text-[#8F8F99] hover:text-[#FAFAFA]"
       >
         <X className="w-3.5 h-3.5" />
       </button>

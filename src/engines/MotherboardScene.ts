@@ -6,6 +6,7 @@ import { detectWebGLCapability } from '../utils/webglProbe';
 
 export type CameraPreset = 'isometric' | 'top' | 'side' | 'reset';
 export type HardwareAlertLevel = 'normal' | 'ok' | 'caution' | 'blocker';
+export type WorkloadProfile = 'idle' | 'container-build' | 'gaming-shader' | 'nousb-toram';
 
 export interface ProjectedAnchor {
   id: string;
@@ -234,6 +235,7 @@ export class MotherboardSceneEngine {
   private selectedId = 'cpu';
   private hoveredId: string | null = null;
   private componentAlerts: Record<string, HardwareAlertLevel> = {};
+  private workloadProfile: WorkloadProfile = 'idle';
   private cameraGoalPos: THREE.Vector3 | null = null;
   private cameraGoalTarget: THREE.Vector3 | null = null;
 
@@ -1053,8 +1055,16 @@ export class MotherboardSceneEngine {
       this.busShaderMat.uniforms.uTime.value = elapsed;
     }
     if (!this.signalPulses) return;
-    const speed = this.signalBoost ? 0.95 : 0.42;
-    const scaleVal = this.signalBoost ? 1.45 : 1;
+    const speedMult =
+      this.workloadProfile === 'gaming-shader'
+        ? 1.45
+        : this.workloadProfile === 'container-build'
+          ? 1.15
+          : this.workloadProfile === 'nousb-toram'
+            ? 1.25
+            : 0.42;
+    const speed = this.signalBoost ? Math.max(0.95, speedMult) : speedMult;
+    const scaleVal = this.signalBoost || this.workloadProfile !== 'idle' ? 1.35 : 1;
     SCRATCH_SCALE.set(scaleVal, scaleVal, scaleVal);
     let idx = 0;
     for (let c = 0; c < this.signalCurves.length; c++) {
@@ -1126,8 +1136,20 @@ export class MotherboardSceneEngine {
           mat.emissiveIntensity = this.blueprintMode ? 0.5 : 0.25;
         } else {
           const isBusActive = id === 'bus';
-          mat.emissive.setHex(isBusActive ? 0x1d4ed8 : 0x000000);
-          mat.emissiveIntensity = isBusActive ? (this.signalBoost ? 1.1 : 0.55) : 0;
+          const isThermalLoad =
+            id === 'vrm' &&
+            (this.workloadProfile === 'container-build' || this.workloadProfile === 'gaming-shader');
+          const isRamBurst = id === 'ram' && this.workloadProfile === 'nousb-toram';
+          if (isThermalLoad) {
+            mat.emissive.setHex(0xd97706);
+            mat.emissiveIntensity = this.workloadProfile === 'gaming-shader' ? 0.48 : 0.32;
+          } else if (isRamBurst) {
+            mat.emissive.setHex(0x10b981);
+            mat.emissiveIntensity = 0.38;
+          } else {
+            mat.emissive.setHex(isBusActive ? 0x1d4ed8 : 0x000000);
+            mat.emissiveIntensity = isBusActive ? (this.signalBoost ? 1.1 : 0.55) : 0;
+          }
         }
       }
     });
@@ -1139,6 +1161,23 @@ export class MotherboardSceneEngine {
 
   public setComponentAlerts(alerts: Record<string, HardwareAlertLevel>) {
     this.componentAlerts = alerts;
+    this.applyComponentHighlight();
+    if (this.isSoftwareGl || this.prefersReducedMotion) this.requestRender();
+  }
+
+  public setWorkloadProfile(profile: WorkloadProfile) {
+    this.workloadProfile = profile;
+    if (this.busShaderMat) {
+      const boostVal =
+        profile === 'gaming-shader'
+          ? 1.2
+          : profile === 'container-build'
+            ? 0.9
+            : profile === 'nousb-toram'
+              ? 0.85
+              : 0;
+      this.busShaderMat.uniforms.uBoost.value = this.signalBoost ? 1.2 : boostVal;
+    }
     this.applyComponentHighlight();
     if (this.isSoftwareGl || this.prefersReducedMotion) this.requestRender();
   }
@@ -1455,7 +1494,15 @@ export class MotherboardSceneEngine {
         this.boardRoot.rotation.x = this.parallaxCurrent.x;
         this.boardRoot.rotation.y = this.parallaxCurrent.y;
         this.updateSignalPulses(this.elapsedTime);
-        const fanSpeed = this.signalBoost ? 5.6 : 3.4;
+        const baseFan =
+          this.workloadProfile === 'gaming-shader'
+            ? 7.8
+            : this.workloadProfile === 'container-build'
+              ? 5.4
+              : this.workloadProfile === 'nousb-toram'
+                ? 4.2
+                : 2.6;
+        const fanSpeed = this.signalBoost ? Math.max(baseFan, 5.6) : baseFan;
         for (const rotor of this.fanRotors) {
           rotor.rotation.z -= delta * fanSpeed;
         }

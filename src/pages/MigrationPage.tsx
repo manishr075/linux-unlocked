@@ -212,7 +212,7 @@ export const MigrationPage: React.FC = () => {
       {/* Header */}
       <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#27272A] pb-6">
         <div className="space-y-2">
-          <p className="text-xs font-mono text-[#71717A]">
+          <p className="text-xs font-mono text-[#8F8F99]">
             8-Step Migration Planner · Saved Locally
           </p>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
@@ -734,7 +734,7 @@ export const MigrationPage: React.FC = () => {
                       onChange={(e) => setLinuxAllocGb(Number(e.target.value))}
                       className="w-full accent-[#3B82F6] h-1.5 bg-[#18181B] rounded-lg cursor-pointer"
                     />
-                    <span className="text-[11px] text-[#71717A] whitespace-nowrap tabular-nums">
+                    <span className="text-[11px] text-[#8F8F99] whitespace-nowrap tabular-nums">
                       {plan.currentOs}: {partitionPlan.remainingSourceGb} GiB
                     </span>
                   </div>
@@ -771,7 +771,7 @@ export const MigrationPage: React.FC = () => {
                 <div className="overflow-x-auto rounded-md border border-[#27272A] bg-[#101012]">
                   <table className="w-full text-left border-collapse text-[11px] font-mono">
                     <thead>
-                      <tr className="border-b border-[#27272A] text-[#71717A] bg-[#0C0C0F]">
+                      <tr className="border-b border-[#27272A] text-[#8F8F99] bg-[#0C0C0F]">
                         <th className="py-2 px-3 font-medium">Partition</th>
                         <th className="py-2 px-3 font-medium">Role / Mount</th>
                         <th className="py-2 px-3 font-medium">Size</th>
@@ -955,7 +955,7 @@ export const MigrationPage: React.FC = () => {
 
               {/* Markdown Preview */}
               <div className="space-y-2">
-                <div className="text-xs font-mono uppercase text-[#71717A]">
+                <div className="text-xs font-mono uppercase text-[#8F8F99]">
                   Exportable Markdown Checklist Preview
                 </div>
                 <pre className="p-4 rounded-lg bg-[#09090B] border border-[#27272A] text-xs font-mono text-[#FAFAFA] overflow-x-auto whitespace-pre-wrap leading-relaxed">
@@ -976,7 +976,7 @@ export const MigrationPage: React.FC = () => {
               <ArrowLeft className="w-3.5 h-3.5" />
               Previous Step
             </button>
-            <span className="text-xs font-mono text-[#71717A]">
+            <span className="text-xs font-mono text-[#8F8F99]">
               Step {plan.currentStep} of 8
             </span>
             <button
@@ -1001,29 +1001,29 @@ export const MigrationPage: React.FC = () => {
 
             <dl className="space-y-2.5 text-xs">
               <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A]">Current OS</dt>
+                <dt className="text-[#8F8F99]">Current OS</dt>
                 <dd className="text-[#FAFAFA] font-medium text-right">{plan.currentOs}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A]">Workflow</dt>
+                <dt className="text-[#8F8F99]">Workflow</dt>
                 <dd className="text-[#FAFAFA] font-medium text-right">{plan.primaryWorkflow}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A]">Hardware</dt>
+                <dt className="text-[#8F8F99]">Hardware</dt>
                 <dd className="text-[#FAFAFA] text-right">
                   {plan.hardwareFormFactor} · {plan.gpuVendor}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A]">Wi-Fi</dt>
+                <dt className="text-[#8F8F99]">Wi-Fi</dt>
                 <dd className="text-[#FAFAFA] text-right">{plan.wifiChipset}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A]">Target Distro</dt>
+                <dt className="text-[#8F8F99]">Target Distro</dt>
                 <dd className="text-[#60A5FA] font-semibold text-right">{selectedDistro.name}</dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#71717A]">Install Path</dt>
+                <dt className="text-[#8F8F99]">Install Path</dt>
                 <dd className="text-[#FAFAFA] text-right">{plan.installMethod}</dd>
               </div>
             </dl>

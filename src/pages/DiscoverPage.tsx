@@ -54,7 +54,7 @@ export const DiscoverPage: React.FC = () => {
       {/* Page Header & Overall Progress */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#27272A]">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-mono text-[#71717A]">
+          <div className="text-xs font-mono text-[#8F8F99]">
             Discover Linux · 12 Structured Modules
           </div>
           <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
@@ -86,7 +86,7 @@ export const DiscoverPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Sidebar Module Index */}
         <aside className="lg:col-span-4 rounded-lg border border-[#27272A] bg-[#101012] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#27272A] bg-[#0C0C0F] text-xs font-mono text-[#71717A]">
+          <div className="px-4 py-3 border-b border-[#27272A] bg-[#0C0C0F] text-xs font-mono text-[#8F8F99]">
             Curriculum Index (12 Modules)
           </div>
           <nav aria-label="Discover Linux modules" className="divide-y divide-[#27272A]">
@@ -105,7 +105,7 @@ export const DiscoverPage: React.FC = () => {
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`font-mono text-xs tabular-nums shrink-0 ${
-                        active ? 'text-[#60A5FA]' : 'text-[#71717A]'
+                        active ? 'text-[#60A5FA]' : 'text-[#8F8F99]'
                       }`}
                     >
                       {String(item.number).padStart(2, '0')}
@@ -137,7 +137,7 @@ export const DiscoverPage: React.FC = () => {
           <SpotlightCard className="rounded-lg border border-[#27272A] bg-[#101012] p-6 sm:p-8 space-y-6">
             {/* Module Top Metadata + Depth Switcher */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#27272A]">
-              <div className="text-xs font-mono text-[#71717A]">
+              <div className="text-xs font-mono text-[#8F8F99]">
                 Module {String(mod.number).padStart(2, '0')} of 12 · {mod.readMinutes} min read
               </div>
               <DepthSwitcher value={depth} onChange={setPreferredDepth} />
@@ -180,7 +180,7 @@ export const DiscoverPage: React.FC = () => {
               <div className="rounded-lg border border-[#27272A] bg-[#09090B] overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-[#27272A] flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
                   <span>{depthContent.codeExample.title}</span>
-                  <span className="text-[#71717A]">{depthContent.codeExample.language}</span>
+                  <span className="text-[#8F8F99]">{depthContent.codeExample.language}</span>
                 </div>
                 <pre className="p-4 text-xs font-mono text-[#60A5FA] overflow-x-auto leading-relaxed">
                   {depthContent.codeExample.snippet}
@@ -259,7 +259,7 @@ export const DiscoverPage: React.FC = () => {
             {/* Upstream Sources & Related Topics */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#27272A] text-xs">
               <div className="space-y-2">
-                <h3 className="font-mono text-[#71717A]">Upstream Sources</h3>
+                <h3 className="font-mono text-[#8F8F99]">Upstream Sources</h3>
                 <ul className="space-y-1.5">
                   {mod.sourceIds.map((sid) => {
                     const src = SOURCE_BY_ID[sid];
@@ -282,7 +282,7 @@ export const DiscoverPage: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <h3 className="font-mono text-[#71717A]">Related Modules</h3>
+                <h3 className="font-mono text-[#8F8F99]">Related Modules</h3>
                 <div className="flex flex-wrap gap-2">
                   {mod.relatedIds.map((rid) => {
                     const rel = DISCOVER_MODULES.find((m) => m.id === rid);

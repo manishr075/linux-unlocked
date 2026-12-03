@@ -155,7 +155,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             }}
             placeholder="Search lessons, Linux Atlas, distros, commands, hardware, or migration..."
             aria-label="Search across all 6 Linux Unlocked domains"
-            className="w-full bg-transparent text-sm text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
+            className="w-full bg-transparent text-sm text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none"
           />
           <button
             type="button"
@@ -170,7 +170,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         <div className="max-h-[65vh] overflow-y-auto p-4 space-y-5">
           {!query.trim() ? (
             <div className="space-y-4">
-              <p className="text-xs font-mono text-[#71717A]">
+              <p className="text-xs font-mono text-[#8F8F99]">
                 Search across Discover, Linux Atlas, Distributions, Terminal, Compatibility & Migration
               </p>
               <div className="flex flex-wrap gap-2">
@@ -193,14 +193,14 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           ) : domainsWithHits.length === 0 ? (
             <div className="py-10 text-center space-y-2">
               <p className="text-sm text-[#FAFAFA]">No results found for “{query}”.</p>
-              <p className="text-xs text-[#71717A]">
+              <p className="text-xs text-[#8F8F99]">
                 Try terms like kernel, Wayland, Fedora, NVIDIA, BitLocker, grep, or Flatpak.
               </p>
             </div>
           ) : (
             domainsWithHits.map((domain) => (
               <div key={domain} className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-[#71717A] px-1">
+                <div className="flex items-center justify-between text-xs font-mono text-[#8F8F99] px-1">
                   <span>{domain}</span>
                   <span className="tabular-nums">{grouped[domain].length}</span>
                 </div>
@@ -232,7 +232,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         </div>
                         <ArrowRight
                           className={`w-4 h-4 shrink-0 ${
-                            isFocused ? 'text-[#60A5FA]' : 'text-[#71717A] group-hover:text-[#60A5FA]'
+                            isFocused ? 'text-[#60A5FA]' : 'text-[#8F8F99] group-hover:text-[#60A5FA]'
                           }`}
                         />
                       </button>
@@ -244,7 +244,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           )}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-[#27272A] bg-[#0C0C0F] flex items-center justify-between text-[11px] font-mono text-[#71717A]">
+        <div className="px-4 py-2.5 border-t border-[#27272A] bg-[#0C0C0F] flex items-center justify-between text-[11px] font-mono text-[#8F8F99]">
           <span>↑/↓ navigate · Enter open · Esc close</span>
           <span>6 indexed domains · Lazy Fuse.js</span>
         </div>

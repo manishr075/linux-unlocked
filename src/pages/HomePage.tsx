@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { m } from 'motion/react';
 import {
   ArrowRight,
@@ -172,6 +172,9 @@ const HARDWARE_WALKTHROUGH_BEATS = [
 
 export const HomePage: React.FC = () => {
   const { runCommand, cwd, vfs, terminalHistory, updateDesktopPrefs } = useAppStore();
+  const [searchParams] = useSearchParams();
+  const initialComponentParam = searchParams.get('component');
+  const initialDriverParam = searchParams.get('driver');
   const [activeLayerIdx, setActiveLayerIdx] = useState(0);
   const [tracing, setTracing] = useState(false);
   const [tracedHwId, setTracedHwId] = useState<string | null>(null);
@@ -337,7 +340,7 @@ export const HomePage: React.FC = () => {
       <section aria-labelledby="hero-heading" className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
           <div className="lg:col-span-8 space-y-4">
-            <p className="text-xs font-mono text-[#71717A] tracking-wide">
+            <p className="text-xs font-mono text-[#8F8F99] tracking-wide">
               Systems architecture · 3D hardware · interactive browser sandbox
             </p>
 
@@ -397,6 +400,8 @@ export const HomePage: React.FC = () => {
               externalExplodeAmount={walkthroughExplode}
               externalBlueprint={walkthroughBlueprint}
               externalFocusCamera={walkthroughFocusCam}
+              initialComponent={initialComponentParam}
+              initialDriverPreset={initialDriverParam}
               onUserInteract={() => {
                 setAutoTourActive(false);
                 setScrollTourPaused(true);
@@ -487,7 +492,7 @@ export const HomePage: React.FC = () => {
         <section aria-labelledby="love-linux-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-mono text-[#71717A]">Why Switch to Linux</p>
+              <p className="text-xs font-mono text-[#8F8F99]">Why Switch to Linux</p>
               <h2 id="love-linux-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 A computer that waits on you — not the other way around
               </h2>
@@ -506,7 +511,7 @@ export const HomePage: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                   <span className="text-[#A1A1AA]">Interchangeable Desktop Looks</span>
-                  <span className="text-[#71717A]">{activeLookSpec.distro}</span>
+                  <span className="text-[#8F8F99]">{activeLookSpec.distro}</span>
                 </div>
                 <h3 className="text-xl font-semibold text-[#FAFAFA]">
                   Choose how your OS feels — from familiar to futuristic
@@ -607,7 +612,7 @@ export const HomePage: React.FC = () => {
                     <LockOpen className="w-3.5 h-3.5 text-[#34D399]" />
                     Zero Telemetry &amp; Forced Reboots
                   </span>
-                  <span className="text-[#71717A]">Ownership</span>
+                  <span className="text-[#8F8F99]">Ownership</span>
                 </div>
                 <h3 className="text-lg font-semibold text-[#FAFAFA]">
                   Updates apply cleanly while you keep working
@@ -624,7 +629,7 @@ export const HomePage: React.FC = () => {
                     <PackageCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
                     Signed Software Repositories
                   </span>
-                  <span className="text-[#71717A]">Flathub · APT · DNF</span>
+                  <span className="text-[#8F8F99]">Flathub · APT · DNF</span>
                 </div>
                 <h3 className="text-lg font-semibold text-[#FAFAFA]">
                   Install apps without hunting sketchy web installers
@@ -651,14 +656,14 @@ export const HomePage: React.FC = () => {
                   </p>
                 </div>
                 <div className="relative w-full lg:w-80 shrink-0">
-                  <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-[#8F8F99] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="search"
                     value={translatorQuery}
                     onChange={(e) => setTranslatorQuery(e.target.value)}
                     placeholder="Try Task Manager, Excel, Photoshop, Disk..."
                     aria-label="Translate Windows or macOS app to Linux equivalent"
-                    className="w-full pl-8 pr-3 py-2 text-xs rounded-md bg-[#09090B] border border-[#27272A] focus:border-[#3B82F6] focus:outline-none text-[#FAFAFA] placeholder-[#71717A]"
+                    className="w-full pl-8 pr-3 py-2 text-xs rounded-md bg-[#09090B] border border-[#27272A] focus:border-[#3B82F6] focus:outline-none text-[#FAFAFA] placeholder-[#8F8F99]"
                   />
                 </div>
               </div>
@@ -687,7 +692,7 @@ export const HomePage: React.FC = () => {
               <div className="overflow-x-auto rounded-md border border-[#27272A] bg-[#09090B]">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#27272A] font-mono text-[11px] text-[#71717A] bg-[#0C0C0F]">
+                    <tr className="border-b border-[#27272A] font-mono text-[11px] text-[#8F8F99] bg-[#0C0C0F]">
                       <th className="py-2.5 px-4 font-medium">Windows / macOS</th>
                       <th className="py-2.5 px-4 font-medium">Linux Equivalent</th>
                       <th className="py-2.5 px-4 font-medium">Status</th>
@@ -722,7 +727,7 @@ export const HomePage: React.FC = () => {
                         <td className="py-3 px-4 font-medium text-[#FAFAFA] whitespace-nowrap">{item.legacyApp}</td>
                         <td className="py-3 px-4 text-[#A1A1AA]">
                           <div className="text-[#D4D4D8]">{item.linuxEquivalent}</div>
-                          <div className="text-[11px] text-[#71717A] mt-0.5">{item.note}</div>
+                          <div className="text-[11px] text-[#8F8F99] mt-0.5">{item.note}</div>
                         </td>
                         <td className="py-3 px-4 font-mono whitespace-nowrap">
                           <span
@@ -765,7 +770,7 @@ export const HomePage: React.FC = () => {
         <section aria-labelledby="stack-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-mono text-[#71717A]">Kernel &amp; User Space Stack</p>
+              <p className="text-xs font-mono text-[#8F8F99]">Kernel &amp; User Space Stack</p>
               <h2 id="stack-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 Interactive 7-layer stack: trace open() from Ring 3 to NVMe DMA
               </h2>
@@ -811,7 +816,7 @@ export const HomePage: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-xs text-[#71717A] tabular-nums w-5 shrink-0">
+                      <span className="font-mono text-xs text-[#8F8F99] tabular-nums w-5 shrink-0">
                         L{layer.level}
                       </span>
                       <span className="text-sm font-medium text-[#FAFAFA] truncate">{layer.name}</span>
@@ -826,7 +831,7 @@ export const HomePage: React.FC = () => {
 
             <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
               <div className="space-y-4">
-                <div className="flex items-center justify-between text-xs font-mono text-[#71717A]">
+                <div className="flex items-center justify-between text-xs font-mono text-[#8F8F99]">
                   <span>Layer {activeLayer.level} of 7</span>
                   <span className="text-[#60A5FA]">{activeLayer.space}</span>
                 </div>
@@ -844,7 +849,7 @@ export const HomePage: React.FC = () => {
               </div>
 
               <div className="pt-4 border-t border-[#27272A] space-y-1.5">
-                <div className="text-[11px] font-mono text-[#71717A]">Inspect this layer on Linux</div>
+                <div className="text-[11px] font-mono text-[#8F8F99]">Inspect this layer on Linux</div>
                 <pre className="rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 text-xs font-mono text-[#60A5FA] overflow-x-auto">
                   $ {activeLayer.command}
                 </pre>
@@ -858,7 +863,7 @@ export const HomePage: React.FC = () => {
       <RevealBlock>
         <section aria-labelledby="ecosystem-heading" className="space-y-5 pt-12 border-t border-[#27272A]">
           <div className="space-y-1.5">
-            <p className="text-xs font-mono text-[#71717A]">Ecosystem Architecture</p>
+            <p className="text-xs font-mono text-[#8F8F99]">Ecosystem Architecture</p>
             <h2 id="ecosystem-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
               How the pieces of the Linux ecosystem fit together
             </h2>
@@ -867,7 +872,7 @@ export const HomePage: React.FC = () => {
           <div className="overflow-x-auto rounded-lg border border-[#27272A] bg-[#101012]">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#27272A] text-xs font-mono text-[#71717A] bg-[#0C0C0F]">
+                <tr className="border-b border-[#27272A] text-xs font-mono text-[#8F8F99] bg-[#0C0C0F]">
                   <th className="py-3.5 px-5 font-medium">Layer</th>
                   <th className="py-3.5 px-5 font-medium">Responsibility</th>
                   <th className="py-3.5 px-5 font-medium">Key Examples</th>
@@ -901,7 +906,7 @@ export const HomePage: React.FC = () => {
         <section aria-labelledby="sandbox-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-[#27272A]">
           <SpotlightCard className="lg:col-span-5 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-6">
             <div className="space-y-3">
-              <p className="text-xs font-mono text-[#71717A]">Browser Desktop Simulator</p>
+              <p className="text-xs font-mono text-[#8F8F99]">Browser Desktop Simulator</p>
               <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-[#FAFAFA]">
                 Experience a Linux desktop without installing anything
               </h2>
@@ -912,7 +917,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="rounded-lg border border-[#27272A] bg-[#09090B] p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#71717A] border-b border-[#27272A] pb-2">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#8F8F99] border-b border-[#27272A] pb-2">
                 <span>Linux Unlocked Desktop Demo</span>
                 <span>6 Interactive Apps</span>
               </div>
@@ -938,7 +943,7 @@ export const HomePage: React.FC = () => {
           <SpotlightCard className="lg:col-span-7 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-mono text-[#71717A]">Live Safe Terminal Preview</p>
+                <p className="text-xs font-mono text-[#8F8F99]">Live Safe Terminal Preview</p>
                 <h2 className="font-display font-semibold text-2xl text-[#FAFAFA] mt-1">
                   Try real Linux commands right now
                 </h2>
@@ -1000,7 +1005,7 @@ export const HomePage: React.FC = () => {
                   spellCheck={false}
                   placeholder="Try fastfetch, cat /etc/os-release | grep NAME, or Tab..."
                   aria-label="Run a safe command in the mini terminal"
-                  className="w-full bg-transparent font-mono text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none"
+                  className="w-full bg-transparent font-mono text-xs text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none"
                 />
               </div>
               <button
@@ -1019,7 +1024,7 @@ export const HomePage: React.FC = () => {
         <section aria-labelledby="distro-matcher-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-mono text-[#71717A]">Choose Without Guesswork</p>
+              <p className="text-xs font-mono text-[#8F8F99]">Choose Without Guesswork</p>
               <h2 id="distro-matcher-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 Quick distribution matcher by goal
               </h2>
@@ -1076,7 +1081,7 @@ export const HomePage: React.FC = () => {
                       <div>
                         <h3 className="text-base font-semibold text-[#FAFAFA]">{distro.name}</h3>
                         <p className="text-xs text-[#A1A1AA] mt-0.5">{distro.tagline}</p>
-                        <p className="text-[11px] font-mono text-[#71717A] mt-2">
+                        <p className="text-[11px] font-mono text-[#8F8F99] mt-2">
                           {distro.difficulty} · {distro.packageManager}
                         </p>
                       </div>
@@ -1100,7 +1105,7 @@ export const HomePage: React.FC = () => {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-[#27272A]">
           <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2">
-              <p className="text-xs font-mono text-[#71717A]">Honest Hardware &amp; App Evidence</p>
+              <p className="text-xs font-mono text-[#8F8F99]">Honest Hardware &amp; App Evidence</p>
               <h2 className="font-display font-semibold text-2xl text-[#FAFAFA]">
                 Verify compatibility before you switch
               </h2>
@@ -1147,7 +1152,7 @@ export const HomePage: React.FC = () => {
 
           <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
             <div className="space-y-2">
-              <p className="text-xs font-mono text-[#71717A]">Backup-First Switching</p>
+              <p className="text-xs font-mono text-[#8F8F99]">Backup-First Switching</p>
               <h2 className="font-display font-semibold text-2xl text-[#FAFAFA]">
                 Four safe stages to migrate with confidence
               </h2>
@@ -1191,7 +1196,7 @@ export const HomePage: React.FC = () => {
         <section aria-labelledby="atlas-preview-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <p className="text-xs font-mono text-[#71717A]">Structured Knowledge Library</p>
+              <p className="text-xs font-mono text-[#8F8F99]">Structured Knowledge Library</p>
               <h2 id="atlas-preview-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
                 Explore the Linux Atlas across 14 technical domains
               </h2>
@@ -1215,7 +1220,7 @@ export const HomePage: React.FC = () => {
                   className="group p-5 h-full flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
-                    <div className="text-xs font-mono text-[#71717A]">
+                    <div className="text-xs font-mono text-[#8F8F99]">
                       {article.category} · {article.readMinutes} min
                     </div>
                     <h3 className="text-base font-semibold text-[#FAFAFA] group-hover:text-white transition-colors">
@@ -1237,7 +1242,7 @@ export const HomePage: React.FC = () => {
       <RevealBlock>
         <section className="pt-12 border-t border-[#27272A] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-mono text-[#71717A]">Self-paced documentation &amp; labs</p>
+            <p className="text-xs font-mono text-[#8F8F99]">Self-paced documentation &amp; labs</p>
             <h2 className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
               Ready to inspect how the machine really works?
             </h2>

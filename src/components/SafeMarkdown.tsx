@@ -71,7 +71,7 @@ const CodeFence: React.FC<{ lang: string; code: string }> = ({ lang, code }) => 
 
   return (
     <div className="my-2 rounded-lg border border-[#27272A] bg-[#09090B] overflow-hidden">
-      <div className="px-3 py-1.5 border-b border-[#27272A] flex items-center justify-between text-[11px] font-mono text-[#71717A]">
+      <div className="px-3 py-1.5 border-b border-[#27272A] flex items-center justify-between text-[11px] font-mono text-[#8F8F99]">
         <span>{lang || 'shell'}</span>
         <button
           type="button"

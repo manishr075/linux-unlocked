@@ -60,33 +60,48 @@ export const QuickAiExplainButton: React.FC<{
     key: string;
     loading: boolean;
     answer: string | null;
+    model: string | null;
     error: string | null;
-  }>({ key: targetKey, loading: false, answer: null, error: null });
+  }>({ key: targetKey, loading: false, answer: null, model: null, error: null });
 
   const isCurrent = explainState.key === targetKey;
   const loading = isCurrent && explainState.loading;
   const answer = isCurrent ? explainState.answer : null;
+  const modelLabel = isCurrent ? explainState.model : null;
   const error = isCurrent ? explainState.error : null;
 
   const handleExplain = async () => {
     const reqKey = targetKey;
-    setExplainState({ key: reqKey, loading: true, answer: null, error: null });
+    setExplainState({ key: reqKey, loading: true, answer: null, model: null, error: null });
     try {
-      const { text } = await postJsonOrSse(
+      const { text, model } = await postJsonOrSse(
         '/api/ai/explain',
         { topic, depth },
         {
-          onDelta: (accumulated) => {
-            setExplainState({ key: reqKey, loading: false, answer: accumulated, error: null });
+          onDelta: (accumulated, meta) => {
+            setExplainState({
+              key: reqKey,
+              loading: false,
+              answer: accumulated,
+              model: meta?.model ?? null,
+              error: null,
+            });
           },
         },
       );
-      setExplainState({ key: reqKey, loading: false, answer: text, error: null });
+      setExplainState({
+        key: reqKey,
+        loading: false,
+        answer: text,
+        model: model ?? null,
+        error: null,
+      });
     } catch (err) {
       setExplainState({
         key: reqKey,
         loading: false,
         answer: null,
+        model: null,
         error: err instanceof Error ? err.message : 'Unable to reach quick explainer.',
       });
     }
@@ -106,7 +121,11 @@ export const QuickAiExplainButton: React.FC<{
       {answer && (
         <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#3F3F46] text-xs text-[#FAFAFA] leading-relaxed">
           <div className="font-mono text-[10px] text-[#60A5FA] mb-1.5">
-            Fast Explainer · gemini-3.1-flash-lite
+            {modelLabel
+              ? modelLabel.includes('Offline')
+                ? `${modelLabel} · Local Reference`
+                : `Fast Explainer · ${modelLabel}`
+              : 'Fast Explainer · gemini-3.1-flash-lite'}
           </div>
           <SafeMarkdown content={answer} />
         </div>
@@ -314,36 +333,72 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
   };
 
   const spec = diagramMap[type];
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const clampedIdx = Math.min(selectedIdx, spec.nodes.length - 1);
+  const activeNode = spec.nodes[clampedIdx];
 
   return (
-    <figure className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 sm:p-5">
-      <div className="space-y-2.5">
-        {spec.nodes.map((node, idx) => (
-          <m.div
-            key={node.label}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.28, delay: idx * 0.05 }}
-            className="flex items-stretch gap-3 group"
-          >
-            <div className="flex flex-col items-center w-6 shrink-0 pt-2">
-              <span
-                className="w-2.5 h-2.5 rounded-sm shrink-0 transition-transform duration-200 group-hover:scale-125"
-                style={{ backgroundColor: node.accent }}
-                aria-hidden="true"
-              />
-              {idx < spec.nodes.length - 1 && (
-                <span className="w-px flex-1 bg-[#27272A] mt-1.5" aria-hidden="true" />
-              )}
-            </div>
-            <div className="flex-1 rounded-md border border-[#27272A] group-hover:border-[#3F3F46] bg-[#101012] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors">
-              <span className="text-sm font-medium text-[#FAFAFA]">{node.label}</span>
-              <span className="text-xs font-mono text-[#A1A1AA]">{node.sub}</span>
-            </div>
-          </m.div>
-        ))}
+    <figure className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 sm:p-5 space-y-3" data-testid="discover-diagram">
+      <div className="space-y-2.5" role="listbox" aria-label="Interactive architecture diagram layers">
+        {spec.nodes.map((node, idx) => {
+          const active = idx === clampedIdx;
+          return (
+            <m.button
+              key={node.label}
+              type="button"
+              role="option"
+              aria-selected={active}
+              onClick={() => setSelectedIdx(idx)}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.28, delay: idx * 0.05 }}
+              className="w-full text-left flex items-stretch gap-3 group"
+            >
+              <div className="flex flex-col items-center w-6 shrink-0 pt-2">
+                <span
+                  className={`w-2.5 h-2.5 rounded-sm shrink-0 transition-transform duration-200 ${
+                    active ? 'scale-125 ring-2 ring-[#FAFAFA]/40' : 'group-hover:scale-125'
+                  }`}
+                  style={{ backgroundColor: node.accent }}
+                  aria-hidden="true"
+                />
+                {idx < spec.nodes.length - 1 && (
+                  <span className="w-px flex-1 bg-[#27272A] mt-1.5" aria-hidden="true" />
+                )}
+              </div>
+              <div
+                className={`flex-1 rounded-md border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors ${
+                  active
+                    ? 'border-[#3B82F6] bg-[#18181B]'
+                    : 'border-[#27272A] group-hover:border-[#3F3F46] bg-[#101012]'
+                }`}
+              >
+                <span className="text-sm font-medium text-[#FAFAFA]">{node.label}</span>
+                <span className="text-xs font-mono text-[#A1A1AA]">{node.sub}</span>
+              </div>
+            </m.button>
+          );
+        })}
       </div>
-      <figcaption className="mt-3 text-xs font-mono text-[#71717A]">{spec.caption}</figcaption>
+
+      {activeNode && (
+        <div
+          data-testid="discover-diagram-detail"
+          className="rounded-md border border-[#27272A] bg-[#101012] px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+        >
+          <div>
+            <span className="font-mono text-[#60A5FA] mr-2">
+              Layer {clampedIdx + 1}/{spec.nodes.length}:
+            </span>
+            <span className="text-[#FAFAFA] font-medium">{activeNode.label}</span>
+          </div>
+          <code className="font-mono text-[11px] text-[#34D399]">{activeNode.sub}</code>
+        </div>
+      )}
+
+      <figcaption className="text-xs font-mono text-[#8F8F99]">
+        {spec.caption} · Click any tier above to inspect
+      </figcaption>
     </figure>
   );
 };
