@@ -342,6 +342,12 @@ async function main() {
       inspectTab?.click();
       const fastfetchBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'fastfetch');
       fastfetchBtn?.click();
+      const probeBrowserBtn = document.querySelector('[data-testid="run-browser-probe-btn"]');
+      probeBrowserBtn?.click();
+      const expandGraphicsBtn = document.querySelector('[data-testid="toggle-all-graphics-btn"]');
+      expandGraphicsBtn?.click();
+      await new Promise(r => setTimeout(r, 250));
+      const probeResultsText = document.querySelector('[data-testid="browser-probe-results"]')?.textContent || '';
       const graphicsLabText = document.querySelector('[data-testid="graphics-lab-panel"]')?.textContent || '';
       const beatCount = document.querySelectorAll('[data-beat-idx]').length;
       const blueprintBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Blueprint'));
@@ -368,7 +374,11 @@ async function main() {
         inlineCliOk: inlineCliText.includes('lscpu'),
         driverSelectedId,
         syscallTabOk: syscallText.includes('Trace open()'),
-        hasGraphicsLab: graphicsLabText.includes('PlayCanvas') && graphicsLabText.includes('Lenis'),
+        hasGraphicsLab:
+          graphicsLabText.includes('PlayCanvas') &&
+          graphicsLabText.includes('Unicorn Studio') &&
+          graphicsLabText.includes('WebXR'),
+        hasBrowserProbe: probeResultsText.includes('sum=1250025000') && probeResultsText.includes('WebGPU'),
         bodyHasFastfetch: document.body.textContent.includes('Linux Unlocked Sandbox 2026'),
         beatCount,
         tourActiveText,
@@ -390,7 +400,8 @@ async function main() {
       !homeCheck.inlineCliOk ||
       homeCheck.driverSelectedId !== 'nvme' ||
       !homeCheck.syscallTabOk ||
-      !homeCheck.hasGraphicsLab
+      !homeCheck.hasGraphicsLab ||
+      !homeCheck.hasBrowserProbe
     ) {
       throw new Error(`Home Dev Mode 3D / shaders / physics / workbench check failed: ${JSON.stringify(homeCheck)}`);
     }

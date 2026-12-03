@@ -334,7 +334,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
 
             <h1
               id="hero-heading"
-              className="font-display font-bold text-3xl sm:text-5xl leading-[1.06] tracking-tight text-[#FAFAFA]"
+              className="kinetic-var font-display font-bold text-3xl sm:text-5xl leading-[1.06] tracking-tight text-[#FAFAFA]"
             >
               Silicon to Wayland.{' '}
               <span className="text-[#60A5FA]">Zero-abstraction observability.</span>
@@ -481,7 +481,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <p className="text-xs font-mono text-[#60A5FA]">0x02 // KERNEL &amp; USER SPACE SYSCALL TRACE</p>
-            <h2 id="stack-heading" className="font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+            <h2 id="stack-heading" className="scroll-driven-reveal font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
               Trace open() from Ring 3 userspace across NVMe DMA
             </h2>
           </div>

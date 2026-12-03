@@ -17,6 +17,8 @@ import {
   ShieldAlert,
   Terminal,
   View,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { HARDWARE_COMPONENTS, MACHINE_STACK_LAYERS } from '../data/hardware';
 import type {
@@ -27,6 +29,7 @@ import type {
   RenderLens,
   WorkloadProfile,
 } from '../engines/MotherboardScene';
+import { spatialAudio } from '../engines/spatialAudio';
 import { useAppStore } from '../store/AppStoreContext';
 import { detectWebGLCapability } from '../utils/webglProbe';
 import { SpotlightCard } from './MotionPrimitives';
@@ -241,6 +244,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   const [renderLens, setRenderLens] = useState<RenderLens>('studio');
   const [asciiEnabled, setAsciiEnabled] = useState(false);
   const [physicsCount, setPhysicsCount] = useState(0);
+  const [audioEnabled, setAudioEnabled] = useState(false);
   const [signalBoost, setSignalBoost] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [workloadProfile, setWorkloadProfile] = useState<WorkloadProfile>('idle');
@@ -388,7 +392,11 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
         if (cancelled || !canvasMountRef.current) return;
 
         instance = new mod.MotherboardSceneEngine(canvasMountRef.current, {
-          onSelectComponent: (id) => setSelectedId(id),
+          onSelectComponent: (id) => {
+            setSelectedId(id);
+            const comp = HARDWARE_COMPONENTS.find((c) => c.id === id);
+            if (comp) spatialAudio.playComponentPing(id, comp.anchor);
+          },
           onHoverComponent: (id) => setHoveredId(id),
           onContextLost: () => setWebglFailed(true),
           onPostRender: drawAsciiPass,
@@ -546,6 +554,8 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
     onUserInteract?.();
     setSelectedId(id);
     engineRef.current?.setSelectedComponent(id, focus);
+    const comp = HARDWARE_COMPONENTS.find((c) => c.id === id);
+    if (comp) spatialAudio.playComponentPing(id, comp.anchor);
   };
 
   const sandboxProbeCommand = COMPONENT_SANDBOX_PROBES[activeSpec.id] ?? 'lspci -nnk';
@@ -848,6 +858,26 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     <Activity className="w-3 h-3" />
                     Bus Pulse
                   </button>
+
+                  {spatialAudio.isSupported() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const active = spatialAudio.setEnabled(!audioEnabled);
+                        setAudioEnabled(active);
+                      }}
+                      aria-pressed={audioEnabled}
+                      title="Web Audio API 3D HRTF spatial cues on component clicks"
+                      className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md border transition-colors ${
+                        audioEnabled
+                          ? 'bg-[#3B82F6]/20 border-[#3B82F6] text-[#93C5FD]'
+                          : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      }`}
+                    >
+                      {audioEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                      {audioEnabled ? 'HRTF On' : 'HRTF'}
+                    </button>
+                  )}
                 </>
               )}
 
@@ -920,6 +950,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           onClick={() => {
                             onUserInteract?.();
                             engineRef.current?.dropCalibrationMass();
+                            spatialAudio.playMassDropImpact();
                           }}
                           data-testid="physics-drop-btn"
                           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono rounded-md bg-[#F59E0B]/15 border border-[#F59E0B]/60 text-[#FCD34D] hover:bg-[#F59E0B]/25 transition-colors whitespace-nowrap"

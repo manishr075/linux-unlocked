@@ -7,6 +7,10 @@ import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
 import { filterTranslatorEntries } from '../data/appTranslator';
 import { DEFAULT_FLATPAK_PERMISSIONS, resolveExeAdvice } from '../data/desktopApps';
 import { GRAPHICS_STACK_SPECS } from '../data/graphicsStack';
+import {
+  probeBrowserGraphicsCapabilities,
+  runInlineWasmSumBench,
+} from './browserProbe';
 import { calculatePartitionPlan, generateGrubLoopbackEntry } from './grubLoopback';
 import {
   generateOfflineMentorReply,
@@ -171,8 +175,8 @@ test('Desktop Simulator Flatpak permission defaults and Windows .exe interceptor
   assert.equal(adobeExe.verdict, 'Blocker Warning');
 });
 
-test('Web graphics & motion stack registry covers core engines and Linux GPU mappings', () => {
-  assert.equal(GRAPHICS_STACK_SPECS.length, 12);
+test('Web graphics & motion stack registry covers all 19 engines and Linux GPU mappings', async () => {
+  assert.equal(GRAPHICS_STACK_SPECS.length, 19);
   const names = GRAPHICS_STACK_SPECS.map((s) => s.name).join(' ');
   for (const required of [
     'Three.js',
@@ -187,8 +191,27 @@ test('Web graphics & motion stack registry covers core engines and Linux GPU map
     'PlayCanvas',
     'Babylon.js',
     'Spline',
+    'WebGPU',
+    'WebXR',
+    'Web Audio',
+    'WebAssembly',
+    'CSS Scroll-Driven',
+    'Variable Fonts',
+    'Unicorn Studio',
   ]) {
     assert.ok(names.includes(required), `Missing graphics stack entry: ${required}`);
   }
   assert.ok(GRAPHICS_STACK_SPECS.every((s) => s.linuxStackNote.length > 10));
+});
+
+test('Inline 68-byte WebAssembly benchmark & browser runtime capability probes execute cleanly', async () => {
+  const res = await runInlineWasmSumBench(100);
+  assert.equal(res.ok, true);
+  assert.equal(res.bytes, 68);
+  assert.equal(res.result, 5050);
+
+  const report = await probeBrowserGraphicsCapabilities();
+  assert.equal(report.wasmSupported, true);
+  assert.equal(typeof report.webgpuSupported, 'boolean');
+  assert.equal(typeof report.cssScrollDrivenSupported, 'boolean');
 });
