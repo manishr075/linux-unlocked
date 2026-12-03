@@ -17,7 +17,7 @@ import {
   Terminal,
   View,
 } from 'lucide-react';
-import { HARDWARE_COMPONENTS } from '../data/hardware';
+import { HARDWARE_COMPONENTS, MACHINE_STACK_LAYERS } from '../data/hardware';
 import type {
   CameraPreset,
   HardwareAlertLevel,
@@ -37,11 +37,21 @@ export interface MotherboardViewerProps {
   onUserInteract?: () => void;
 }
 
-type WorkbenchTab = 'inspect' | 'drivers' | 'boot';
+type WorkbenchTab = 'inspect' | 'syscall' | 'drivers' | 'boot';
 type GpuProfile = 'amd' | 'nvidia' | 'intel';
 type WifiProfile = 'intel-ax' | 'realtek-broadcom';
 type StorageProfile = 'ahci-nvme' | 'intel-vmd';
 type BootScenario = 'usb' | 'nousb-fat32' | 'fast-startup-lock';
+
+const SYSCALL_LAYER_TO_HW: Record<string, string> = {
+  apps: 'cpu',
+  processes: 'cpu',
+  kernel: 'bus',
+  drivers: 'bus',
+  storage: 'nvme',
+  memory: 'ram',
+  cpu: 'cpu',
+};
 
 const COMPONENT_SANDBOX_PROBES: Record<string, string> = {
   pcb: 'lspci -nnk | head -n 6',
@@ -150,6 +160,15 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   const [wifiProfile, setWifiProfile] = useState<WifiProfile>('intel-ax');
   const [storageProfile, setStorageProfile] = useState<StorageProfile>('ahci-nvme');
   const [bootScenario, setBootScenario] = useState<BootScenario>('nousb-fat32');
+  const [syscallIdx, setSyscallIdx] = useState(0);
+  const [tracingSyscall, setTracingSyscall] = useState(false);
+  const syscallTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (syscallTimerRef.current) window.clearInterval(syscallTimerRef.current);
+    };
+  }, []);
 
   const { askMentor, runCommand } = useAppStore();
 
@@ -160,6 +179,11 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   const exploded = displayedExplode > 0.05;
 
   const activeAlerts = useMemo((): Record<string, HardwareAlertLevel> => {
+    if (workbenchTab === 'syscall') {
+      const layer = MACHINE_STACK_LAYERS[syscallIdx];
+      const hw = layer ? SYSCALL_LAYER_TO_HW[layer.id] ?? 'cpu' : 'cpu';
+      return { [hw]: 'ok', bus: 'ok' };
+    }
     if (workbenchTab === 'drivers') {
       return {
         gpu: GPU_META[gpuProfile].status,
@@ -177,7 +201,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
       return { nvme: 'blocker', bus: 'caution' };
     }
     return {};
-  }, [workbenchTab, gpuProfile, wifiProfile, storageProfile, bootScenario]);
+  }, [workbenchTab, syscallIdx, gpuProfile, wifiProfile, storageProfile, bootScenario]);
 
   useEffect(() => {
     const mountEl = canvasMountRef.current;
@@ -249,7 +273,10 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
   useEffect(() => {
     engineRef.current?.setSignalBoost(
-      signalBoost || externalSignalActive || (workbenchTab === 'boot' && bootScenario !== 'fast-startup-lock'),
+      signalBoost ||
+        externalSignalActive ||
+        workbenchTab === 'syscall' ||
+        (workbenchTab === 'boot' && bootScenario !== 'fast-startup-lock'),
     );
   }, [signalBoost, externalSignalActive, workbenchTab, bootScenario]);
 
@@ -312,20 +339,40 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
     });
   };
 
+  const handleTraceSyscallIn3D = () => {
+    if (tracingSyscall) return;
+    setTracingSyscall(true);
+    setSyscallIdx(0);
+    handleSelectFromToolbar(SYSCALL_LAYER_TO_HW[MACHINE_STACK_LAYERS[0].id] ?? 'cpu', false);
+    let step = 0;
+    syscallTimerRef.current = window.setInterval(() => {
+      step += 1;
+      if (step >= MACHINE_STACK_LAYERS.length) {
+        if (syscallTimerRef.current) window.clearInterval(syscallTimerRef.current);
+        syscallTimerRef.current = null;
+        setTracingSyscall(false);
+      } else {
+        setSyscallIdx(step);
+        const hw = SYSCALL_LAYER_TO_HW[MACHINE_STACK_LAYERS[step].id] ?? 'cpu';
+        handleSelectFromToolbar(hw, false);
+      }
+    }, 480);
+  };
+
   return (
     <SpotlightCard className="rounded-lg border border-[#27272A] bg-[#101012] overflow-hidden shadow-2xl">
       {/* Main 3D Stage + Multi-Feature Telemetry Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
         {/* 3D Canvas Viewport */}
         <div
-          className="relative lg:col-span-7 min-h-[420px] sm:min-h-[520px] bg-[#09090B] border-b lg:border-b-0 lg:border-r border-[#27272A] overflow-hidden"
+          className="relative lg:col-span-7 min-h-[380px] sm:min-h-[450px] bg-[#09090B] border-b lg:border-b-0 lg:border-r border-[#27272A] overflow-hidden"
           data-testid="motherboard-3d-stage"
           data-exploded={exploded ? 'true' : 'false'}
           data-selected={displayedSelectedId}
         >
           {!useFallback2D ? (
             <>
-              <div ref={canvasMountRef} className="w-full h-full min-h-[420px] sm:min-h-[520px]" />
+              <div ref={canvasMountRef} className="w-full h-full min-h-[380px] sm:min-h-[450px]" />
 
               {!engineReady && (
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-[#71717A]">
@@ -377,7 +424,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
             </>
           ) : (
             /* Interactive 2D Isometric Hardware Schematic (WebGL Unavailable OR Battery-Saver Toggle) */
-            <div className="w-full h-full min-h-[420px] flex flex-col items-center justify-center p-6 cad-grid-bg">
+            <div className="w-full h-full min-h-[380px] sm:min-h-[450px] flex flex-col items-center justify-center p-6 cad-grid-bg">
               <svg
                 viewBox="0 0 460 320"
                 className="w-full max-w-md h-auto"
@@ -633,14 +680,15 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
           {/* Workbench Feature Switcher */}
           <div className="space-y-4">
             <div
-              className="grid grid-cols-3 gap-1 p-1 rounded-md bg-[#09090B] border border-[#27272A] text-[11px] font-mono"
+              className="grid grid-cols-4 gap-1 p-1 rounded-md bg-[#09090B] border border-[#27272A] text-[11px] font-mono"
               role="tablist"
               aria-label="3D Hardware Workbench Modes"
             >
               {(
                 [
-                  { id: 'inspect', label: 'Inspect + CLI', icon: Cpu },
-                  { id: 'drivers', label: 'Driver Risk', icon: ShieldAlert },
+                  { id: 'inspect', label: 'Inspect', icon: Cpu },
+                  { id: 'syscall', label: 'Syscall 7L', icon: Activity },
+                  { id: 'drivers', label: 'Drivers', icon: ShieldAlert },
                   { id: 'boot', label: 'Boot Path', icon: HardDrive },
                 ] as const
               ).map((tab) => {
@@ -654,24 +702,82 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     aria-selected={active}
                     onClick={() => {
                       setWorkbenchTab(tab.id);
-                      if (tab.id === 'boot') {
+                      if (tab.id === 'syscall') {
+                        const layer = MACHINE_STACK_LAYERS[syscallIdx];
+                        handleSelectFromToolbar(SYSCALL_LAYER_TO_HW[layer?.id ?? 'apps'] ?? 'cpu', true);
+                      } else if (tab.id === 'boot') {
                         handleSelectFromToolbar(bootScenario === 'usb' ? 'io' : 'nvme', true);
                       } else if (tab.id === 'drivers' && storageProfile === 'intel-vmd') {
                         handleSelectFromToolbar('nvme', true);
                       }
                     }}
-                    className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded transition-colors ${
+                    className={`inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded transition-colors ${
                       active
                         ? 'bg-[#18181B] text-[#FAFAFA] border border-[#3F3F46]'
                         : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                     }`}
                   >
-                    <Icon className="w-3 h-3 text-[#60A5FA]" aria-hidden="true" />
+                    <Icon className="w-3 h-3 text-[#60A5FA] shrink-0" aria-hidden="true" />
                     <span className="truncate">{tab.label}</span>
                   </button>
                 );
               })}
             </div>
+
+            {/* MODE 1B: Live 7-Layer Kernel Syscall Tracer inside 3D Workbench */}
+            {workbenchTab === 'syscall' && (
+              <div className="space-y-2.5" data-testid="workbench-syscall">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                  <span className="text-[#71717A]">Ring 3 → Ring 0 → NVMe DMA</span>
+                  <button
+                    type="button"
+                    onClick={handleTraceSyscallIn3D}
+                    disabled={tracingSyscall}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-60 text-white text-[11px] font-sans font-medium"
+                  >
+                    <Play className="w-3 h-3" />
+                    {tracingSyscall ? 'Tracing...' : 'Trace open()'}
+                  </button>
+                </div>
+
+                <div className="space-y-1 max-h-[205px] overflow-y-auto pr-0.5">
+                  {MACHINE_STACK_LAYERS.map((layer, idx) => {
+                    const active = idx === syscallIdx;
+                    return (
+                      <button
+                        key={layer.id}
+                        type="button"
+                        onClick={() => {
+                          setSyscallIdx(idx);
+                          handleSelectFromToolbar(SYSCALL_LAYER_TO_HW[layer.id] ?? 'cpu', true);
+                        }}
+                        className={`w-full text-left px-2.5 py-1.5 rounded border text-[11px] flex items-center justify-between gap-2 transition-colors ${
+                          active
+                            ? 'bg-[#10B981]/10 border-[#10B981] text-[#FAFAFA]'
+                            : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        }`}
+                      >
+                        <span className="font-mono truncate">
+                          L{layer.level} · {layer.name}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#60A5FA] shrink-0">
+                          {SYSCALL_LAYER_TO_HW[layer.id]?.toUpperCase()}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="rounded-md bg-[#09090B] border border-[#27272A] p-2.5 text-[11px] font-mono space-y-1">
+                  <div className="text-[#34D399]">
+                    {MACHINE_STACK_LAYERS[syscallIdx]?.traceEvent}
+                  </div>
+                  <div className="text-[#71717A] truncate">
+                    $ {MACHINE_STACK_LAYERS[syscallIdx]?.command}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* MODE 1: Inspect + Live Inline CLI Probe */}
             {workbenchTab === 'inspect' && (

@@ -239,14 +239,18 @@ async function main() {
       probeBtn?.click();
       await new Promise(r => setTimeout(r, 80));
       const inlineCliText = document.querySelector('[data-testid="workbench-inline-cli-output"]')?.textContent || '';
-      const driverTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Driver Risk'));
+      const driverTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Drivers'));
       driverTab?.click();
       await new Promise(r => setTimeout(r, 80));
       const vmdBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Intel VMD / RST RAID'));
       vmdBtn?.click();
       await new Promise(r => setTimeout(r, 80));
       const driverSelectedId = stage?.getAttribute('data-selected');
-      const inspectTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Inspect + CLI'));
+      const syscallTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Syscall 7L'));
+      syscallTab?.click();
+      await new Promise(r => setTimeout(r, 80));
+      const syscallText = document.querySelector('[data-testid="workbench-syscall"]')?.textContent || '';
+      const inspectTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Inspect'));
       inspectTab?.click();
       const fastfetchBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'fastfetch');
       fastfetchBtn?.click();
@@ -270,6 +274,7 @@ async function main() {
         hasCanvas: Boolean(stage?.querySelector('canvas')),
         inlineCliOk: inlineCliText.includes('lscpu'),
         driverSelectedId,
+        syscallTabOk: syscallText.includes('Trace open()'),
         translatorHasLsblk,
         bodyHasFastfetch: document.body.textContent.includes('Linux Unlocked Sandbox 2026'),
         beatCount,
@@ -285,6 +290,7 @@ async function main() {
       !homeCheck.bodyHasFastfetch ||
       !homeCheck.inlineCliOk ||
       homeCheck.driverSelectedId !== 'nvme' ||
+      !homeCheck.syscallTabOk ||
       !homeCheck.translatorHasLsblk
     ) {
       throw new Error(`Home 3D / workbench / translator check failed: ${JSON.stringify(homeCheck)}`);
