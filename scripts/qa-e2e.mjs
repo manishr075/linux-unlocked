@@ -129,11 +129,15 @@ async function main() {
     [
       '--headless=new',
       '--no-sandbox',
+      '--disable-dev-shm-usage',
+      '--no-first-run',
+      '--no-default-browser-check',
       '--disable-gpu-sandbox',
       '--enable-webgl',
       '--use-gl=angle',
       '--use-angle=swiftshader-webgl',
       '--enable-unsafe-swiftshader',
+      '--remote-debugging-address=127.0.0.1',
       `--remote-debugging-port=${CDP_PORT}`,
       `--user-data-dir=${userDataDir}`,
       'about:blank',
@@ -141,10 +145,20 @@ async function main() {
     { stdio: ['ignore', 'pipe', 'pipe'] },
   );
 
+  let browserLogs = '';
+  braveProc.stdout.on('data', (d) => {
+    browserLogs += d.toString();
+  });
+  braveProc.stderr.on('data', (d) => {
+    browserLogs += d.toString();
+  });
+
   let client;
   try {
     await waitForHttp(`${BASE_URL}/api/health`);
-    const targetsRes = await waitForHttp(`http://127.0.0.1:${CDP_PORT}/json/list`);
+    const targetsRes = await waitForHttp(`http://127.0.0.1:${CDP_PORT}/json/list`, 30000).catch((err) => {
+      throw new Error(`${err.message}\nBrowser logs:\n${browserLogs.slice(-1500)}`);
+    });
     const targets = await targetsRes.json();
     const pageTarget = targets.find((t) => t.type === 'page') || targets[0];
     if (!pageTarget?.webSocketDebuggerUrl) {
