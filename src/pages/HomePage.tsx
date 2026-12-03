@@ -332,10 +332,10 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 pt-10 pb-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 pt-6 pb-8">
       {/* HERO + 3D HARDWARE STAGE */}
-      <section aria-labelledby="hero-heading" className="space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+      <section aria-labelledby="hero-heading" className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
           <div className="lg:col-span-8 space-y-4">
             <p className="text-xs font-mono text-[#71717A] tracking-wide">
               Systems architecture · 3D hardware · interactive browser sandbox
