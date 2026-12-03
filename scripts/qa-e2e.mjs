@@ -235,8 +235,29 @@ async function main() {
       explodeBtn?.click();
       const blueprintBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Blueprint'));
       blueprintBtn?.click();
+      const probeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Run Probe Here'));
+      probeBtn?.click();
+      await new Promise(r => setTimeout(r, 80));
+      const inlineCliText = document.querySelector('[data-testid="workbench-inline-cli-output"]')?.textContent || '';
+      const driverTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Driver Risk'));
+      driverTab?.click();
+      await new Promise(r => setTimeout(r, 80));
+      const vmdBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Intel VMD / RST RAID'));
+      vmdBtn?.click();
+      await new Promise(r => setTimeout(r, 80));
+      const driverSelectedId = stage?.getAttribute('data-selected');
+      const inspectTab = Array.from(document.querySelectorAll('[role="tab"]')).find(b => b.textContent.includes('Inspect + CLI'));
+      inspectTab?.click();
       const fastfetchBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'fastfetch');
       fastfetchBtn?.click();
+      const translatorInput = document.querySelector('input[aria-label="Translate Windows or macOS app to Linux equivalent"]');
+      if (translatorInput) {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        setter.call(translatorInput, 'diskmgmt');
+        translatorInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      await new Promise(r => setTimeout(r, 80));
+      const translatorHasLsblk = document.body.textContent.includes('GParted / GNOME Disks');
       const beatCount = document.querySelectorAll('[data-beat-idx]').length;
       const tourBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Auto-Tour 3D'));
       tourBtn?.click();
@@ -247,6 +268,9 @@ async function main() {
       return {
         explodedAttr: stage?.getAttribute('data-exploded'),
         hasCanvas: Boolean(stage?.querySelector('canvas')),
+        inlineCliOk: inlineCliText.includes('lscpu'),
+        driverSelectedId,
+        translatorHasLsblk,
         bodyHasFastfetch: document.body.textContent.includes('Linux Unlocked Sandbox 2026'),
         beatCount,
         tourActiveText,
@@ -255,8 +279,15 @@ async function main() {
       };
     })()`);
     await client.captureIfRequested('home-1440.png');
-    if (!homeCheck.hasCanvas || homeCheck.explodedAttr !== 'true' || !homeCheck.bodyHasFastfetch) {
-      throw new Error(`Home 3D / mini-terminal check failed: ${JSON.stringify(homeCheck)}`);
+    if (
+      !homeCheck.hasCanvas ||
+      homeCheck.explodedAttr !== 'true' ||
+      !homeCheck.bodyHasFastfetch ||
+      !homeCheck.inlineCliOk ||
+      homeCheck.driverSelectedId !== 'nvme' ||
+      !homeCheck.translatorHasLsblk
+    ) {
+      throw new Error(`Home 3D / workbench / translator check failed: ${JSON.stringify(homeCheck)}`);
     }
     if (homeCheck.beatCount < 4 || !homeCheck.tourActiveText) {
       throw new Error(`Home 3D walkthrough / Auto-Tour check failed: ${JSON.stringify(homeCheck)}`);

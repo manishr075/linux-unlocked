@@ -5,6 +5,7 @@ import { HARDWARE_COMPONENTS } from '../data/hardware';
 import { detectWebGLCapability } from '../utils/webglProbe';
 
 export type CameraPreset = 'isometric' | 'top' | 'side' | 'reset';
+export type HardwareAlertLevel = 'normal' | 'ok' | 'caution' | 'blocker';
 
 export interface ProjectedAnchor {
   id: string;
@@ -232,6 +233,7 @@ export class MotherboardSceneEngine {
   private explodedCurrent = 0;
   private selectedId = 'cpu';
   private hoveredId: string | null = null;
+  private componentAlerts: Record<string, HardwareAlertLevel> = {};
   private cameraGoalPos: THREE.Vector3 | null = null;
   private cameraGoalTarget: THREE.Vector3 | null = null;
 
@@ -1105,8 +1107,18 @@ export class MotherboardSceneEngine {
     this.componentGroups.forEach((entry, id) => {
       const isSelected = id === this.selectedId;
       const isHovered = id === this.hoveredId && !isSelected;
+      const alert = this.componentAlerts[id] ?? 'normal';
       for (const mat of entry.highlightMats) {
-        if (isSelected) {
+        if (alert === 'blocker') {
+          mat.emissive.setHex(0xef4444);
+          mat.emissiveIntensity = isSelected ? 0.85 : isHovered ? 0.68 : 0.52;
+        } else if (alert === 'caution') {
+          mat.emissive.setHex(0xf59e0b);
+          mat.emissiveIntensity = isSelected ? 0.78 : isHovered ? 0.6 : 0.44;
+        } else if (alert === 'ok') {
+          mat.emissive.setHex(0x10b981);
+          mat.emissiveIntensity = isSelected ? 0.7 : isHovered ? 0.5 : 0.34;
+        } else if (isSelected) {
           mat.emissive.setHex(0x2563eb);
           mat.emissiveIntensity = this.blueprintMode ? 0.72 : 0.45;
         } else if (isHovered) {
@@ -1123,6 +1135,12 @@ export class MotherboardSceneEngine {
       this.busShaderMat.uniforms.uSelected.value = this.selectedId === 'bus' ? 1 : 0;
     }
     this.needsIdleRender = true;
+  }
+
+  public setComponentAlerts(alerts: Record<string, HardwareAlertLevel>) {
+    this.componentAlerts = alerts;
+    this.applyComponentHighlight();
+    if (this.isSoftwareGl || this.prefersReducedMotion) this.requestRender();
   }
 
   public setBlueprintMode(enabled: boolean) {
@@ -1291,12 +1309,21 @@ export class MotherboardSceneEngine {
     }
   };
 
+  private onVisibilityChange = () => {
+    this.isVisible = document.visibilityState !== 'hidden';
+    if (this.isVisible) {
+      this.clock.getDelta();
+      this.needsIdleRender = true;
+    }
+  };
+
   private bindEvents() {
     const dom = this.renderer.domElement;
     dom.addEventListener('pointermove', this.onPointerMove);
     dom.addEventListener('pointerleave', this.onPointerLeave);
     dom.addEventListener('pointerdown', this.onPointerDown);
     dom.addEventListener('pointerup', this.onPointerUp);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
 
     dom.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
@@ -1449,6 +1476,7 @@ export class MotherboardSceneEngine {
     this.disposed = true;
     cancelAnimationFrame(this.frameId);
     clearTimeout(this.frameId);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.intersectionObserver?.disconnect();
     this.resizeObserver?.disconnect();
 

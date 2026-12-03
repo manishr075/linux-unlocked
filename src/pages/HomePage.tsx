@@ -5,21 +5,20 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Cpu,
-  Gamepad2,
   Layers,
   LockOpen,
   Monitor,
   PackageCheck,
   Play,
+  Search,
   Terminal,
-  Zap,
 } from 'lucide-react';
 import { MotherboardViewer } from '../components/MotherboardViewer';
 import { MACHINE_STACK_LAYERS } from '../data/hardware';
 import { DISTRIBUTIONS } from '../data/distributions';
 import { COMPATIBILITY_ENTRIES } from '../data/compatibility';
 import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
+import { filterTranslatorEntries, type WindowsToLinuxEntry } from '../data/appTranslator';
 import { autocompleteInput } from '../engines/vfs';
 import { useAppStore } from '../store/AppStoreContext';
 import { DistroEmblem } from '../components/SharedVisuals';
@@ -184,6 +183,8 @@ export const HomePage: React.FC = () => {
   const [autoTourActive, setAutoTourActive] = useState(false);
   const [selectedGoal, setSelectedGoal] = useState(QUICK_GOALS[0].id);
   const [desktopLook, setDesktopLook] = useState<(typeof DESKTOP_LOOKS)[number]['id']>('cinnamon');
+  const [translatorQuery, setTranslatorQuery] = useState('');
+  const [translatorCat, setTranslatorCat] = useState<WindowsToLinuxEntry['category'] | 'All'>('All');
   const [miniInput, setMiniInput] = useState('');
   const [miniHistoryIdx, setMiniHistoryIdx] = useState<number | null>(null);
   const [miniLines, setMiniLines] = useState<
@@ -635,48 +636,126 @@ export const HomePage: React.FC = () => {
               </SpotlightCard>
             </div>
 
-            {/* Bottom 3-Column Feature Trio */}
-            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
-                <Zap className="w-3.5 h-3.5 text-[#FAFAFA]" />
-                <span>Revives Aging Laptops</span>
+            {/* Windows / macOS -> Linux Workflow & App Translator (Replaces generic SaaS card trio) */}
+            <div className="md:col-span-12 rounded-lg border border-[#27272A] bg-[#101012] p-5 sm:p-6 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#27272A] pb-4">
+                <div className="space-y-1">
+                  <div className="text-xs font-mono text-[#60A5FA]">
+                    Windows / macOS → Linux Translator
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-semibold text-[#FAFAFA]">
+                    Check any app or system utility before switching
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA]">
+                    Runs smoothly on 4–8 GB laptops with native containers — plus honest clarity on Adobe CC and anti-cheat blockers.
+                  </p>
+                </div>
+                <div className="relative w-full lg:w-80 shrink-0">
+                  <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={translatorQuery}
+                    onChange={(e) => setTranslatorQuery(e.target.value)}
+                    placeholder="Try Task Manager, Excel, Photoshop, Disk..."
+                    aria-label="Translate Windows or macOS app to Linux equivalent"
+                    className="w-full pl-8 pr-3 py-2 text-xs rounded-md bg-[#09090B] border border-[#27272A] focus:border-[#3B82F6] focus:outline-none text-[#FAFAFA] placeholder-[#71717A]"
+                  />
+                </div>
               </div>
-              <h3 className="text-base font-semibold text-[#FAFAFA]">
-                Lean memory footprint on 4–8 GB RAM
-              </h3>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                Lightweight desktops like XFCE and Cinnamon stay fast on 7+ year old laptops
-                instead of forcing premature hardware upgrades.
-              </p>
-            </SpotlightCard>
 
-            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
-                <Cpu className="w-3.5 h-3.5 text-[#FAFAFA]" />
-                <span>Native Cloud &amp; Dev Parity</span>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter app translator categories">
+                {(['All', 'System Tools', 'Daily & Utilities', 'Productivity & Dev', 'Creative & Gaming'] as const).map((cat) => {
+                  const active = translatorCat === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setTranslatorCat(cat)}
+                      aria-pressed={active}
+                      className={`px-2.5 py-1 text-[11px] font-mono rounded border transition-colors ${
+                        active
+                          ? 'bg-[#FAFAFA] border-[#FAFAFA] text-[#09090B] font-semibold'
+                          : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
               </div>
-              <h3 className="text-base font-semibold text-[#FAFAFA]">
-                Containers run natively — zero VM tax
-              </h3>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                Docker, Podman, compilers, and POSIX shells share the same kernel architecture as
-                production cloud servers.
-              </p>
-            </SpotlightCard>
 
-            <SpotlightCard className="md:col-span-4 rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
-                <Gamepad2 className="w-3.5 h-3.5 text-[#FAFAFA]" />
-                <span>Steam &amp; Proton Momentum</span>
+              <div className="overflow-x-auto rounded-md border border-[#27272A] bg-[#09090B]">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#27272A] font-mono text-[11px] text-[#71717A] bg-[#0C0C0F]">
+                      <th className="py-2.5 px-4 font-medium">Windows / macOS</th>
+                      <th className="py-2.5 px-4 font-medium">Linux Equivalent</th>
+                      <th className="py-2.5 px-4 font-medium">Status</th>
+                      <th className="py-2.5 px-4 font-medium text-right">CLI / Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#27272A]">
+                    {filterTranslatorEntries(translatorQuery, translatorCat).length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="py-6 px-4 text-center text-xs text-[#A1A1AA]">
+                          No matching app in the quick translator.{' '}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTranslatorQuery('');
+                              setTranslatorCat('All');
+                            }}
+                            className="text-[#60A5FA] hover:underline font-mono ml-1"
+                          >
+                            Reset filter
+                          </button>{' '}
+                          or check full entries in{' '}
+                          <Link to="/compatibility" className="text-[#60A5FA] hover:underline">
+                            Compatibility
+                          </Link>
+                          .
+                        </td>
+                      </tr>
+                    ) : (
+                      filterTranslatorEntries(translatorQuery, translatorCat).slice(0, 6).map((item) => (
+                      <tr key={item.id} className="hover:bg-[#101012] transition-colors">
+                        <td className="py-3 px-4 font-medium text-[#FAFAFA] whitespace-nowrap">{item.legacyApp}</td>
+                        <td className="py-3 px-4 text-[#A1A1AA]">
+                          <div className="text-[#D4D4D8]">{item.linuxEquivalent}</div>
+                          <div className="text-[11px] text-[#71717A] mt-0.5">{item.note}</div>
+                        </td>
+                        <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <span
+                            className={
+                              item.verdict === 'Native Linux App'
+                                ? 'text-[#34D399]'
+                                : item.verdict === 'Open Alternative'
+                                  ? 'text-[#60A5FA]'
+                                  : 'text-[#F59E0B]'
+                            }
+                          >
+                            {item.verdict}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right font-mono whitespace-nowrap">
+                          {item.runnableInSandbox ? (
+                            <Link
+                              to={`/terminal?run=${encodeURIComponent(item.runnableInSandbox)}`}
+                              className="text-[#60A5FA] hover:underline"
+                            >
+                              Run {item.runnableInSandbox} →
+                            </Link>
+                          ) : (
+                            <code className="text-[11px] text-[#A1A1AA]">{item.installOrCommand}</code>
+                          )}
+                        </td>
+                      </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
-              <h3 className="text-base font-semibold text-[#FAFAFA]">
-                Honest gaming clarity before you leap
-              </h3>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                Thousands of Steam titles run via Proton — and we explicitly warn you about kernel
-                anti-cheat games &amp; Adobe CC upfront.
-              </p>
-            </SpotlightCard>
+            </div>
           </div>
         </section>
       </RevealBlock>
