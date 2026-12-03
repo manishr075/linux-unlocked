@@ -297,6 +297,43 @@ export const DISTRIBUTIONS: Distribution[] = [
       devEcosystem: 9,
     },
   },
+  {
+    id: 'bazzite',
+    name: 'Bazzite',
+    tagline: 'Immutable gaming-first Fedora Atomic OS with Proton, Steam & GPU drivers preconfigured.',
+    lineage: 'Universal Blue -> Fedora Atomic (Kinoite / Silverblue)',
+    audience: 'PC gamers, handheld owners, and newcomers wanting unbreakable rollback updates',
+    difficulty: 'Beginner',
+    desktopEnvironments: ['KDE Plasma 6 (Wayland)', 'GNOME', 'Steam Gaming Mode'],
+    packageManager: 'rpm-ostree (atomic image) + Flatpak (Flathub) + Distrobox',
+    packageFormats: ['Flatpak', 'OCI Atomic Image', 'Distrobox'],
+    releaseModel: 'Atomic image-based releases synced cleanly with upstream Fedora',
+    kernelPolicy: 'Custom gaming-tuned Fedora kernel with Valve/fsync & handheld patches baked in',
+    tags: ['Gaming', 'Beginner', 'Stability'],
+    description:
+      'Built on Fedora Atomic via Universal Blue, Bazzite ships GPU drivers (including NVIDIA Explicit Sync images), Steam/Proton, and audio tweaks out of the box while keeping the core OS read-only so updates roll back cleanly on failure.',
+    advantages: [
+      'Virtually unbreakable read-only base OS with 1-click boot rollback on update issues.',
+      'Dedicated NVIDIA images pre-bundle open-kernel drivers, Wayland Explicit Sync, and Gamescope.',
+      'Full Flatpak desktop store plus Distrobox containers for APT/AUR CLI packages without risking host stability.',
+    ],
+    limitations: [
+      'Traditional dnf/apt root mutations are discouraged; CLI dev tools belong inside Distrobox/Toolbx containers.',
+      'Kernel-level Windows anti-cheat titles (Valorant, kernel EA AC) still block Linux regardless of distro.',
+    ],
+    officialUrl: 'https://bazzite.gg/',
+    docsUrl: 'https://docs.bazzite.gg/',
+    accentHex: '#A855F7',
+    weights: {
+      easeOfUse: 8,
+      freshness: 9,
+      stability: 9,
+      gamingReady: 10,
+      lowResource: 5,
+      customization: 7,
+      devEcosystem: 8,
+    },
+  },
 ];
 
 export const DISTRO_QUIZ_QUESTIONS: QuizQuestion[] = [

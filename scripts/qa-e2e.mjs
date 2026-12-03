@@ -381,6 +381,7 @@ async function main() {
           graphicsLabText.includes('PlayCanvas') &&
           graphicsLabText.includes('Unicorn Studio') &&
           graphicsLabText.includes('WebXR'),
+        hasZoomButtons: Boolean(document.querySelector('[aria-label="Zoom in 3D motherboard"]')),
         hasBrowserProbe: probeResultsText.includes('sum=1250025000') && probeResultsText.includes('WebGPU'),
         bodyHasFastfetch: document.body.textContent.includes('Linux Unlocked Sandbox 2026'),
         beatCount,
@@ -404,6 +405,7 @@ async function main() {
       homeCheck.driverSelectedId !== 'nvme' ||
       !homeCheck.syscallTabOk ||
       !homeCheck.hasGraphicsLab ||
+      !homeCheck.hasZoomButtons ||
       !homeCheck.hasBrowserProbe
     ) {
       throw new Error(`Home Dev Mode 3D / shaders / physics / workbench check failed: ${JSON.stringify(homeCheck)}`);
@@ -581,7 +583,7 @@ async function main() {
       const hasNoUsbLayout = document.body.textContent.includes('Simulated Disk Layout (No-USB Partition Install)');
       const hasNoUsbGuide = document.body.textContent.includes('5-Step No-USB Partition');
       const grubOutput = document.querySelector('[data-testid="grub-loopback-output"]')?.textContent || '';
-      const hasGrubLoopback = grubOutput.includes('/casper/vmlinuz') && grubOutput.includes('loopback loop');
+      const hasGrubLoopback = grubOutput.includes('/casper/vmlinuz') && grubOutput.includes('loopback loop ($root)$iso_path');
       const dualBootBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Dual Boot Alongside Windows'));
       dualBootBtn?.click();
       await new Promise(r => setTimeout(r, 150));
@@ -632,10 +634,11 @@ async function main() {
         title: document.title,
         hasArch: compareText.includes('Arch Linux'),
         hasFedora: compareText.includes('Fedora Workstation'),
+        hasBazzite: document.body.textContent.includes('Bazzite'),
         hasShareBtn: compareText.includes('Copy Shareable Link'),
       };
     })()`);
-    if (!distroShareCheck.hasArch || !distroShareCheck.hasFedora || !distroShareCheck.hasShareBtn) {
+    if (!distroShareCheck.hasArch || !distroShareCheck.hasFedora || !distroShareCheck.hasBazzite || !distroShareCheck.hasShareBtn) {
       throw new Error(`Distributions shareable compare check failed: ${JSON.stringify(distroShareCheck)}`);
     }
 

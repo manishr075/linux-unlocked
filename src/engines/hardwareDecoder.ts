@@ -59,10 +59,10 @@ const RULES: RuleSpec[] = [
     test: (_l, lower, ven) =>
       ven === '10de' || /\b(nvidia|geforce|rtx|gtx|quadro)\b/.test(lower),
     subsystem: 'Graphics Card (NVIDIA)',
-    kernelDriver: 'nvidia-open / nvidia proprietary (via distro repo)',
+    kernelDriver: 'nvidia-open v570+ / nvidia proprietary (via distro repo)',
     status: 'Reported compatible',
     guidance:
-      'Strong Vulkan/CUDA performance once installed, but proprietary/open-kernel NVIDIA modules are not baked into every ISO. Use Pop!_OS NVIDIA ISO, Ubuntu Additional Drivers, or Fedora RPM Fusion.',
+      'NVIDIA open-kernel modules (v570+ default for Turing RTX 20–50) paired with Wayland Explicit Sync deliver strong Vulkan/CUDA performance, though not baked into every generic ISO. Use Pop!_OS/Bazzite NVIDIA ISOs, Ubuntu Additional Drivers, or RPM Fusion.',
     sourceLabel: 'ArchWiki NVIDIA Guide',
     sourceUrl: 'https://wiki.archlinux.org/',
   },
@@ -148,12 +148,12 @@ const RULES: RuleSpec[] = [
     id: 'intel-wifi',
     test: (_l, lower, ven) =>
       (ven === '8086' || lower.includes('intel')) &&
-      /\b(wi-fi|wifi|wireless|network controller|ax200|ax201|ax210|ax211|be200|iwlwifi)\b/.test(lower),
+      /\b(wi-fi|wifi|wireless|network controller|ax200|ax201|ax210|ax211|be200|be202|iwlwifi)\b/.test(lower),
     subsystem: 'Wi-Fi Adapter (Intel)',
     kernelDriver: 'iwlwifi + linux-firmware (in-tree)',
     status: 'Verified compatible',
     guidance:
-      'Gold-standard mainline Linux Wi-Fi support via the in-tree iwlwifi driver. Verify BE200 (Wi-Fi 7) on kernel 6.5+ via Live USB.',
+      'Gold-standard mainline Linux Wi-Fi support via the in-tree iwlwifi driver. Wi-Fi 7 BE200/BE202 works cleanly on kernels 6.12+ (full MLO depends on modern NetworkManager/wpa_supplicant).',
     sourceLabel: 'Linux Kernel Wireless Docs',
     sourceUrl: 'https://docs.kernel.org/',
   },
@@ -184,17 +184,28 @@ const RULES: RuleSpec[] = [
     sourceUrl: 'https://linux-hardware.org/',
   },
   {
+    id: 'realtek-wifi7-pcie',
+    test: (_l, lower) => /\b(rtl8922ae|8922ae)\b/.test(lower),
+    subsystem: 'Wi-Fi 7 PCIe Adapter (Realtek RTL8922AE)',
+    kernelDriver: 'rtw89_8922ae (mainline kernel 6.12+)',
+    status: 'Reported compatible',
+    guidance:
+      'PCIe Realtek Wi-Fi 7 (RTL8922AE) ships natively inside upstream kernels 6.12+ via rtw89_8922ae + linux-firmware (unlike USB RTL8922AU adapters which still require DKMS).',
+    sourceLabel: 'Linux Kernel Wireless Docs',
+    sourceUrl: 'https://docs.kernel.org/',
+  },
+  {
     id: 'realtek-wifi',
     test: (_l, lower, ven) =>
-      (ven === '10ec' || lower.includes('realtek')) &&
+      (ven === '10ec' || /\b(realtek|rtl88\w*|rtl87\w*|rtl81\w*|rtl8922\w*)\b/.test(lower)) &&
       !lower.includes('ethernet') &&
       (/\b(network controller|wireless|wi-fi|wifi)/.test(lower) ||
-        /(802\.11|rtl88|rtl87|rtl818|rtw8)/.test(lower)),
+        /(802\.11|rtl88|rtl87|rtl818|rtl8922au|rtw8)/.test(lower)),
     subsystem: 'Wi-Fi Adapter (Realtek)',
-    kernelDriver: 'rtw88 / rtw89 (recent kernels; verify exact chip)',
+    kernelDriver: 'rtw88 / rtw89 or DKMS (verify PCIe vs USB)',
     status: 'Known issues',
     guidance:
-      'Modern PCIe Realtek chips (e.g., RTL8852BE) work on kernels 6.2+ via rtw89, while older or generic USB dongles can require DKMS drivers. Confirm exact PCI/USB ID.',
+      'PCIe chips like RTL8852BE/RTL8922AE work on modern kernels via rtw89, whereas Realtek Wi-Fi USB sticks (e.g., RTL8922AU, RTL88xxau) often stay in Driver-CD mode until out-of-tree DKMS/usb_modeswitch runs.',
     sourceLabel: 'Linux Hardware Database',
     sourceUrl: 'https://linux-hardware.org/',
   },

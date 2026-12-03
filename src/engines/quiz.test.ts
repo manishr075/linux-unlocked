@@ -92,7 +92,7 @@ test('GRUB2 loopback generator adapts kernel paths, iso params, and toram across
     partitionIndex: 4,
     copyToRam: true,
   });
-  assert.ok(mint.menuEntry.includes('(hd0,gpt4)$iso_path'));
+  assert.ok(mint.menuEntry.includes('loopback loop ($root)$iso_path'));
   assert.ok(mint.menuEntry.includes('/casper/vmlinuz'));
   assert.ok(mint.menuEntry.includes('iso-scan/filename=$iso_path toram'));
 
@@ -112,6 +112,15 @@ test('GRUB2 loopback generator adapts kernel paths, iso params, and toram across
     copyToRam: true,
   });
   assert.ok(debian.menuEntry.includes('findiso=$iso_path'));
+
+  const arch = generateGrubLoopbackEntry({
+    family: 'arch',
+    isoFilename: '/arch.iso',
+    partitionIndex: 4,
+    copyToRam: true,
+  });
+  assert.ok(arch.menuEntry.includes('probe --no-floppy --fs-uuid --set=isouuid ($root)'));
+  assert.ok(arch.menuEntry.includes('img_dev=/dev/disk/by-uuid/$isouuid'));
 });
 
 test('Partition planner marks LIVE_ISO NO FORMAT and only Linux target as FORMAT', () => {

@@ -366,6 +366,12 @@ export class MotherboardSceneEngine {
     this.controls.target.set(0, 0.44, 0);
     this.controls.enableDamping = !this.isSoftwareGl;
     this.controls.dampingFactor = 0.06;
+    // Prevent wheel/single-finger scroll trapping inside the 3D hero viewport
+    this.controls.enableZoom = false;
+    this.controls.touches = {
+      ONE: null,
+      TWO: THREE.TOUCH.DOLLY_ROTATE,
+    };
     this.controls.minDistance = 3.5;
     this.controls.maxDistance = 13.5;
     this.controls.maxPolarAngle = Math.PI / 2.08;
@@ -1749,6 +1755,24 @@ export class MotherboardSceneEngine {
     }
   }
 
+  /**
+   * Explicit non-wheel camera dolly zoom so desktop/Lenis wheel scroll never traps in 3D canvas.
+   */
+  public zoomByFactor(factor: number) {
+    if (!this.controls || !this.camera) return;
+    this.cameraGoalPos = null;
+    this.cameraGoalTarget = null;
+    this.controls.autoRotate = false;
+    const offset = this.camera.position.clone().sub(this.controls.target);
+    const nextDist = THREE.MathUtils.clamp(offset.length() * factor, 3.5, 13.5);
+    offset.setLength(nextDist);
+    this.camera.position.copy(this.controls.target).add(offset);
+    this.controls.update();
+    this.needsIdleRender = true;
+    this.projectAnchorsToHud();
+    if (this.isSoftwareGl || this.prefersReducedMotion) this.requestRender();
+  }
+
   private applyExplodedPositions() {
     this.componentGroups.forEach((entry) => {
       entry.group.position.y = entry.baseY + entry.explodedY * this.explodedCurrent;
@@ -1826,6 +1850,7 @@ export class MotherboardSceneEngine {
 
   private bindEvents() {
     const dom = this.renderer.domElement;
+    dom.style.touchAction = 'pan-y';
     dom.addEventListener('pointermove', this.onPointerMove);
     dom.addEventListener('pointerleave', this.onPointerLeave);
     dom.addEventListener('pointerdown', this.onPointerDown);
