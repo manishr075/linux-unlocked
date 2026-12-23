@@ -7,7 +7,7 @@ export interface RouteMetaEntry {
 }
 
 const DEFAULT_META: RouteMetaEntry = {
-  title: 'Linux Unlocked — Your computer. Your freedom.',
+  title: 'Linux Unlocked — Learn Linux by doing',
   description:
     'Understand Linux, explore computer architecture in 3D, experience a safe browser desktop and terminal, compare distributions, verify compatibility, and build a backup-first migration plan.',
 };
@@ -37,7 +37,7 @@ export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
   '/distributions': {
     title: 'Distribution Explorer & 6-Question Matcher — Linux Unlocked',
     description:
-      'Compare 8 major Linux distributions objectively across release models, desktops, hardware support, trade-offs, and a transparent weighted fit quiz.',
+      'Compare Linux distributions across release models, desktops, hardware support, trade-offs, and a transparent weighted fit quiz.',
   },
   '/compatibility': {
     title: 'Hardware & Software Compatibility + Probe Decoder — Linux Unlocked',

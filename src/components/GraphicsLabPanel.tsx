@@ -144,7 +144,7 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                 aria-pressed={active}
                 className={`px-2.5 py-1.5 text-[11px] font-mono rounded-md border transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-[#3B82F6] border-[#3B82F6] text-white font-semibold'
+                    ? 'bg-kernel border-kernel text-white font-semibold'
                     : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >

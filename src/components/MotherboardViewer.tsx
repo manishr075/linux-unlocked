@@ -619,7 +619,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
               {!engineReady && (
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-[#8F8F99]">
-                  <div className="w-8 h-8 rounded-full border-2 border-[#3B82F6]/30 border-t-[#60A5FA] animate-spin" />
+                  <div className="w-8 h-8 rounded-full border-2 border-kernel/30 border-t-[#60A5FA] animate-spin" />
                   <span>
                     {isDev
                       ? 'Initializing WebGL2 Silicon & Cannon Physics...'
@@ -643,7 +643,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           : alert === 'ok'
                             ? 'bg-[#10B981] text-[#052E16] border-[#6EE7B7] font-semibold z-15'
                             : isSelected
-                              ? 'bg-[#3B82F6] text-white border-[#93C5FD] shadow-lg scale-105 z-20'
+                              ? 'bg-kernel text-white border-[#93C5FD] shadow-lg scale-105 z-20'
                               : isHovered
                                 ? 'bg-[#18181B]/95 text-[#60A5FA] border-[#60A5FA] z-10'
                                 : 'bg-[#09090B]/80 text-[#A1A1AA] border-[#3F3F46]/80 hover:border-[#60A5FA] hover:text-[#FAFAFA]';
@@ -762,7 +762,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                         ? 'bg-[#38BDF8]'
                         : signalBoost || externalSignalActive
                           ? 'bg-[#10B981]'
-                          : 'bg-[#3B82F6]'
+                          : 'bg-kernel'
                 }`}
               />
               <span className="truncate">
@@ -808,7 +808,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                             active
                               ? l.id === 'thermal'
                                 ? 'bg-[#F59E0B] text-[#09090B] font-semibold'
-                                : 'bg-[#3B82F6] text-white font-semibold'
+                                : 'bg-kernel text-white font-semibold'
                               : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                           }`}
                         >
@@ -872,7 +872,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       title="Web Audio API 3D HRTF spatial cues on component clicks"
                       className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md border transition-colors ${
                         audioEnabled
-                          ? 'bg-[#3B82F6]/20 border-[#3B82F6] text-[#93C5FD]'
+                          ? 'bg-kernel/20 border-kernel text-[#93C5FD]'
                           : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                       }`}
                     >
@@ -890,7 +890,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   aria-pressed={exploded}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors ${
                     exploded
-                      ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                      ? 'bg-kernel border-kernel text-white'
                       : 'bg-[#09090B]/90 border-[#27272A] text-[#FAFAFA] hover:border-[#3F3F46]'
                   }`}
                 >
@@ -907,7 +907,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   title="Switch between 3D WebGL scene and zero-GPU 2D schematic"
                   className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md border transition-colors ${
                     force2D
-                      ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                      ? 'bg-kernel border-kernel text-white'
                       : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                   }`}
                 >
@@ -937,7 +937,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       onClick={handleToggleExploded}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                         exploded
-                          ? 'bg-[#3B82F6] text-white'
+                          ? 'bg-kernel text-white'
                           : 'bg-[#18181B] text-[#FAFAFA] hover:bg-[#27272A]'
                       }`}
                     >
@@ -1105,7 +1105,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       onClick={() => setWorkloadProfile(m)}
                       className={`py-1.5 px-2 rounded-md text-xs font-medium border transition-colors ${
                         workloadProfile === m
-                          ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                          ? 'bg-kernel border-kernel text-white'
                           : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                       }`}
                     >
@@ -1190,7 +1190,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       type="button"
                       onClick={handleTraceSyscallIn3D}
                       disabled={tracingSyscall}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-60 text-white text-[11px] font-sans font-medium"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-kernel hover:bg-[#2563EB] disabled:opacity-60 text-white text-[11px] font-sans font-medium"
                     >
                       <Play className="w-3 h-3" />
                       {tracingSyscall ? 'Tracing...' : 'Trace open()'}
@@ -1266,7 +1266,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           aria-pressed={workloadProfile === mode}
                           className={`px-1.5 py-1 rounded text-[10px] border transition-colors ${
                             workloadProfile === mode
-                              ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                              ? 'bg-kernel border-kernel text-white'
                               : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                           }`}
                         >
@@ -1282,8 +1282,8 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       <dd className="mt-0.5 text-[#FAFAFA] font-mono">{activeSpec.kernelInterface}</dd>
                     </div>
                     <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <dt className="font-mono text-[#8F8F99]">Inspect on Real Linux</dt>
+                      <dt className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-[#8F8F99]">Inspect on Real Linux</span>
                         <div className="flex items-center gap-2.5">
                           <button
                             type="button"
@@ -1300,7 +1300,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                             Full Shell →
                           </Link>
                         </div>
-                      </div>
+                      </dt>
                       <dd className="mt-1 rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 font-mono text-[#60A5FA] flex items-center justify-between gap-2">
                         <code className="overflow-x-auto whitespace-nowrap">$ {activeSpec.linuxCommand}</code>
                         <button
@@ -1557,7 +1557,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 : alert === 'caution'
                   ? 'bg-[#F59E0B]/20 border border-[#F59E0B] text-[#F59E0B]'
                   : active
-                    ? 'bg-[#3B82F6] text-white shadow-sm border border-[#3B82F6]'
+                    ? 'bg-kernel text-white shadow-sm border border-kernel'
                     : 'bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] border border-transparent';
             return (
               <button
@@ -1567,7 +1567,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 aria-pressed={active}
                 className={`px-2.5 py-1.5 text-xs font-mono rounded-md transition-all whitespace-nowrap ${btnStyle}`}
               >
-                <span className="tabular-nums opacity-70 mr-1">0{idx + 1}</span>
+                <span className="tabular-nums mr-1">0{idx + 1}</span>
                 {comp.shortLabel}
               </button>
             );

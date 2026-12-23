@@ -56,7 +56,7 @@ export default function App() {
           <BrowserRouter basename={import.meta.env.BASE_URL}>
             <SmoothScrollController />
             <ScrollProgressRail />
-            <div className="min-h-screen flex flex-col bg-[#09090B] text-[#FAFAFA] antialiased selection:bg-[#3B82F6]/30 selection:text-white">
+            <div className="min-h-screen flex flex-col bg-[#080b14] text-[#FAFAFA] antialiased selection:bg-[#3B82F6]/30 selection:text-white">
               <a
                 href="#main-content"
                 className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#3B82F6] focus:text-white focus:text-xs focus:font-medium"
@@ -66,7 +66,7 @@ export default function App() {
 
               <Header />
 
-              <main id="main-content" className="flex-1">
+              <main id="main-content" tabIndex={-1} className="flex-1">
                 <Suspense fallback={<RouteFallback />}>
                   <Routes>
                     <Route path="/" element={<HomePage />} />

@@ -33,7 +33,7 @@ export const DEFAULT_PERSISTED_STATE: PersistedStoreState = {
   compareDistroIds: ['linux-mint', 'fedora', 'ubuntu'],
   migration: DEFAULT_MIGRATION_STATE,
   desktopPrefs: {
-    wallpaper: 'graphite-grid',
+    wallpaper: 'alpine-dusk',
     accent: 'blue',
     taskbarPosition: 'bottom',
     layoutPreset: 'cinnamon',
@@ -156,6 +156,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setMentorOpen(false);
         setSearchOpen((prev) => !prev);
       } else if (e.altKey && e.key.toLowerCase() === 'm') {
         e.preventDefault();

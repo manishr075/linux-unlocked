@@ -207,6 +207,7 @@ async function main() {
       { name: 'laptop-1280', width: 1280, height: 800 },
       { name: 'tablet-768', width: 768, height: 1024 },
       { name: 'mobile-390', width: 390, height: 844 },
+      { name: 'phone-320', width: 320, height: 740 },
     ];
 
     const routeAudit = [];
@@ -253,9 +254,21 @@ async function main() {
       mobile: false,
     });
 
-    // 1A. Home User Mode: Calm PC Anatomy Stage & Windows->Linux Translator
+    // 1A. Exercise the terminal before scrolling to the lazy hardware lab.
     await client.navigateAndWaitReady(`${BASE_URL}/`, 1200);
+    await client.captureIfRequested('home-user-1440.png');
     const userHomeCheck = await client.evalJs(`(async () => {
+      const quick = document.querySelector('[aria-label="Interactive terminal preview"]');
+      const paths = document.querySelectorAll('.learning-paths a');
+      const pwd = Array.from(quick?.querySelectorAll('button') ?? []).find(b => b.textContent === 'pwd');
+      pwd?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const ranCommand = quick?.textContent.includes('/home/learner');
+      document.getElementById('hardware')?.scrollIntoView({ behavior: 'instant' });
+      for (let i = 0; i < 100; i++) {
+        if (document.querySelector('[data-testid="motherboard-3d-stage"] canvas')) break;
+        await new Promise(r => setTimeout(r, 80));
+      }
       const stage = document.querySelector('[data-testid="motherboard-3d-stage"]');
       const hasUserView = Boolean(document.querySelector('[data-testid="home-user-view"]'));
       const hasUserHwGuide = Boolean(document.querySelector('[data-testid="user-hw-explainer"]'));
@@ -272,7 +285,7 @@ async function main() {
       await new Promise(r => setTimeout(r, 80));
       const translatorHasLsblk = document.body.textContent.includes('GParted / GNOME Disks');
       return {
-        hasUserView,
+        ranCommand, pathCount: paths.length, hasUserView,
         hasUserHwGuide,
         hasCanvas: Boolean(stage?.querySelector('canvas')),
         peekExploded,
@@ -280,8 +293,10 @@ async function main() {
         noSyscallClutter: !document.querySelector('[data-testid="workbench-syscall"]'),
       };
     })()`);
-    await client.captureIfRequested('home-user-1440.png');
+    await client.captureIfRequested('hardware-1440.png');
     if (
+      !userHomeCheck.ranCommand ||
+      userHomeCheck.pathCount !== 4 ||
       !userHomeCheck.hasUserView ||
       !userHomeCheck.hasUserHwGuide ||
       !userHomeCheck.hasCanvas ||
@@ -294,11 +309,18 @@ async function main() {
 
     // 1B. Switch to Dev Mode: GLSL Lenses, Cannon-es Physics, GSAP ScrollTrigger, 4-Tab Workbench, Mini-Terminal & Graphics Lab
     await client.evalJs(`(async () => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
       const devBtn = Array.from(document.querySelectorAll('[data-testid="site-mode-switcher"] button')).find(b => b.textContent.includes('Dev'));
       devBtn?.click();
-      await new Promise(r => setTimeout(r, 250));
-      const thermalBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Thermal IR');
-      thermalBtn?.click();
+      // Both the developer view and its WebGL engine are loaded on demand.
+      for (let i = 0; i < 100; i++) {
+        const thermalBtn = Array.from(document.querySelectorAll('[data-testid="home-dev-view"] button')).find(b => b.textContent.trim() === 'Thermal IR');
+        if (thermalBtn && !thermalBtn.disabled) {
+          thermalBtn.click();
+          break;
+        }
+        await new Promise(r => setTimeout(r, 80));
+      }
       await new Promise(r => setTimeout(r, 150));
     })()`);
     await client.captureIfRequested('home-thermal-1440.png');
@@ -450,6 +472,13 @@ async function main() {
     if (discoverCheck.depthAttr !== 'technical' || !discoverCheck.diagramLayer2 || !discoverCheck.hasMonolithicText || discoverCheck.completedIds.length === 0) {
       throw new Error(`Discover check failed: ${JSON.stringify(discoverCheck)}`);
     }
+
+    await client.navigateAndWaitReady(BASE_URL + '/', 150);
+    // Dev mode is persistent. Return to the learner view and verify the course handoff.
+    await client.evalJs(`document.querySelector('[data-testid="site-mode-switcher"] button')?.click()`);
+    await sleep(250);
+    const resumeHref = await client.evalJs(`document.querySelector('.hero-actions a')?.getAttribute('href')`);
+    if (resumeHref !== '/discover?module=what-is-an-os') throw new Error('Resume link: ' + resumeHref);
 
     // 3. Terminal Playground grep + pipe + VFS CRUD + Intermediate Missions
     await client.navigateAndWaitReady(`${BASE_URL}/terminal`, 150);
@@ -678,7 +707,7 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: true,
     });
-    await client.navigateAndWaitReady(`${BASE_URL}/`, 1000);
+    await client.navigateAndWaitReady(`${BASE_URL}/?mode=user`, 1000);
     await client.captureIfRequested('home-mobile-390.png');
 
     if (externalFontRequests.length > 0) {

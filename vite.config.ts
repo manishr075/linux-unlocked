@@ -21,8 +21,8 @@ export default defineConfig(() => {
           short_name: 'LinuxUnlocked',
           description:
             'Understand Linux, explore computer architecture in 3D, experience a safe browser desktop and terminal, compare distributions, verify compatibility, and build a backup-first migration plan.',
-          theme_color: '#09090B',
-          background_color: '#09090B',
+          theme_color: '#080b14',
+          background_color: '#080b14',
           display: 'standalone',
           start_url: basePath,
           scope: basePath,

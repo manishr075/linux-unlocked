@@ -78,7 +78,7 @@ export const GrubLoopbackBuilder: React.FC = () => {
               aria-pressed={active}
               className={`px-2.5 py-1 text-[11px] font-mono rounded-md border transition-colors ${
                 active
-                  ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                  ? 'bg-kernel border-kernel text-white'
                   : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
               }`}
             >
@@ -98,7 +98,7 @@ export const GrubLoopbackBuilder: React.FC = () => {
             onChange={(e) => setIsoFilename(e.target.value)}
             spellCheck={false}
             aria-label="ISO file path for GRUB2 loopback"
-            className="w-full px-3 py-1.5 rounded-md bg-[#101012] border border-[#27272A] focus:border-[#3B82F6] focus:outline-none font-mono text-xs text-[#FAFAFA]"
+            className="w-full px-3 py-1.5 rounded-md bg-[#101012] border border-[#27272A] focus:border-kernel focus:outline-none font-mono text-xs text-[#FAFAFA]"
           />
         </label>
 
@@ -111,7 +111,7 @@ export const GrubLoopbackBuilder: React.FC = () => {
             value={partitionIndex}
             onChange={(e) => setPartitionIndex(Number(e.target.value) || 4)}
             aria-label="GPT partition number"
-            className="w-full px-3 py-1.5 rounded-md bg-[#101012] border border-[#27272A] focus:border-[#3B82F6] focus:outline-none font-mono text-xs text-[#FAFAFA] tabular-nums"
+            className="w-full px-3 py-1.5 rounded-md bg-[#101012] border border-[#27272A] focus:border-kernel focus:outline-none font-mono text-xs text-[#FAFAFA] tabular-nums"
           />
         </label>
 

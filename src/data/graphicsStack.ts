@@ -59,8 +59,8 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: 'Motion & Typography',
     liveHere: true,
     summary:
-      'Normalizes mouse-wheel and trackpad inertia globally on Linux desktop browsers while leaving nested terminal and code block scroll containers unaffected.',
-    linuxStackNote: 'libinput scroll events -> compositor vsync -> GSAP ticker RAF sync',
+      'Smooths wheel scrolling on the developer tour. Lessons and other tools use native browser scrolling.',
+    linuxStackNote: 'libinput scroll events and browser animation frames',
     rolePattern: 'Damped wheel interpolation synced via lenis.on("scroll", ScrollTrigger.update)',
   },
   {

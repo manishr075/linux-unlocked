@@ -1,15 +1,18 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+@import "./styles/navigation.css";
+@import "./styles/home.css";
 
 @theme {
-  --color-canvas: #09090B;
-  --color-surface: #101012;
-  --color-elevated: #18181B;
-  --color-subtle: #27272A;
-  --color-active: #3F3F46;
-  --color-kernel: #3B82F6;
-  --color-kernel-light: #60A5FA;
-  --color-userspace: #A1A1AA;
+  --color-canvas: #0a0e19;
+  --color-surface: #111522;
+  --color-elevated: #1b2032;
+  --color-subtle: #292f43;
+  --color-active: #414961;
+  --color-kernel: #6550d9;
+  --color-kernel-light: #b7acff;
+  --color-userspace: #b9c2d7;
+  --color-muted: #9ba6c2;
   --color-userspace-light: #D4D4D8;
 }
 
@@ -154,4 +157,44 @@
     border-color: #d1d5db !important;
     color: #111827 !important;
   }
+}
+
+html { scroll-padding-top: 88px; }
+html:has(dialog[open]) { overflow: hidden; }
+#main-content:focus { outline: none; }
+button:enabled, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.site-dialog { color: inherit; max-width: 100%; max-height: 100dvh; }
+.site-dialog::backdrop { background: #010411bd; backdrop-filter: blur(5px); }
+.mentor-dialog { margin: 0 0 0 auto; height: 100dvh; }
+.search-dialog { width: min(42rem, 100% - 1.5rem); margin: min(10dvh, 6rem) auto 0; max-height: 84dvh; }
+.search-dialog input:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .path-card:hover, .action:active { transform: none; }
+}
+
+.reader-page { padding-block: 36px; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.page-intro { display: flex; gap: 20px; align-items: center; }
+.page-intro img { width: 60px; height: 58px; object-fit: contain; flex: none; }
+.page-intro h1 { font: 700 clamp(1.875rem, 3vw, 2.5rem)/1.2 var(--font-display); letter-spacing: -.045em; }
+.page-intro p { color: #b5bed6; font-size: .95rem; line-height: 1.6; margin-top: 5px; max-width: 45rem; }
+.reader-page article { overflow-wrap: anywhere; }
+.reader-page article p { line-height: 1.75; }
+@media (max-width: 639px) {
+  .reader-page { padding-block: 24px; gap: 18px; }
+  .page-intro { gap: 12px; align-items: start; }
+  .page-intro img { width: 40px; height: 40px; }
+  .page-intro p { font-size: 14px; }
+  .page-intro h1 { font-size: 26px; }
+}
+
+/* Keep the app switcher above windows, even after repeated focus changes. */
+@media (max-width: 767px) {
+  .desktop-bar { order: -1; }
+  .desktop-bar > div:first-child { width: 100%; }
+  .desktop-bar .app-launcher { top: 48px; bottom: auto; max-width: calc(100% - 24px); max-height: 360px; overflow: auto; }
+  .sim-window[data-focused=false] { display: none; }
+  .sim-window[data-focused=true] { inset: 8px !important; width: auto !important; height: auto !important; }
+  .window-bar { height: 44px; cursor: default; touch-action: auto; }
+  .window-bar button { padding: 10px; }
 }

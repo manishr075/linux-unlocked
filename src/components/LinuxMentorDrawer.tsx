@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { m } from 'motion/react';
-import { Brain, MessageSquare, RotateCcw, Send, Square, Trash2, X, Zap } from 'lucide-react';
+import { Brain, RotateCcw, Send, Square, Trash2, X, Zap } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 import type { MentorMode } from '../types/api';
 import { postJsonOrSse } from '../utils/aiStream';
 import { scrollIntoViewRespectingMotion } from '../utils/motionPrefs';
+import { Modal } from './Modal';
 import { SafeMarkdown } from './SafeMarkdown';
 
 interface ChatMessage {
@@ -40,7 +41,7 @@ export const LinuxMentorDrawer: React.FC = () => {
     {
       id: 'welcome',
       role: 'model',
-      text: 'Welcome to the **Linux Unlocked Systems Mentor**. Ask any question about Linux architecture, terminal commands, hardware compatibility, or safe migration planning. Switch between Fast, Balanced, and Deep Think modes anytime.',
+      text: 'What would you like to try? I can explain a command, compare distributions, or walk through a lesson.',
       meta: 'System Mentor Ready',
     },
   ]);
@@ -50,19 +51,7 @@ export const LinuxMentorDrawer: React.FC = () => {
 
   useEffect(() => {
     scrollIntoViewRespectingMotion(scrollEndRef.current);
-  }, [messages, loading]);
-
-  useEffect(() => {
-    if (!mentorOpen) return;
-    window.setTimeout(() => inputRef.current?.focus(), 30);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMentorOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mentorOpen, setMentorOpen]);
+  }, [messages, loading, mentorOpen]);
 
   const stopGeneration = () => {
     abortRef.current?.abort();
@@ -192,33 +181,17 @@ export const LinuxMentorDrawer: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mentorOpen, mentorSeedPrompt]);
 
+  if (!mentorOpen) return null;
   return (
-    <>
-      {!mentorOpen && (
-        <button
-          type="button"
-          onClick={() => setMentorOpen(true)}
-          aria-label="Open Linux Mentor chat"
-          className="no-print fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-[#18181B]/95 backdrop-blur-md hover:bg-[#27272A] text-[#FAFAFA] border border-[#3F3F46] hover:border-[#60A5FA]/60 shadow-lg text-xs font-medium transition-all"
-        >
-          <MessageSquare className="w-4 h-4 text-[#60A5FA]" />
-          <span className="hidden sm:inline">Linux Mentor</span>
-          <span className="sm:hidden">Mentor</span>
-        </button>
-      )}
-
-      {mentorOpen && (
-        <aside
-          aria-label="Linux Mentor Assistant"
-          className="no-print fixed inset-y-0 right-0 z-50 w-full sm:w-[460px] bg-[#101012] border-l border-[#27272A] shadow-2xl flex flex-col"
-        >
+    <Modal label="Linux Mentor Assistant" onClose={() => setMentorOpen(false)} initialFocus={inputRef}
+      className="mentor-dialog no-print w-full sm:w-[460px] bg-[#101421] border-l border-[#30374d] shadow-2xl flex flex-col">
           <div className="px-5 py-4 border-b border-[#27272A] flex items-center justify-between gap-3">
             <div>
               <h2 className="font-display font-semibold text-base text-[#FAFAFA]">
-                Linux Systems Mentor
+                Linux Mentor
               </h2>
               <p className="text-xs text-[#A1A1AA]">
-                Streaming multi-turn Q&A with selectable reasoning depth
+                Ask a question about Linux
               </p>
             </div>
             <div className="flex items-center gap-1">
@@ -256,8 +229,8 @@ export const LinuxMentorDrawer: React.FC = () => {
             <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#101012] border border-[#27272A]">
               {(
                 [
-                  { id: 'fast', label: 'Fast', icon: Zap, tone: 'bg-[#3B82F6]' },
-                  { id: 'standard', label: 'Balanced', icon: null, tone: 'bg-[#3B82F6]' },
+                  { id: 'fast', label: 'Fast', icon: Zap, tone: 'bg-kernel' },
+                  { id: 'standard', label: 'Balanced', icon: null, tone: 'bg-kernel' },
                   { id: 'thinking', label: 'Deep Think', icon: Brain, tone: 'bg-[#8B5CF6]' },
                 ] as const
               ).map((item) => {
@@ -267,6 +240,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                   <button
                     key={item.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setMode(item.id)}
                     className={`relative inline-flex items-center justify-center gap-1.5 py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                       active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
@@ -301,7 +275,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                 <div
                   className={`max-w-[92%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
                     mItem.role === 'user'
-                      ? 'bg-[#3B82F6] text-white whitespace-pre-wrap'
+                      ? 'bg-kernel text-white whitespace-pre-wrap'
                       : 'bg-[#18181B] border border-[#27272A] text-[#FAFAFA] text-xs sm:text-[13px]'
                   }`}
                 >
@@ -372,9 +346,9 @@ export const LinuxMentorDrawer: React.FC = () => {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about kernels, commands, distros, or hardware..."
+              placeholder="Ask about Linux…"
               aria-label="Message Linux Systems Mentor"
-              className="flex-1 px-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:border-[#3B82F6] focus:outline-none"
+              className="min-w-0 flex-1 px-3 py-2 text-base sm:text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:border-kernel focus:outline-none"
             />
             {loading ? (
               <button
@@ -390,14 +364,12 @@ export const LinuxMentorDrawer: React.FC = () => {
                 type="submit"
                 disabled={!input.trim()}
                 aria-label="Send message"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-40 text-white transition-colors shrink-0"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-kernel hover:bg-[#2563EB] disabled:opacity-40 text-white transition-colors shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>
             )}
           </form>
-        </aside>
-      )}
-    </>
+    </Modal>
   );
 };

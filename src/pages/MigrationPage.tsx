@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -87,6 +88,15 @@ export const MigrationPage: React.FC = () => {
     resetMigration,
   } = useAppStore();
   const plan = state.migration;
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const step = Number(params.get('step'));
+    if (!STEP_LABELS.some(item => item.num === step)) return;
+    updateMigration({ currentStep: step });
+    const next = new URLSearchParams(params);
+    next.delete('step');
+    setParams(next, { replace: true });
+  }, [params, setParams, updateMigration]);
 
   const [copiedMd, setCopiedMd] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -135,6 +145,11 @@ export const MigrationPage: React.FC = () => {
   const setStep = (step: number) => {
     const clamped = Math.max(1, Math.min(8, step));
     updateMigration({ currentStep: clamped });
+    requestAnimationFrame(() => {
+      const content = document.getElementById('step-content');
+      content?.focus({ preventScroll: true });
+      content?.scrollIntoView({ block: 'start' });
+    });
   };
 
   const handleDownloadMarkdown = () => {
@@ -210,16 +225,16 @@ export const MigrationPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
       {/* Header */}
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#27272A] pb-6">
+      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-subtle pb-6">
         <div className="space-y-2">
-          <p className="text-xs font-mono text-[#8F8F99]">
+          <p className="text-xs font-mono text-muted">
             8-Step Migration Planner · Saved Locally
           </p>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
-            Plan a Safe, Zero-Regret Transition to Linux
+            Plan your switch to Linux
           </h1>
-          <p className="text-sm text-[#A1A1AA] max-w-2xl leading-relaxed">
-            Audit hardware, software blockers, backups, and partition paths (Live USB or No-USB FAT32), then export your Markdown checklist.
+          <p className="text-sm text-userspace max-w-2xl leading-relaxed">
+            Check your hardware, apps and backups. Compare install options and export your checklist.
           </p>
         </div>
 
@@ -227,13 +242,13 @@ export const MigrationPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setStep(6)}
-            className="px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors"
+            className="px-3 py-1.5 rounded-md bg-elevated hover:bg-subtle border border-active text-xs font-medium text-[#FAFAFA] transition-colors"
           >
             Step 6: Partitions &amp; No-USB
           </button>
           <a
             href="#live-usb-lab"
-            className="px-3 py-1.5 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-xs font-medium text-white transition-colors"
+            className="px-3 py-1.5 rounded-md bg-kernel hover:bg-[#2563EB] text-xs font-medium text-white transition-colors"
           >
             Boot Simulator (USB / FAT32)
           </a>
@@ -267,13 +282,13 @@ export const MigrationPage: React.FC = () => {
               aria-current={active ? 'step' : undefined}
               className={`p-2.5 rounded-lg border text-left transition-colors ${
                 active
-                  ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                  ? 'bg-kernel border-kernel text-white'
                   : completed
                     ? 'bg-[#18181B] border-[#3F3F46] text-[#FAFAFA]'
                     : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
               }`}
             >
-              <div className="text-[10px] font-mono opacity-80">STEP 0{step.num}</div>
+              <div className="text-[11px] font-mono">STEP 0{step.num}</div>
               <div className="text-xs font-medium truncate mt-0.5">{step.short}</div>
             </button>
           );
@@ -283,7 +298,7 @@ export const MigrationPage: React.FC = () => {
       {/* Main 2-Column Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Step Content Panel */}
-        <section className="lg:col-span-8 rounded-lg border border-[#27272A] bg-[#101012] p-6 sm:p-8 space-y-6">
+        <section id="step-content" tabIndex={-1} aria-label="Current step" className="lg:col-span-8 rounded-lg border border-[#27272A] bg-[#101012] p-4 sm:p-8 space-y-6">
           {/* STEP 1 */}
           {plan.currentStep === 1 && (
             <div className="space-y-6">
@@ -310,7 +325,7 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.currentOs === os}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.currentOs === os
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          ? 'bg-kernel/15 border-kernel text-[#FAFAFA]'
                           : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -333,7 +348,7 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.primaryWorkflow === wf}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.primaryWorkflow === wf
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          ? 'bg-kernel/15 border-kernel text-[#FAFAFA]'
                           : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -369,7 +384,7 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.hardwareFormFactor === ff}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.hardwareFormFactor === ff
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          ? 'bg-kernel/15 border-kernel text-[#FAFAFA]'
                           : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -390,7 +405,7 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.gpuVendor === gpu}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.gpuVendor === gpu
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          ? 'bg-kernel/15 border-kernel text-[#FAFAFA]'
                           : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -411,7 +426,7 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={plan.wifiChipset === wifi}
                       className={`p-3 rounded-lg border text-left text-sm font-medium transition-colors ${
                         plan.wifiChipset === wifi
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6] text-[#FAFAFA]'
+                          ? 'bg-kernel/15 border-kernel text-[#FAFAFA]'
                           : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -474,7 +489,7 @@ export const MigrationPage: React.FC = () => {
                       key={item.id}
                       className={`rounded-lg border p-4 transition-colors ${
                         checked
-                          ? 'bg-[#18181B] border-[#3B82F6]'
+                          ? 'bg-[#18181B] border-kernel'
                           : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -538,7 +553,7 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={selected}
                       className={`text-left p-4 rounded-lg border transition-colors space-y-2 ${
                         selected
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6]'
+                          ? 'bg-kernel/15 border-kernel'
                           : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -651,7 +666,7 @@ export const MigrationPage: React.FC = () => {
                       aria-pressed={selected}
                       className={`w-full text-left rounded-lg border p-5 space-y-2.5 transition-colors ${
                         selected
-                          ? 'bg-[#3B82F6]/15 border-[#3B82F6]'
+                          ? 'bg-kernel/15 border-kernel'
                           : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
                       }`}
                     >
@@ -709,7 +724,7 @@ export const MigrationPage: React.FC = () => {
                         aria-pressed={driveCapacityGb === cap}
                         className={`px-2 py-0.5 rounded border text-[11px] transition-colors ${
                           driveCapacityGb === cap
-                            ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                            ? 'bg-kernel border-kernel text-white'
                             : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                         }`}
                       >
@@ -748,7 +763,7 @@ export const MigrationPage: React.FC = () => {
                         : row.tone === 'emerald'
                           ? 'border-[#10B981]/50 bg-[#10B981]/10 text-[#34D399]'
                           : row.tone === 'blue'
-                            ? 'border-[#3B82F6]/50 bg-[#3B82F6]/15 text-[#60A5FA]'
+                            ? 'border-kernel/50 bg-kernel/15 text-[#60A5FA]'
                             : row.tone === 'purple'
                               ? 'border-[#8B5CF6]/50 bg-[#8B5CF6]/15 text-[#A78BFA]'
                               : 'border-[#27272A] bg-[#101012] text-[#A1A1AA]';
@@ -889,7 +904,7 @@ export const MigrationPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleDownloadMarkdown}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-kernel hover:bg-[#2563EB] text-white transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
                     Download .md
@@ -983,7 +998,7 @@ export const MigrationPage: React.FC = () => {
               type="button"
               onClick={() => setStep(plan.currentStep + 1)}
               disabled={plan.currentStep === 8}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-40 text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-md bg-kernel hover:bg-[#2563EB] disabled:opacity-40 text-white transition-colors"
             >
               Next Step
               <ArrowRight className="w-3.5 h-3.5" />

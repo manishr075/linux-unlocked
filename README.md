@@ -1,17 +1,21 @@
-# Linux Unlocked — *Your computer. Your freedom.*
+# Linux Unlocked — *Learn Linux by doing*
 
-A vendor-neutral, interactive Linux educational platform covering computing fundamentals from ATX motherboard hardware to the Linux kernel, distributions, browser-safe terminal & desktop sandboxes, hardware compatibility, and safe migration planning.
+Explore Linux in the browser through interactive lessons, a simulated terminal, a desktop and a hardware lab. No installation or account is needed.
+
+Start at home and try `pwd` or `ls`. Files you create are shared between the homepage terminal, Terminal Playground and Desktop Simulator until you reload the page. The first unfinished lesson, quiz answers and preferences are remembered on this device.
+
+Use **Explore** for the Linux Atlas, distribution quiz, app alternatives, hardware lab and migration tools. Press **Ctrl+K** (or **⌘K**) for search and **Alt+M** to switch between User and Dev modes.
 
 ## Features & 10 Routes
 
 | Route | Title | Highlights |
 | --- | --- | --- |
-| `/` | Home | Kinetic Awwwards editorial tour, spotlight bento with live desktop look-switcher, sticky 3D Three.js ATX motherboard ("Inside the Machine") with GLSL copper trace pulse shaders, subtle pointer micro-parallax, CAD workbench floor grid, scroll-choreographed 4-stage walkthrough + Auto-Tour 3D, X-Ray Blueprint edges, 3D-projected callout pins, explode scrub slider + 2D SVG fallback, 7-layer stack explorer synced with 3D signals, live mini-terminal, and quick distro matcher |
+| `/` | Home | A live terminal, lesson resume, desktop layout previews, distro matcher and searchable app alternatives. The 3D motherboard loads near the viewport. Dev mode adds shaders, physics, X-ray, hardware probes and a guided tour. |
 | `/discover` | Discover Linux | 12 structured modules with live Beginner / Practical / Technical depth switching, interactive architecture diagrams, misconceptions, citations, and local progress persistence |
 | `/learn` | Linux Atlas | 14-category technical encyclopedia with search, depth toggle, scrollspy Table of Contents, reading progress bar, bookmarks, and recently viewed tracking |
 | `/experience` | Desktop Simulator | Browser-safe multi-window desktop environment with draggable/resizable windows, auto-tiling layout mode (`Tiling / COSMIC`), `WS1`/`WS2` workspace switcher, `Alt+Tab` window cycling, GNOME topbar clock, switchable desktop presets (Cinnamon, GNOME, KDE, Tiling), and 6 apps sharing an in-memory VFS & live package state synced with CLI `apt`/`dnf`/`flatpak` |
 | `/terminal` | Terminal Playground | In-memory VFS shell supporting 33 safe POSIX, package, service & hardware-sim commands (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `grep`, `head`, `tail`, `wc`, `tree`, `cp`, `mv`, `rm`, `chmod`, `whoami`, `uname`, `history`, `fastfetch`, `lspci`, `lscpu`, `lsblk`, `free`, `ps`, `dmesg`, `apt`, `dnf`, `flatpak`, `systemctl`, `help`, `clear`, `reset`), pipes (`\|`), chaining (`&&`), Tab completion, interactive visual `chmod` permission matrix, live command breakdown, 6-step beginner tutorial, and 4 intermediate missions |
-| `/distributions` | Distribution Explorer | 8 mainstream distributions with custom SVG emblems, tag & search filters, technical dossiers, up-to-4 comparison matrix with shareable URLs (`?compare=...`), and a 6-question weighted recommendation quiz |
+| `/distributions` | Distribution Explorer | 9 distributions with custom SVG emblems, tag & search filters, technical dossiers, up-to-4 comparison matrix with shareable URLs (`?compare=...`), and a 6-question weighted recommendation quiz |
 | `/compatibility` | Compatibility Guide | 10 hardware & software categories, 4 explicit evidence statuses (icon + color + text), companion links (**ProtonDB**, **AreWeAntiCheatYet**, **DistroSea**, **linux-hardware.org**), offline deterministic Hardware Probe Decoder (`lspci -nnk`, `lsusb`, Windows Hardware IDs -> direct `linux-hardware.org` device links, plus IPU6, Qualcomm Wi-Fi & DisplayLink detection), and a 4-step Live USB self-check guide |
 | `/migration` | Migration Planner | Mandatory safety banner, 8 persisted steps, interactive SSD partition sizer + live format safety table (including **No-USB Partition Install** via internal `FAT32` staging + 5-step sequence + distro-aware **GRUB2 Loopback Configurator**), interactive **UEFI & Live Media Boot Simulator** (USB vs Internal FAT32 Partition + firmware boot key reference + `Intel VMD/RST`, `Fast Startup`, `Secure Boot` MOK flags), automatic hardware compatibility cross-check, honest trade-offs (Adobe CC, Excel VBA, kernel anti-cheat), backup & readiness checklists, Print & Markdown (`.md`) export, plus SSE-streamed Deep-Thinking AI Audit (with offline pre-flight synthesis fallback on static hosts) |
 | `/about` | About & Privacy | Neutrality policy, WCAG 2.2 AA accessibility statement, live inspectable `localStorage` viewer, JSON export/import, and one-click reset |
@@ -43,7 +47,7 @@ bun install
 # Run full-stack development server (Express + Vite middleware on port 3000)
 bun run dev
 
-# Run pure-logic & server API unit tests (27 tests)
+# Run pure-logic & server API unit tests (29 tests)
 bun run test
 
 # Type-check with TypeScript strict mode & lint with ESLint (React Hooks + jsx-a11y)
@@ -58,9 +62,15 @@ VITE_BASE_PATH=/linux-unlocked/ bun run build
 # Start compiled production server on Node 20+
 NODE_ENV=production bun run start
 
-# Run headless Chromium/Brave CDP end-to-end QA suite across all 10 routes & 4 viewports
-bun run qa
+# Run headless Chromium/Brave CDP end-to-end QA suite across all 10 routes & 5 viewports
+QA_BROWSER_BIN="$(command -v google-chrome || command -v chromium)" bun run qa
 ```
+
+## Interface and assets
+
+- The mobile lesson and Atlas pickers keep the current article near the top. The phone desktop shows the active app at full width. Tap a taskbar tab to switch or minimise it.
+- The theme uses Tailwind tokens in `src/index.css` and local styles in `src/styles/`. Pixel artwork in `public/*.webp` was generated for this interface and bundled locally.
+- `scripts/qa-e2e.mjs` exercises the homepage prompt, lesson handoff, 3D workbench and tools. Set `QA_SCREENSHOT_DIR` to a local folder for browser captures.
 
 ## Architecture Overview
 
