@@ -138,7 +138,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
     {
       cmd: 'uname -sr',
       cwd: '/home/learner',
-      out: ['Linux 6.12.8-unlocked (WebGL2 + GSAP ScrollTrigger + Cannon.js Dev Bench)'],
+      out: ['Linux 6.12.8-unlocked (simulated)'],
     },
   ]);
 
@@ -300,30 +300,23 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
   return (
     <div
       data-testid="home-dev-view"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 pt-6 pb-10"
+      className="site-width space-y-16 pt-10 pb-10"
     >
       {/* ENGINEER HERO + FULL SILICON & SHADER WORKBENCH */}
       <section id="hardware" aria-labelledby="hero-heading" className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
           <div className="lg:col-span-8 space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#60A5FA]">
-              <span className="px-2 py-0.5 rounded bg-[#101012] border border-kernel/40">
-                Developer mode
-              </span>
-              <span className="text-[#8F8F99]">
-                Interactive hardware lab
-              </span>
-            </div>
+            <div className="reader-tag">Developer mode / Hardware lab</div>
 
             <h1
               id="hero-heading"
-              className="kinetic-var font-display font-bold text-3xl sm:text-5xl leading-[1.06] tracking-tight text-[#FAFAFA]"
+              className="kinetic-var font-display font-bold text-3xl sm:text-5xl leading-[1.06] tracking-tight text-paper"
             >
-              Inside Linux.{' '}
-              <span className="text-[#60A5FA]">From hardware to desktop.</span>
+              Inside Linux
+              <span className="text-kernel-light">.</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-[#A1A1AA] max-w-2xl leading-relaxed">
+            <p className="text-sm sm:text-base text-userspace max-w-2xl leading-relaxed">
               Take the motherboard apart in 3D, inspect simulated temperatures, or follow a system call from an app to the hardware.
             </p>
           </div>
@@ -331,21 +324,21 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2">
             <Link
               to="/terminal"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-kernel hover:bg-[#2563EB] text-white text-xs font-mono font-semibold transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-kernel hover:bg-[#d3ff8f] text-ink text-xs font-mono font-semibold transition-colors whitespace-nowrap"
             >
               <Terminal className="w-3.5 h-3.5" />
               Open Terminal
             </Link>
             <Link
               to="/compatibility"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-[#101012] hover:bg-[#18181B] border border-[#27272A] text-[#FAFAFA] text-xs font-mono transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-surface hover:bg-elevated border border-subtle text-paper text-xs font-mono transition-colors whitespace-nowrap"
             >
               Decode lspci
             </Link>
             <button
               type="button"
               onClick={() => setSiteMode('user')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#101012] border border-[#27272A] text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface border border-subtle text-xs text-userspace hover:text-paper"
             >
               <User className="w-3.5 h-3.5" />
               User View
@@ -381,19 +374,19 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           {/* GSAP ScrollTrigger Continuous Choreography Beats */}
           <div
             ref={scrubTrackRef}
-            className="rounded-lg border border-[#27272A] bg-[#101012]/95 p-4 space-y-3"
+            className="rounded-lg border border-subtle bg-surface/95 p-4 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1AA]">
-                <Layers className="w-3.5 h-3.5 text-[#60A5FA]" />
-                <span>0x01 // GSAP ScrollTrigger 3D Scrollytelling · Scroll or click stages</span>
+              <div className="flex items-center gap-2 text-xs font-mono text-userspace">
+                <Layers className="w-3.5 h-3.5 text-kernel-light" />
+                <span>01 / Hardware tour · Scroll or select a stage</span>
               </div>
               <div className="flex items-center gap-2">
                 {scrollTourPaused && (
                   <button
                     type="button"
                     onClick={() => setScrollTourPaused(false)}
-                    className="px-2.5 py-1 text-[11px] font-mono rounded bg-[#18181B] border border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]"
+                    className="px-2.5 py-1 text-[11px] font-mono rounded bg-elevated border border-active text-userspace hover:text-paper"
                   >
                     Resume Scroll Sync
                   </button>
@@ -413,8 +406,8 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                   aria-pressed={autoTourActive}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-mono rounded border transition-colors ${
                     autoTourActive
-                      ? 'bg-kernel border-kernel text-white'
-                      : 'bg-[#18181B] border-[#3F3F46] text-[#60A5FA] hover:bg-[#27272A]'
+                      ? 'bg-kernel border-kernel text-ink'
+                      : 'bg-elevated border-active text-kernel-light hover:bg-subtle'
                   }`}
                 >
                   <Play className="w-3 h-3" />
@@ -441,16 +434,16 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                     }}
                     className={`text-left p-3 rounded-lg border transition-all ${
                       active
-                        ? 'bg-[#18181B] border-kernel shadow-md'
-                        : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
+                        ? 'bg-elevated border-kernel shadow-md'
+                        : 'bg-canvas border-subtle hover:border-active'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#60A5FA]">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-kernel-light">
                       <span>STAGE {beat.num}</span>
                       <span>{Math.round(beat.explode * 100)}% EXPLODED</span>
                     </div>
-                    <div className="text-xs font-semibold text-[#FAFAFA] mt-1">{beat.title}</div>
-                    <p className="text-[11px] text-[#A1A1AA] mt-1 leading-relaxed">{beat.detail}</p>
+                    <div className="text-xs font-semibold text-paper mt-1">{beat.title}</div>
+                    <p className="text-[11px] text-userspace mt-1 leading-relaxed">{beat.detail}</p>
                   </button>
                 );
               })}
@@ -460,11 +453,11 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
       </section>
 
       {/* INTERACTIVE 7-LAYER KERNEL STACK */}
-      <section aria-labelledby="stack-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
+      <section aria-labelledby="stack-heading" className="space-y-6 pt-12 border-t border-subtle">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <p className="text-xs font-mono text-[#60A5FA]">0x02 // KERNEL &amp; USER SPACE SYSCALL TRACE</p>
-            <h2 id="stack-heading" className="scroll-driven-reveal font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]">
+            <p className="text-xs font-mono text-kernel-light">02 / Follow a system call</p>
+            <h2 id="stack-heading" className="scroll-driven-reveal font-display font-semibold text-2xl sm:text-3xl text-paper">
               Trace open() from Ring 3 userspace across NVMe DMA
             </h2>
           </div>
@@ -472,7 +465,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
             type="button"
             onClick={handleTraceSignal}
             disabled={tracing}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-kernel hover:bg-[#2563EB] disabled:opacity-60 text-white text-xs font-mono font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-kernel hover:bg-[#d3ff8f] disabled:opacity-60 text-ink text-xs font-mono font-semibold transition-colors whitespace-nowrap"
           >
             <Play className="w-3.5 h-3.5" />
             {tracing ? 'Tracing Bus Signal...' : 'Trace open() Syscall'}
@@ -495,17 +488,17 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                   }}
                   className={`w-full text-left px-4 py-3 rounded-lg border transition-all flex items-center justify-between gap-3 ${
                     isSelected
-                      ? 'bg-[#18181B] border-kernel translate-x-1'
-                      : 'bg-[#101012] border-[#27272A] hover:border-[#3F3F46]'
+                      ? 'bg-elevated border-kernel translate-x-1'
+                      : 'bg-surface border-subtle hover:border-active'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="font-mono text-xs text-[#8F8F99] tabular-nums w-5 shrink-0">
+                    <span className="font-mono text-xs text-muted tabular-nums w-5 shrink-0">
                       L{layer.level}
                     </span>
-                    <span className="text-sm font-medium text-[#FAFAFA] truncate">{layer.name}</span>
+                    <span className="text-sm font-medium text-paper truncate">{layer.name}</span>
                   </div>
-                  <span className="text-[11px] font-mono text-[#60A5FA] whitespace-nowrap shrink-0">
+                  <span className="text-[11px] font-mono text-kernel-light whitespace-nowrap shrink-0">
                     {layer.space}
                   </span>
                 </button>
@@ -513,21 +506,21 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
             })}
           </div>
 
-          <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-5">
+          <SpotlightCard className="lg:col-span-6 rounded-lg border border-subtle bg-surface p-6 flex flex-col justify-between gap-5">
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono text-[#8F8F99]">
+              <div className="flex items-center justify-between text-xs font-mono text-muted">
                 <span>Layer {activeLayer.level}/7</span>
-                <span className="text-[#60A5FA]">{activeLayer.space}</span>
+                <span className="text-kernel-light">{activeLayer.space}</span>
               </div>
-              <h3 className="text-xl font-semibold text-[#FAFAFA]">{activeLayer.name}</h3>
-              <p className="text-sm text-[#A1A1AA]">{activeLayer.summary}</p>
-              <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-3.5 space-y-1">
+              <h3 className="text-xl font-semibold text-paper">{activeLayer.name}</h3>
+              <p className="text-sm text-userspace">{activeLayer.summary}</p>
+              <div className="rounded-lg bg-canvas border border-subtle p-3.5 space-y-1">
                 <div className="text-[11px] font-mono text-[#34D399]">Active Trace Event</div>
-                <p className="text-xs sm:text-sm font-mono text-[#FAFAFA]">{activeLayer.traceEvent}</p>
+                <p className="text-xs sm:text-sm font-mono text-paper">{activeLayer.traceEvent}</p>
               </div>
-              <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">{activeLayer.detail}</p>
+              <p className="text-xs sm:text-sm text-userspace leading-relaxed">{activeLayer.detail}</p>
             </div>
-            <pre className="rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 text-xs font-mono text-[#60A5FA] overflow-x-auto">
+            <pre className="rounded-md bg-canvas border border-subtle px-3 py-2 text-xs font-mono text-kernel-light overflow-x-auto">
               $ {activeLayer.command}
             </pre>
           </SpotlightCard>
@@ -538,18 +531,18 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
       <GraphicsLabPanel onTriggerWorkbenchAction={handleGraphicsLabTrigger} />
 
       {/* INLINE TERMINAL + ECOSYSTEM MATRIX */}
-      <section aria-labelledby="sandbox-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-[#27272A]">
-        <SpotlightCard className="lg:col-span-7 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-4">
+      <section aria-labelledby="sandbox-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-subtle">
+        <SpotlightCard className="lg:col-span-7 rounded-lg border border-subtle bg-surface p-6 flex flex-col justify-between gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-mono text-[#60A5FA]">0x04 // SANDBOX SHELL</p>
-              <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-[#FAFAFA] mt-1">
+              <p className="text-xs font-mono text-kernel-light">04 / Shell practice</p>
+              <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-paper mt-1">
                 Execute virtual VFS &amp; proc probes inline
               </h2>
             </div>
             <Link
               to="/terminal"
-              className="text-xs font-mono text-[#60A5FA] hover:underline whitespace-nowrap"
+              className="text-xs font-mono text-kernel-light hover:underline whitespace-nowrap"
             >
               Full Playground →
             </Link>
@@ -561,7 +554,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                 key={preset}
                 type="button"
                 onClick={() => executeMini(preset)}
-                className="px-2.5 py-1 text-xs font-mono rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#60A5FA] transition-colors"
+                className="px-2.5 py-1 text-xs font-mono rounded-md bg-elevated hover:bg-subtle border border-subtle text-kernel-light transition-colors"
               >
                 {preset}
               </button>
@@ -569,17 +562,17 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           </div>
 
           <div
-            className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 font-mono text-xs space-y-2.5 min-h-[190px] max-h-[240px] overflow-y-auto"
+            className="rounded-lg bg-canvas border border-subtle p-4 font-mono text-xs space-y-2.5 min-h-[190px] max-h-[240px] overflow-y-auto"
           >
             {miniLines.map((entry, i) => (
               <div key={`${entry.cmd}-${i}`} className="space-y-1">
-                <div className="text-[#60A5FA]">
-                  learner@sandbox:<span className="text-[#D4D4D8]">{entry.cwd}</span>$ {entry.cmd}
+                <div className="text-kernel-light">
+                  learner@sandbox:<span className="text-userspace-light">{entry.cwd}</span>$ {entry.cmd}
                 </div>
                 {entry.out.map((line, j) => (
                   <div
                     key={j}
-                    className={`whitespace-pre-wrap ${entry.error ? 'text-[#F59E0B]' : 'text-[#FAFAFA]'}`}
+                    className={`whitespace-pre-wrap ${entry.error ? 'text-[#F59E0B]' : 'text-paper'}`}
                   >
                     {line}
                   </div>
@@ -595,8 +588,8 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
             }}
             className="flex items-center gap-2"
           >
-            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#09090B] border border-[#27272A] focus-within:border-kernel">
-              <Terminal className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
+            <div className="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-canvas border border-subtle focus-within:border-kernel">
+              <Terminal className="w-3.5 h-3.5 text-kernel-light shrink-0" />
               <input
                 type="text"
                 value={miniInput}
@@ -606,33 +599,33 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                 spellCheck={false}
                 placeholder="fastfetch | lspci -nnk | cat /etc/os-release..."
                 aria-label="Run a safe command in the mini terminal"
-                className="w-full min-w-0 bg-transparent font-mono text-xs text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none"
+                className="w-full min-w-0 bg-transparent font-mono text-xs text-paper placeholder-muted focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-mono text-[#FAFAFA] transition-colors whitespace-nowrap"
+              className="px-4 py-2 rounded-lg bg-elevated hover:bg-subtle border border-active text-xs font-mono text-paper transition-colors whitespace-nowrap"
             >
               Exec
             </button>
           </form>
         </SpotlightCard>
 
-        <SpotlightCard className="lg:col-span-5 rounded-lg border border-[#27272A] bg-[#101012] p-6 flex flex-col justify-between gap-4">
+        <SpotlightCard className="lg:col-span-5 rounded-lg border border-subtle bg-surface p-6 flex flex-col justify-between gap-4">
           <div className="space-y-2">
-            <p className="text-xs font-mono text-[#60A5FA]">0x05 // ECOSYSTEM MATRIX</p>
-            <h3 className="font-display font-semibold text-xl text-[#FAFAFA]">
+            <p className="text-xs font-mono text-kernel-light">05 / Linux ecosystem</p>
+            <h3 className="font-display font-semibold text-xl text-paper">
               Architectural Separation of Concerns
             </h3>
           </div>
-          <div className="divide-y divide-[#27272A] border-t border-b border-[#27272A] text-xs">
+          <div className="divide-y divide-subtle border-t border-b border-subtle text-xs">
             {ECOSYSTEM_ROWS.map((row) => (
               <div key={row.layer} className="py-3 flex items-start justify-between gap-3">
                 <div>
-                  <div className="font-semibold text-[#FAFAFA]">{row.layer}</div>
-                  <div className="font-mono text-[11px] text-[#8F8F99] mt-0.5">{row.examples}</div>
+                  <div className="font-semibold text-paper">{row.layer}</div>
+                  <div className="font-mono text-[11px] text-muted mt-0.5">{row.examples}</div>
                 </div>
-                <Link to={row.route} className="font-mono text-[#60A5FA] hover:underline shrink-0">
+                <Link to={row.route} className="font-mono text-kernel-light hover:underline shrink-0">
                   →
                 </Link>
               </div>
@@ -640,33 +633,33 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           </div>
           <Link
             to="/experience"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[#FAFAFA] text-xs font-mono transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-elevated hover:bg-subtle border border-active text-paper text-xs font-mono transition-colors"
           >
-            <Monitor className="w-4 h-4 text-[#60A5FA]" />
+            <Monitor className="w-4 h-4 text-kernel-light" />
             Open Wayland Desktop + Flatseal Sim
           </Link>
         </SpotlightCard>
       </section>
 
       {/* LINUX ATLAS DIRECTORY */}
-      <section aria-labelledby="atlas-preview-heading" className="space-y-6 pt-12 border-t border-[#27272A]">
+      <section aria-labelledby="atlas-preview-heading" className="space-y-6 pt-12 border-t border-subtle">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-mono text-[#60A5FA]">0x06 // LINUX ATLAS REFERENCE</p>
-            <h2 id="atlas-preview-heading" className="font-display font-semibold text-2xl text-[#FAFAFA]">
+            <p className="text-xs font-mono text-kernel-light">06 / Linux Atlas</p>
+            <h2 id="atlas-preview-heading" className="font-display font-semibold text-2xl text-paper">
               14 Technical Domains &amp; Primary Sources
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
               to="/discover"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FAFAFA] text-[#09090B] text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-paper text-canvas text-xs font-semibold"
             >
               <BookOpen className="w-3.5 h-3.5" /> 12-Module Track
             </Link>
             <Link
               to="/sources"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#101012] border border-[#27272A] text-xs font-mono text-[#FAFAFA]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface border border-subtle text-xs font-mono text-paper"
             >
               <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" /> Citations
             </Link>
@@ -677,22 +670,22 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           {ATLAS_FEATURED_PREVIEWS.map((article) => (
             <SpotlightCard
               key={article.id}
-              className="rounded-lg border border-[#27272A] bg-[#101012] hover:border-[#3F3F46]"
+              className="rounded-lg border border-subtle bg-surface hover:border-active"
             >
               <Link
                 to={`/learn?article=${article.id}`}
                 className="group p-5 h-full flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2">
-                  <div className="text-xs font-mono text-[#8F8F99]">
+                  <div className="text-xs font-mono text-muted">
                     {article.category} · {article.readMinutes} min
                   </div>
-                  <h3 className="text-base font-semibold text-[#FAFAFA] group-hover:text-white">
+                  <h3 className="text-base font-semibold text-paper group-hover:text-white">
                     {article.title}
                   </h3>
-                  <p className="text-xs text-[#A1A1AA] leading-relaxed">{article.summary}</p>
+                  <p className="text-xs text-userspace leading-relaxed">{article.summary}</p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-mono text-[#60A5FA] group-hover:underline">
+                <span className="inline-flex items-center gap-1 text-xs font-mono text-kernel-light group-hover:underline">
                   Read specs <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </Link>

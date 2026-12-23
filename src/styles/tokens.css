@@ -1,25 +1,31 @@
 :root {
-  --bg-primary: #09090B;
-  --surface-primary: #101012;
-  --surface-secondary: #18181B;
-  --border-subtle: #27272A;
-  --border-active: #3F3F46;
+  --bg-primary: #0b0c0b;
+  --surface-primary: #141613;
+  --surface-secondary: #1d201b;
+  --border-subtle: #30342e;
+  --border-active: #464d41;
 
-  --accent-primary: #3B82F6;
-  --accent-primary-light: #60A5FA;
-  --accent-secondary: #A1A1AA;
+  --accent-primary: #bafd58;
+  --accent-primary-light: #bfff68;
+  --accent-secondary: #b5bbaf;
   --accent-secondary-light: #D4D4D8;
 
   --status-verified: #10B981;
   --status-reported: #06B6D4;
   --status-issues: #F59E0B;
-  --status-unknown: #8F8F99;
+  --status-unknown: #9da596;
 
-  --text-primary: #FAFAFA;
-  --text-secondary: #A1A1AA;
-  --text-muted: #8F8F99;
+  --text-primary: #f3f4ed;
+  --text-secondary: #b5bbaf;
+  --text-muted: #9da596;
 
   --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --ink:#0b0c0b;
+  --paper:#f3f4ed;
+  --line:#30322e;
+  --signal:#bafd58;
+  --ease:cubic-bezier(.18,.8,.25,1);
 }

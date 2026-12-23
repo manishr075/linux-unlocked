@@ -308,11 +308,12 @@ export class MotherboardSceneEngine {
     const height = Math.max(this.container.clientHeight, 320);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x09090b);
-    this.scene.fog = new THREE.FogExp2(0x09090b, 0.038);
+    this.scene.background = new THREE.Color(0x10120f);
+    this.scene.fog = new THREE.FogExp2(0x10120f, 0.038);
 
     this.camera = new THREE.PerspectiveCamera(37, width / height, 0.1, 80);
-    this.camera.position.set(5.45, 4.15, 5.75);
+    this.camera.position.set(5.25, 6.55, 7.22);
+    this.frameBoard(width, height);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: !this.isSoftwareGl,
@@ -324,7 +325,7 @@ export class MotherboardSceneEngine {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.18;
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     this.container.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.display = 'block';
@@ -338,7 +339,7 @@ export class MotherboardSceneEngine {
     this.textures.push(envTex);
     pmremGenerator.dispose();
 
-    const hemiLight = new THREE.HemisphereLight(0xa5c8ff, 0x11151e, 0.78);
+    const hemiLight = new THREE.HemisphereLight(0xe8f3ff, 0x172016, 0.62);
     this.scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.25);
@@ -358,7 +359,7 @@ export class MotherboardSceneEngine {
     }
     this.scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.05);
+    const rimLight = new THREE.DirectionalLight(0xbbff88, 1.55);
     rimLight.position.set(-6.0, 4.8, -5.2);
     this.scene.add(rimLight);
 
@@ -635,7 +636,7 @@ export class MotherboardSceneEngine {
     shadowPlane.position.y = -0.22;
     this.scene.add(shadowPlane);
 
-    const gridFloor = new THREE.GridHelper(16, 28, 0x27272a, 0x141417);
+    const gridFloor = new THREE.GridHelper(16, 28, 0x353d30, 0x20251e);
     gridFloor.position.y = -0.235;
     if (Array.isArray(gridFloor.material)) {
       gridFloor.material.forEach((m) => this.trackMat(m));
@@ -972,8 +973,8 @@ export class MotherboardSceneEngine {
     );
     const ramAccentMat = this.trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x60a5fa,
-        emissive: 0x2563eb,
+        color: 0xbdff73,
+        emissive: 0x99cf42,
         emissiveIntensity: 0.42,
         roughness: 0.18,
         metalness: 0.2,
@@ -1470,10 +1471,12 @@ export class MotherboardSceneEngine {
     this.boardRoot.updateMatrixWorld(true);
     const anchors: ProjectedAnchor[] = [];
     this.componentGroups.forEach((entry, id) => {
+      // The data describes the assembled board. Convert to the part's local frame
+      // before applying the animated group transform, or the lateral offset doubles.
       SCRATCH_VEC3.set(
-        entry.anchor[0],
+        entry.anchor[0] - entry.group.position.x,
         entry.anchor[1] - entry.baseY,
-        entry.anchor[2],
+        entry.anchor[2] - entry.group.position.z,
       ).applyMatrix4(entry.group.matrixWorld);
       SCRATCH_VEC3.project(this.camera);
       const visible =
@@ -1491,6 +1494,16 @@ export class MotherboardSceneEngine {
       });
     });
     this.callbacks.onProjectAnchors(anchors);
+  }
+
+  private frameBoard(width: number, height: number) {
+    // Preserve a useful horizontal field of view in portrait workbenches.
+    const aspect = width / height;
+    this.camera.aspect = aspect;
+    this.camera.fov = THREE.MathUtils.radToDeg(
+      2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(18.5)) * Math.max(1, 1.17 / aspect)),
+    );
+    this.camera.updateProjectionMatrix();
   }
 
   public refreshHudAnchors() {
@@ -1515,10 +1528,10 @@ export class MotherboardSceneEngine {
           mat.emissive.setHex(0x10b981);
           mat.emissiveIntensity = isSelected ? 0.7 : isHovered ? 0.5 : 0.34;
         } else if (isSelected) {
-          mat.emissive.setHex(0x2563eb);
+          mat.emissive.setHex(0x91d432);
           mat.emissiveIntensity = this.blueprintMode ? 0.72 : 0.42;
         } else if (isHovered) {
-          mat.emissive.setHex(0x60a5fa);
+          mat.emissive.setHex(0xbbeb84);
           mat.emissiveIntensity = this.blueprintMode ? 0.5 : 0.25;
         } else {
           const isBusActive = id === 'bus';
@@ -1673,10 +1686,10 @@ export class MotherboardSceneEngine {
     this.explodedTarget = p;
     this.controls.autoRotate = false;
     const angle = 0.78 + p * 0.65;
-    const radius = 7.7 - p * 1.1;
-    const yHeight = 4.25 - p * 0.85;
+    const radius = 8.9 - p * .4;
+    const yHeight = 6.55 - p * 1.85;
     this.cameraGoalPos = new THREE.Vector3(Math.cos(angle) * radius, yHeight, Math.sin(angle) * radius);
-    this.cameraGoalTarget = new THREE.Vector3(0, 0.44 + p * 0.18, 0);
+    this.cameraGoalTarget = new THREE.Vector3(0, 0.44 + p * 0.58, 0);
     this.needsIdleRender = true;
     if (this.isSoftwareGl || this.prefersReducedMotion) {
       this.explodedCurrent = p;
@@ -1724,7 +1737,7 @@ export class MotherboardSceneEngine {
     this.controls.autoRotate = false;
     this.needsIdleRender = true;
     if (preset === 'isometric' || preset === 'reset') {
-      this.cameraGoalPos = new THREE.Vector3(5.45, 4.15, 5.75);
+      this.cameraGoalPos = new THREE.Vector3(5.25, 6.55, 7.22);
       this.cameraGoalTarget = new THREE.Vector3(0, 0.44, 0);
       if (preset === 'reset') {
         this.setExploded(false);
@@ -1867,8 +1880,7 @@ export class MotherboardSceneEngine {
       if (this.disposed) return;
       const w = Math.max(this.container.clientWidth, 280);
       const h = Math.max(this.container.clientHeight, 260);
-      this.camera.aspect = w / h;
-      this.camera.updateProjectionMatrix();
+      this.frameBoard(w, h);
       this.renderer.setSize(w, h);
       this.needsIdleRender = true;
       if (this.isSoftwareGl) this.requestRender();

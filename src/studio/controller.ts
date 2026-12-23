@@ -1,0 +1,157 @@
+import { createRenderer } from './renderer';
+import { poses } from './poses';
+
+// Own the render loop outside React. Static, hidden and off-screen views stop requesting frames.
+export function attachWorkstation(
+  canvas: HTMLCanvasElement,
+  getReveal: () => number,
+  onLoss: () => void,
+  onReady: () => void,
+) {
+  const engine = createRenderer(canvas);
+  // Software rasterizers share the CPU with the rest of the page. Start on demand,
+  // keeping drag, keyboard and boot steps live. Play opts into continuous motion.
+  const gl = canvas.getContext('webgl2')!;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const device = String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  const software = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(device);
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const abort = new AbortController();
+  const { signal } = abort;
+  let width = 0,
+    frame = 0,
+    last = 0,
+    time = 0;
+  let visible = true,
+    paused = software,
+    phase = 0,
+    bootPose = 1;
+  let rotation = 0,
+    tilt = 0,
+    parallax = 0,
+    elevation = 0;
+  let drag: { pointer: number; x: number; y: number; turn: number; tilt: number } | undefined;
+  let [yaw, pitch, roll, open]: readonly number[] = poses[0];
+  let bob = 0,
+    ready = false;
+  function invalidate() {
+    if (!frame && !document.hidden && visible && width && !signal.aborted)
+      frame = requestAnimationFrame(render);
+  }
+  function render(now: number) {
+    frame = 0;
+    if (signal.aborted || !visible || document.hidden || !width) return;
+    const still = media.matches || paused;
+    const dt = Math.min(0.075, Math.max(0, now - last) / 1000);
+    if (!still && !drag && dt < 0.032) return invalidate();
+    last = now;
+    if (!still) time += dt;
+    // The case opens with the page. Preserve the last boot pose when scrolling
+    // back up so the machine can close from any step without a camera jump.
+    const progress = still ? Number(phase > 0) : getReveal();
+    const start = poses[0];
+    const end = poses[bootPose];
+    const turn = start[0] + (end[0] - start[0]) * progress;
+    const look = start[1] + (end[1] - start[1]) * progress;
+    const bank = start[2] + (end[2] - start[2]) * progress;
+    const gap = end[3] * progress;
+    const idle = still || drag ? 0 : 1 - progress;
+    const targetYaw = turn + rotation + idle * (parallax + Math.sin(time * 0.53) * 0.045);
+    const targetTilt = Math.min(0.64, Math.max(0.08, look + tilt + idle * elevation));
+    const alpha = still ? 1 : 1 - Math.exp(-(drag ? 24 : 5.8) * dt);
+    yaw += (targetYaw - yaw) * alpha;
+    pitch += (targetTilt - pitch) * alpha;
+    roll += (bank - roll) * alpha;
+    open += (gap - open) * alpha;
+    bob += (idle * Math.sin(time * 1.23) * 0.058 - bob) * alpha;
+    engine.draw(width, yaw, pitch, roll, open, phase, bob, time);
+    if (!ready) {
+      ready = true;
+      onReady();
+    }
+    if (!still) invalidate();
+  }
+  const resize = new ResizeObserver(([entry]) => {
+    const w = entry.contentRect.width;
+    width = Math.min(software ? 960 : 1320, Math.round(w * Math.min(devicePixelRatio, 1.8)));
+    invalidate();
+  });
+  resize.observe(canvas);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    invalidate();
+  });
+  observer.observe(canvas);
+  function reset() {
+    rotation = tilt = parallax = elevation = 0;
+    yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    invalidate();
+  }
+  function nudge(delta: number) {
+    rotation += delta;
+    invalidate();
+  }
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      canvas.setPointerCapture(e.pointerId);
+      drag = { pointer: e.pointerId, x: e.clientX, y: e.clientY, turn: rotation, tilt };
+      parallax = elevation = 0;
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    'pointermove',
+    (e) => {
+      if (drag && e.pointerId === drag.pointer) {
+        rotation = drag.turn + ((e.clientX - drag.x) * 5.4) / canvas.clientWidth;
+        tilt = Math.max(-0.24, Math.min(0.34, drag.tilt + (e.clientY - drag.y) * 0.0045));
+        invalidate();
+      } else if (e.pointerType === 'mouse') {
+        parallax = (e.offsetX / canvas.clientWidth - 0.5) * 0.272;
+        elevation = (e.offsetY / canvas.clientHeight - 0.5) * 0.127;
+      }
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    'pointerleave',
+    () => {
+      parallax = elevation = 0;
+    },
+    { signal },
+  );
+  canvas.addEventListener(
+    'lostpointercapture',
+    () => {
+      drag = undefined;
+    },
+    { signal },
+  );
+  document.addEventListener('visibilitychange', invalidate, { signal });
+  media.addEventListener('change', invalidate, { signal });
+  canvas.addEventListener('webglcontextlost', onLoss, { signal });
+  return {
+    nudge,
+    reset,
+    initiallyPaused: software,
+    setPhase(index: number) {
+      if (phase === index) return;
+      phase = index;
+      if (index) bootPose = index;
+      reset();
+    },
+    pause(value: boolean) {
+      paused = value;
+      invalidate();
+    },
+    destroy() {
+      abort.abort();
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      observer.disconnect();
+      engine.dispose();
+    },
+  };
+}

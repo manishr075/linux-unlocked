@@ -169,19 +169,19 @@ export const LiveUsbBootSimulator: React.FC<{
     <section
       id="live-usb-lab"
       aria-labelledby="live-usb-lab-heading"
-      className="rounded-lg border border-[#3F3F46] bg-[#101012] p-6 sm:p-8 space-y-6 print:hidden"
+      className="rounded-lg border border-active bg-surface p-6 sm:p-8 space-y-6 print:hidden"
     >
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#27272A] pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-subtle pb-5">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#10B981]">
             <Usb className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Zero-Write Pre-Install Lab · Live USB OR Internal FAT32 Partition</span>
           </div>
-          <h2 id="live-usb-lab-heading" className="text-2xl font-semibold text-[#FAFAFA]">
+          <h2 id="live-usb-lab-heading" className="text-2xl font-semibold text-paper">
             UEFI &amp; Live Media Boot Simulator (USB or No-USB Partition)
           </h2>
-          <p className="text-sm text-[#A1A1AA] max-w-2xl">
-            Step through booting Linux from either a flash drive OR a dedicated internal <code className="text-[#60A5FA]">FAT32</code> staging partition without needing a USB stick—and inspect Intel RST, Windows Fast Startup, and MOK flags.
+          <p className="text-sm text-userspace max-w-2xl">
+            Step through booting Linux from either a flash drive OR a dedicated internal <code className="text-kernel-light">FAT32</code> staging partition without needing a USB stick—and inspect Intel RST, Windows Fast Startup, and MOK flags.
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export const LiveUsbBootSimulator: React.FC<{
               if (stageIdx >= BOOT_STAGES.length - 1) setStageIdx(0);
               setAutoBooting((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-kernel hover:bg-[#2563EB] text-white text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-kernel hover:bg-[#d3ff8f] text-ink text-xs font-medium transition-colors"
           >
             <Play className="w-3.5 h-3.5" />
             {autoBooting ? 'Pause Boot Sequence' : 'Auto-Boot Live Session'}
@@ -204,7 +204,7 @@ export const LiveUsbBootSimulator: React.FC<{
               setStageIdx((s) => Math.min(BOOT_STAGES.length - 1, s + 1));
             }}
             disabled={stageIdx >= BOOT_STAGES.length - 1}
-            className="px-3 py-2 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] disabled:opacity-40"
+            className="px-3 py-2 rounded-md bg-elevated hover:bg-subtle border border-active text-xs font-medium text-paper disabled:opacity-40"
           >
             Next Stage
           </button>
@@ -214,7 +214,7 @@ export const LiveUsbBootSimulator: React.FC<{
               setAutoBooting(false);
               setStageIdx(0);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-canvas hover:bg-elevated border border-subtle text-xs text-userspace hover:text-paper"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reboot USB
@@ -223,22 +223,22 @@ export const LiveUsbBootSimulator: React.FC<{
       </div>
 
       {/* Boot Media Switch (USB vs No-USB Internal Partition) + Hardware Toggles */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-3">
-        <div className="text-xs font-mono text-[#A1A1AA]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-subtle bg-canvas px-4 py-3">
+        <div className="text-xs font-mono text-userspace">
           Boot Media Source:
-          <span className="ml-2 text-[#FAFAFA] font-sans font-medium">
+          <span className="ml-2 text-paper font-sans font-medium">
             {mediaSource === 'partition'
               ? 'No-USB Method (Internal FAT32 Staging Partition)'
               : 'Live USB Flash Drive'}
           </span>
         </div>
-        <div className="inline-flex rounded-md border border-[#27272A] bg-[#101012] p-0.5 text-xs">
+        <div className="inline-flex rounded-md border border-subtle bg-surface p-0.5 text-xs">
           <button
             type="button"
             onClick={() => setMediaSource('usb')}
             aria-pressed={mediaSource === 'usb'}
             className={`px-3 py-1 rounded transition-colors ${
-              mediaSource === 'usb' ? 'bg-kernel text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+              mediaSource === 'usb' ? 'bg-kernel text-ink' : 'text-userspace hover:text-paper'
             }`}
           >
             USB Flash Drive
@@ -250,7 +250,7 @@ export const LiveUsbBootSimulator: React.FC<{
             className={`px-3 py-1 rounded transition-colors ${
               mediaSource === 'partition'
                 ? 'bg-[#10B981] text-[#052E16] font-semibold'
-                : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                : 'text-userspace hover:text-paper'
             }`}
           >
             Internal FAT32 Partition (No USB)
@@ -266,20 +266,20 @@ export const LiveUsbBootSimulator: React.FC<{
           aria-pressed={rstMode}
           className={`p-3.5 rounded-lg border text-left transition-colors ${
             rstMode
-              ? 'bg-[#F59E0B]/10 border-[#F59E0B] text-[#FAFAFA]'
-              : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA]'
+              ? 'bg-[#F59E0B]/10 border-[#F59E0B] text-paper'
+              : 'bg-canvas border-subtle hover:border-active text-userspace'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-mono">
             <span className="flex items-center gap-1.5">
-              <HardDrive className="w-3.5 h-3.5 text-[#60A5FA]" />
+              <HardDrive className="w-3.5 h-3.5 text-kernel-light" />
               Storage Controller
             </span>
             <span className={rstMode ? 'text-[#F59E0B]' : 'text-[#34D399]'}>
               {rstMode ? 'Intel VMD/RST' : 'AHCI / NVMe'}
             </span>
           </div>
-          <p className="text-[11px] text-[#A1A1AA] mt-1.5">
+          <p className="text-[11px] text-userspace mt-1.5">
             {rstMode
               ? 'Simulated RAID hides internal SSD in kernel probe.'
               : 'Direct NVMe namespace exposes drive cleanly.'}
@@ -292,20 +292,20 @@ export const LiveUsbBootSimulator: React.FC<{
           aria-pressed={fastStartup}
           className={`p-3.5 rounded-lg border text-left transition-colors ${
             fastStartup
-              ? 'bg-[#F59E0B]/10 border-[#F59E0B] text-[#FAFAFA]'
-              : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA]'
+              ? 'bg-[#F59E0B]/10 border-[#F59E0B] text-paper'
+              : 'bg-canvas border-subtle hover:border-active text-userspace'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-mono">
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-kernel-light" />
               Windows Shutdown
             </span>
             <span className={fastStartup ? 'text-[#F59E0B]' : 'text-[#34D399]'}>
               {fastStartup ? 'Fast Startup ON' : 'Full Shutdown'}
             </span>
           </div>
-          <p className="text-[11px] text-[#A1A1AA] mt-1.5">
+          <p className="text-[11px] text-userspace mt-1.5">
             {fastStartup
               ? 'hiberfil.sys leaves NTFS dirty lock if resizing Windows.'
               : 'Clean unmount ready for read/write or safe resize.'}
@@ -318,20 +318,20 @@ export const LiveUsbBootSimulator: React.FC<{
           aria-pressed={secureBootIssue}
           className={`p-3.5 rounded-lg border text-left transition-colors ${
             secureBootIssue
-              ? 'bg-[#F59E0B]/10 border-[#F59E0B] text-[#FAFAFA]'
-              : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA]'
+              ? 'bg-[#F59E0B]/10 border-[#F59E0B] text-paper'
+              : 'bg-canvas border-subtle hover:border-active text-userspace'
           }`}
         >
           <div className="flex items-center justify-between text-xs font-mono">
             <span className="flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5 text-[#60A5FA]" />
+              <Cpu className="w-3.5 h-3.5 text-kernel-light" />
               Kernel Modules
             </span>
             <span className={secureBootIssue ? 'text-[#F59E0B]' : 'text-[#34D399]'}>
               {secureBootIssue ? 'Unsigned DKMS' : 'Signed Shim'}
             </span>
           </div>
-          <p className="text-[11px] text-[#A1A1AA] mt-1.5">
+          <p className="text-[11px] text-userspace mt-1.5">
             {secureBootIssue
               ? 'Unsigned third-party module blocked unless MOK enrolled.'
               : 'Signed distribution shim boots natively under Secure Boot.'}
@@ -355,27 +355,27 @@ export const LiveUsbBootSimulator: React.FC<{
                 }}
                 className={`w-full text-left p-3 rounded-lg border transition-colors ${
                   active
-                    ? 'bg-[#18181B] border-kernel'
+                    ? 'bg-elevated border-kernel'
                     : passed
-                      ? 'bg-[#09090B] border-[#10B981]/35'
-                      : 'bg-[#09090B] border-[#27272A] opacity-75 hover:opacity-100'
+                      ? 'bg-canvas border-[#10B981]/35'
+                      : 'bg-canvas border-subtle opacity-75 hover:opacity-100'
                 }`}
               >
                 <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className={active ? 'text-[#60A5FA]' : 'text-[#A1A1AA]'}>{stage.label}</span>
+                  <span className={active ? 'text-kernel-light' : 'text-userspace'}>{stage.label}</span>
                   {passed && <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />}
                 </div>
-                <div className="text-xs font-semibold text-[#FAFAFA] mt-0.5">{stage.title}</div>
-                {active && <p className="text-[11px] text-[#A1A1AA] mt-1 leading-relaxed">{stage.summary}</p>}
+                <div className="text-xs font-semibold text-paper mt-0.5">{stage.title}</div>
+                {active && <p className="text-[11px] text-userspace mt-1 leading-relaxed">{stage.summary}</p>}
               </button>
             );
           })}
         </div>
 
-        <div className="lg:col-span-7 rounded-lg border border-[#27272A] bg-[#09090B] flex flex-col overflow-hidden">
-          <div className="px-4 py-2.5 bg-[#18181B] border-b border-[#27272A] flex items-center justify-between text-xs font-mono">
-            <span className="flex items-center gap-2 text-[#A1A1AA]">
-              <Terminal className="w-3.5 h-3.5 text-[#60A5FA]" />
+        <div className="lg:col-span-7 rounded-lg border border-subtle bg-canvas flex flex-col overflow-hidden">
+          <div className="px-4 py-2.5 bg-elevated border-b border-subtle flex items-center justify-between text-xs font-mono">
+            <span className="flex items-center gap-2 text-userspace">
+              <Terminal className="w-3.5 h-3.5 text-kernel-light" />
               <span>live-usb-dmesg.log · Stage {stageIdx + 1}/5</span>
             </span>
             <span
@@ -424,14 +424,14 @@ export const LiveUsbBootSimulator: React.FC<{
       </div>
 
       {/* UEFI Firmware Boot Keys & Windows Advanced Startup Shortcut */}
-      <div className="rounded-lg border border-[#27272A] bg-[#09090B] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#A1A1AA]">
+      <div className="rounded-lg border border-subtle bg-canvas px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-userspace">
         <span>
-          UEFI One-Time Boot Keys: <strong className="text-[#FAFAFA]">Dell/Lenovo</strong> F12 ·{' '}
-          <strong className="text-[#FAFAFA]">HP</strong> F9 · <strong className="text-[#FAFAFA]">ASUS</strong> F8 ·{' '}
-          <strong className="text-[#FAFAFA]">MSI</strong> F11 · <strong className="text-[#FAFAFA]">Acer</strong> F12
+          UEFI One-Time Boot Keys: <strong className="text-paper">Dell/Lenovo</strong> F12 ·{' '}
+          <strong className="text-paper">HP</strong> F9 · <strong className="text-paper">ASUS</strong> F8 ·{' '}
+          <strong className="text-paper">MSI</strong> F11 · <strong className="text-paper">Acer</strong> F12
         </span>
-        <span className="text-[#8F8F99]">
-          Windows shortcut: <code className="text-[#60A5FA]">Shift + Restart</code> → Troubleshoot → UEFI Firmware Settings
+        <span className="text-muted">
+          Windows shortcut: <code className="text-kernel-light">Shift + Restart</code> → Troubleshoot → UEFI Firmware Settings
         </span>
       </div>
     </section>

@@ -4,7 +4,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'linux-mint',
     name: 'Linux Mint',
-    tagline: 'Calm, familiar desktop built for effortless everyday computing.',
+    tagline: 'A familiar taskbar with a choice of Cinnamon, MATE or Xfce.',
     lineage: 'Ubuntu LTS -> Debian',
     audience: 'Windows switchers, everyday home & office users, older hardware owners',
     difficulty: 'Beginner',
@@ -41,7 +41,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'ubuntu',
     name: 'Ubuntu',
-    tagline: 'The world’s most widely documented desktop and cloud Linux standard.',
+    tagline: 'Choose an LTS release for a longer support window and fewer major upgrades.',
     lineage: 'Debian',
     audience: 'Beginners, developers, cloud/AI practitioners, enterprise workstations',
     difficulty: 'Beginner',
@@ -78,7 +78,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'fedora',
     name: 'Fedora Workstation',
-    tagline: 'Clean, upstream-first workstation balancing modern kernels with strong polish.',
+    tagline: 'Try a GNOME desktop with frequent releases and recent development tools.',
     lineage: 'Independent (Upstream to Red Hat Enterprise Linux)',
     audience: 'Developers, modern laptop owners, GNOME & KDE enthusiasts',
     difficulty: 'Intermediate',
@@ -115,7 +115,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'pop-os',
     name: 'Pop!_OS',
-    tagline: 'Hardware-tuned Ubuntu derivative built for creators, engineers, and gamers.',
+    tagline: 'A desktop with built-in tiling for working across several windows.',
     lineage: 'Ubuntu LTS -> Debian',
     audience: 'NVIDIA/AMD gamers, software engineers, STEM & AI workstations',
     difficulty: 'Beginner',
@@ -152,7 +152,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'debian',
     name: 'Debian',
-    tagline: 'Community-governed bedrock prized for uncompromising stability and longevity.',
+    tagline: 'Stable releases prioritize predictable updates over the latest app versions.',
     lineage: 'Independent (Root of Ubuntu, Mint, Pop!_OS)',
     audience: 'Stability-focused desktop users, sysadmins, servers, older PCs',
     difficulty: 'Intermediate',
@@ -189,7 +189,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'opensuse',
     name: 'openSUSE (Tumbleweed & Leap)',
-    tagline: 'Precision-engineered rolling and stable editions with automatic Btrfs rollbacks.',
+    tagline: 'Choose rolling updates with Tumbleweed or a fixed release with Leap.',
     lineage: 'Independent (Related to SUSE Linux Enterprise)',
     audience: 'Power users, KDE Plasma fans, reliability-minded enthusiasts',
     difficulty: 'Intermediate',
@@ -226,7 +226,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'zorin-os',
     name: 'Zorin OS',
-    tagline: 'Design-forward transitional desktop crafted specifically for Windows and macOS switchers.',
+    tagline: 'Switch desktop layouts if you are used to Windows or macOS.',
     lineage: 'Ubuntu LTS -> Debian',
     audience: 'Complete beginners, schools, families, older PC revivals (Lite)',
     difficulty: 'Beginner',
@@ -263,7 +263,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'arch-linux',
     name: 'Arch Linux',
-    tagline: 'Minimal, do-it-yourself rolling distribution paired with the finest wiki in Linux.',
+    tagline: 'Build a rolling system from a small base and choose each component yourself.',
     lineage: 'Independent',
     audience: 'Advanced learners, customizers, enthusiasts who want total architectural clarity',
     difficulty: 'Advanced',
@@ -300,7 +300,7 @@ export const DISTRIBUTIONS: Distribution[] = [
   {
     id: 'bazzite',
     name: 'Bazzite',
-    tagline: 'Immutable gaming-first Fedora Atomic OS with Proton, Steam & GPU drivers preconfigured.',
+    tagline: 'A Fedora-based gaming system with Steam and a way to roll back system updates.',
     lineage: 'Universal Blue -> Fedora Atomic (Kinoite / Silverblue)',
     audience: 'PC gamers, handheld owners, and newcomers wanting unbreakable rollback updates',
     difficulty: 'Beginner',

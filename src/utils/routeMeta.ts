@@ -9,7 +9,7 @@ export interface RouteMetaEntry {
 const DEFAULT_META: RouteMetaEntry = {
   title: 'Linux Unlocked — Learn Linux by doing',
   description:
-    'Understand Linux, explore computer architecture in 3D, experience a safe browser desktop and terminal, compare distributions, verify compatibility, and build a backup-first migration plan.',
+    'Take apart a 3D computer, watch Linux boot and practice commands in a browser terminal. Explore 12 lessons, try a desktop and compare Linux distributions.',
 };
 
 export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
@@ -17,7 +17,7 @@ export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
   '/discover': {
     title: 'Discover Linux Architecture & Fundamentals — Linux Unlocked',
     description:
-      '12 structured learning modules explaining kernels, user space, filesystems, packages, Wayland, and booting at Beginner, Practical, and Technical depth.',
+      'Explore 12 Linux lessons with diagrams, short scenarios and working command examples. Switch between beginner, practical and technical explanations.',
   },
   '/learn': {
     title: 'Linux Atlas Encyclopedia (14 Categories) — Linux Unlocked',

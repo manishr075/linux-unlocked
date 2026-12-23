@@ -20,6 +20,7 @@ import {
 } from '../components/SharedVisuals';
 import { smoothScrollToTop } from '../utils/motionPrefs';
 import { SpotlightCard } from '../components/MotionPrimitives';
+import { LessonCheck } from '../components/LessonCheck';
 
 export const DiscoverPage: React.FC = () => {
   const { state, setPreferredDepth, toggleDiscoverComplete, askMentor, setMentorContextHint } =
@@ -50,21 +51,21 @@ export const DiscoverPage: React.FC = () => {
   };
 
   return (
-    <div className="site-width reader-page">
+    <div className="site-width work-page reader-page">
       {/* Page Header & Overall Progress */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-subtle">
         <div className="page-intro">
-          <img src={import.meta.env.BASE_URL + 'book.webp'} alt="" />
           <div>
+            <div className="reader-tag">01 / Lessons</div>
             <h1>Linux basics</h1>
-            <p>Choose a lesson and adjust the level of detail as you go.</p>
+            <p>Switch between three levels of detail and test each idea with a real scenario.</p>
           </div>
         </div>
 
         <div className="w-full lg:w-72 rounded-lg border border-subtle bg-surface p-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-mono">
             <span className="text-userspace">Lessons complete</span>
-            <span className="text-[#FAFAFA] tabular-nums">
+            <span className="text-paper tabular-nums">
               {completedCount} / {DISCOVER_MODULES.length} ({progressPercent}%)
             </span>
           </div>
@@ -96,7 +97,7 @@ export const DiscoverPage: React.FC = () => {
           </select>
         </label>
         <aside className="hidden lg:block lg:sticky lg:top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto lg:col-span-4 rounded-xl border border-subtle bg-surface">
-          <div className="px-4 py-3 border-b border-subtle bg-[#0C0C0F] text-xs font-mono text-muted">
+          <div className="px-4 py-3 border-b border-subtle bg-canvas text-xs font-mono text-muted">
             Lessons ({DISCOVER_MODULES.length})
           </div>
           <nav aria-label="Discover Linux modules" className="divide-y divide-subtle">
@@ -110,7 +111,7 @@ export const DiscoverPage: React.FC = () => {
                   onClick={() => selectModule(item.id)}
                   aria-current={active ? 'step' : undefined}
                   className={`w-full text-left px-4 py-3 flex items-center justify-between gap-3 transition-colors ${
-                    active ? 'bg-[#2c294d]' : 'hover:bg-elevated/50'
+                    active ? 'bg-kernel/10' : 'hover:bg-elevated/50'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -123,7 +124,7 @@ export const DiscoverPage: React.FC = () => {
                     </span>
                     <span
                       className={`text-sm truncate ${
-                        active ? 'font-semibold text-[#FAFAFA]' : 'text-userspace'
+                        active ? 'font-semibold text-paper' : 'text-userspace'
                       }`}
                     >
                       {item.title}
@@ -155,7 +156,7 @@ export const DiscoverPage: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <h2 aria-live="polite" className="font-display font-bold text-2xl sm:text-3xl text-[#FAFAFA]">
+              <h2 aria-live="polite" className="font-display font-bold text-2xl sm:text-3xl text-paper">
                 {mod.title}
               </h2>
               <p className="text-base text-userspace leading-relaxed">{mod.intro}</p>
@@ -178,7 +179,7 @@ export const DiscoverPage: React.FC = () => {
                     ? 'In practice'
                     : 'Under the hood'}
               </div>
-              <p className="text-sm font-medium text-[#FAFAFA]">{depthContent.summary}</p>
+              <p className="text-sm font-medium text-paper">{depthContent.summary}</p>
               {depthContent.paragraphs.map((p, idx) => (
                 <p key={idx} className="text-sm sm:text-base text-userspace leading-[1.7]">
                   {p}
@@ -196,11 +197,13 @@ export const DiscoverPage: React.FC = () => {
                 <pre className="p-4 text-xs font-mono text-kernel-light overflow-x-auto leading-relaxed">
                   {depthContent.codeExample.snippet}
                 </pre>
-                <div className="px-4 py-2.5 border-t border-subtle bg-[#0C0C0F] text-xs text-userspace">
+                <div className="px-4 py-2.5 border-t border-subtle bg-canvas text-xs text-userspace">
                   {depthContent.codeExample.caption}
                 </div>
               </div>
             )}
+
+            <LessonCheck key={mod.id} moduleId={mod.id} />
 
             {/* Mental-Model Analogy */}
             <div className="rounded-lg border border-subtle bg-elevated p-5 space-y-2">
@@ -208,7 +211,7 @@ export const DiscoverPage: React.FC = () => {
                 <Lightbulb className="w-4 h-4" />
                 <span>{mod.analogy.title}</span>
               </div>
-              <p className="text-sm text-[#FAFAFA] leading-relaxed">{mod.analogy.explanation}</p>
+              <p className="text-sm text-paper leading-relaxed">{mod.analogy.explanation}</p>
             </div>
 
             {/* Architectural Visual Diagram */}
@@ -216,7 +219,7 @@ export const DiscoverPage: React.FC = () => {
 
             {/* Real-World Example */}
             <div className="space-y-1.5 pt-2">
-              <h3 className="text-sm font-semibold text-[#FAFAFA]">
+              <h3 className="text-sm font-semibold text-paper">
                 Real-World Example: {mod.realWorldExample.title}
               </h3>
               <p className="text-sm text-userspace leading-relaxed">{mod.realWorldExample.detail}</p>
@@ -225,7 +228,7 @@ export const DiscoverPage: React.FC = () => {
             {/* Key Concepts & Common Misconceptions */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-subtle">
               <div className="space-y-3">
-                <h3 className="text-sm font-semibold text-[#FAFAFA]">Key Concepts</h3>
+                <h3 className="text-sm font-semibold text-paper">Key Concepts</h3>
                 <dl className="space-y-2.5 text-xs">
                   {mod.keyConcepts.map((kc) => (
                     <div key={kc.term} className="p-3 rounded-lg bg-canvas border border-subtle">
@@ -236,7 +239,7 @@ export const DiscoverPage: React.FC = () => {
                 </dl>
               </div>
               <div className="space-y-3">
-                <h3 className="text-sm font-semibold text-[#FAFAFA]">Common Misconceptions</h3>
+                <h3 className="text-sm font-semibold text-paper">Common Misconceptions</h3>
                 <div className="space-y-2.5 text-xs">
                   {mod.misconceptions.map((mc) => (
                     <div key={mc.myth} className="p-3 rounded-lg bg-canvas border border-subtle space-y-1.5">
@@ -260,7 +263,7 @@ export const DiscoverPage: React.FC = () => {
                 onClick={() =>
                   askMentor(`I am reading Discover Module "${mod.title}" at ${depth} depth. Give me a follow-up mental check question and deeper insight.`)
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-active text-userspace hover:text-[#FAFAFA] hover:border-kernel-light transition-colors whitespace-nowrap self-start"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-active text-userspace hover:text-paper hover:border-kernel-light transition-colors whitespace-nowrap self-start"
               >
                 <Terminal className="w-3.5 h-3.5" />
                 Discuss with Mentor
@@ -303,7 +306,7 @@ export const DiscoverPage: React.FC = () => {
                         key={rid}
                         type="button"
                         onClick={() => selectModule(rel.id)}
-                        className="px-2.5 py-1 rounded-md bg-elevated hover:bg-subtle border border-subtle text-[#FAFAFA] transition-colors"
+                        className="px-2.5 py-1 rounded-md bg-elevated hover:bg-subtle border border-subtle text-paper transition-colors"
                       >
                         {String(rel.number).padStart(2, '0')}. {rel.title}
                       </button>
@@ -322,7 +325,7 @@ export const DiscoverPage: React.FC = () => {
                 className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
                   isCompleted
                     ? 'bg-[#10B981]/15 border border-[#10B981]/50 text-[#10B981]'
-                    : 'bg-kernel hover:bg-[#2563EB] text-white'
+                    : 'bg-kernel hover:bg-[#d3ff8f] text-ink'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -334,7 +337,7 @@ export const DiscoverPage: React.FC = () => {
                   type="button"
                   disabled={activeIndex === 0}
                   onClick={() => selectModule(DISCOVER_MODULES[activeIndex - 1].id)}
-                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle disabled:opacity-40 border border-subtle text-xs font-medium text-[#FAFAFA]"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle disabled:opacity-40 border border-subtle text-xs font-medium text-paper"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Previous
@@ -343,7 +346,7 @@ export const DiscoverPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => selectModule(DISCOVER_MODULES[activeIndex + 1].id)}
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle border border-subtle text-xs font-medium text-[#FAFAFA]"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle border border-subtle text-xs font-medium text-paper"
                   >
                     Next lesson
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -351,7 +354,7 @@ export const DiscoverPage: React.FC = () => {
                 ) : (
                   <Link
                     to="/experience"
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-kernel hover:bg-[#2563EB] text-xs font-medium text-white"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-kernel hover:bg-[#d3ff8f] text-xs font-medium text-ink"
                   >
                     Next: Experience Desktop
                     <ArrowRight className="w-3.5 h-3.5" />

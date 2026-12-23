@@ -15,11 +15,13 @@ export function SmoothScrollController() {
     else if (params.has('driver')) setSiteMode('dev');
   }, [search, setSiteMode]);
 
+  // Clicking Home from halfway through the tour should also return to the intro.
+  const homeKey = pathname === '/' && !hash && !search ? key : null;
   useLayoutEffect(() => {
     if (window.location.hash) return;
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.getElementById('main-content')?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [pathname, homeKey]);
 
   // Lazy routes may still be showing the loading boundary at navigation time.
   const componentLink = pathname === '/' && new URLSearchParams(search).has('component');

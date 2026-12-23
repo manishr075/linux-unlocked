@@ -17,14 +17,14 @@ function renderInline(text: string): React.ReactNode[] {
       nodes.push(
         <code
           key={key++}
-          className="px-1.5 py-0.5 rounded bg-[#09090B] border border-[#27272A] font-mono text-[12px] text-[#60A5FA]"
+          className="px-1.5 py-0.5 rounded bg-canvas border border-subtle font-mono text-[12px] text-kernel-light"
         >
           {token.slice(1, -1)}
         </code>,
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
       nodes.push(
-        <strong key={key++} className="font-semibold text-[#FAFAFA]">
+        <strong key={key++} className="font-semibold text-paper">
           {token.slice(2, -2)}
         </strong>,
       );
@@ -41,7 +41,7 @@ function renderInline(text: string): React.ReactNode[] {
           href={match[3]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#60A5FA] hover:underline"
+          className="text-kernel-light hover:underline"
         >
           {match[2]}
         </a>,
@@ -70,20 +70,20 @@ const CodeFence: React.FC<{ lang: string; code: string }> = ({ lang, code }) => 
   };
 
   return (
-    <div className="my-2 rounded-lg border border-[#27272A] bg-[#09090B] overflow-hidden">
-      <div className="px-3 py-1.5 border-b border-[#27272A] flex items-center justify-between text-[11px] font-mono text-[#8F8F99]">
+    <div className="my-2 rounded-lg border border-subtle bg-canvas overflow-hidden">
+      <div className="px-3 py-1.5 border-b border-subtle flex items-center justify-between text-[11px] font-mono text-muted">
         <span>{lang || 'shell'}</span>
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1 text-[#A1A1AA] hover:text-[#FAFAFA]"
+          className="inline-flex items-center gap-1 text-userspace hover:text-paper"
           aria-label="Copy code snippet"
         >
           {copied ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <pre className="p-3 overflow-x-auto text-xs font-mono text-[#60A5FA] leading-relaxed">
+      <pre className="p-3 overflow-x-auto text-xs font-mono text-kernel-light leading-relaxed">
         <code>{code}</code>
       </pre>
     </div>
@@ -125,8 +125,8 @@ export const SafeMarkdown: React.FC<{ content: string; className?: string }> = (
       const level = headingMatch[1].length;
       const headingClass =
         level <= 2
-          ? 'text-sm font-semibold text-[#FAFAFA] mt-3 mb-1'
-          : 'text-xs font-mono uppercase tracking-wide text-[#60A5FA] mt-2.5 mb-1';
+          ? 'text-sm font-semibold text-paper mt-3 mb-1'
+          : 'text-xs font-mono uppercase tracking-wide text-kernel-light mt-2.5 mb-1';
       elements.push(
         <div key={blockKey++} className={headingClass}>
           {renderInline(headingMatch[2])}
@@ -181,7 +181,7 @@ export const SafeMarkdown: React.FC<{ content: string; className?: string }> = (
       elements.push(
         <blockquote
           key={blockKey++}
-          className="my-2 border-l-2 border-[#3B82F6] pl-3 text-xs text-[#A1A1AA] italic"
+          className="my-2 border-l-2 border-kernel pl-3 text-xs text-userspace italic"
         >
           {renderInline(quoteLines.join(' '))}
         </blockquote>,

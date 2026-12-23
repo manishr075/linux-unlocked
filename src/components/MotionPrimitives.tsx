@@ -15,7 +15,7 @@ export const ScrollProgressRail: React.FC = () => {
     <m.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="no-print fixed top-0 left-0 right-0 h-px origin-left z-50 bg-[#FAFAFA]/70 pointer-events-none"
+      className="no-print fixed top-0 left-0 right-0 h-px origin-left z-50 bg-kernel pointer-events-none"
     />
   );
 };

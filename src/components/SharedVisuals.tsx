@@ -19,7 +19,7 @@ export const DepthSwitcher: React.FC<{
     <div
       role="group"
       aria-label="Explanation depth level"
-      className="inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-lg bg-[#09090B] border border-[#27272A]"
+      className="inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-lg bg-canvas border border-subtle"
     >
       {levels.map((lvl) => {
         const active = value === lvl.id;
@@ -30,16 +30,14 @@ export const DepthSwitcher: React.FC<{
             aria-pressed={active}
             onClick={() => onChange(lvl.id)}
             className={`relative flex-1 px-1 sm:px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
-              active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+              active ? 'text-ink' : 'text-userspace hover:text-paper'
             }`}
           >
             {active && (
               <m.span
                 layoutId="depth-switcher-pill"
                 transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className={`absolute inset-0 rounded-md ${
-                  lvl.id === 'technical' ? 'bg-[#7943cf]' : 'bg-kernel'
-                }`}
+                className="absolute inset-0 rounded-md bg-kernel"
               />
             )}
             <span className="relative z-10">{lvl.label}</span>
@@ -113,14 +111,14 @@ export const QuickAiExplainButton: React.FC<{
         type="button"
         onClick={() => void handleExplain()}
         disabled={loading}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] hover:border-[#60A5FA]/60 text-[#FAFAFA] transition-colors whitespace-nowrap"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-elevated hover:bg-subtle border border-active hover:border-kernel-light/60 text-paper transition-colors whitespace-nowrap"
       >
-        <Zap className="w-3.5 h-3.5 text-[#60A5FA]" />
+        <Zap className="w-3.5 h-3.5 text-kernel-light" />
         {loading ? 'Explaining...' : label}
       </button>
       {answer && (
-        <div className="p-3.5 rounded-lg bg-[#09090B] border border-[#3F3F46] text-xs text-[#FAFAFA] leading-relaxed">
-          <div className="font-mono text-[10px] text-[#60A5FA] mb-1.5">
+        <div className="p-3.5 rounded-lg bg-canvas border border-active text-xs text-paper leading-relaxed">
+          <div className="font-mono text-[10px] text-kernel-light mb-1.5">
             {modelLabel
               ? modelLabel.includes('Offline')
                 ? `${modelLabel} · Local Reference`
@@ -346,7 +344,7 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
   const activeNode = spec.nodes[clampedIdx];
 
   return (
-    <figure className="rounded-lg border border-[#27272A] bg-[#09090B] p-4 sm:p-5 space-y-3" data-testid="discover-diagram">
+    <figure className="rounded-lg border border-subtle bg-canvas p-4 sm:p-5 space-y-3" data-testid="discover-diagram">
       <div className="space-y-2.5" role="listbox" aria-label="Interactive architecture diagram layers">
         {spec.nodes.map((node, idx) => {
           const active = idx === clampedIdx;
@@ -365,24 +363,24 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
               <div className="flex flex-col items-center w-6 shrink-0 pt-2">
                 <span
                   className={`w-2.5 h-2.5 rounded-sm shrink-0 transition-transform duration-200 ${
-                    active ? 'scale-125 ring-2 ring-[#FAFAFA]/40' : 'group-hover:scale-125'
+                    active ? 'scale-125 ring-2 ring-paper/40' : 'group-hover:scale-125'
                   }`}
                   style={{ backgroundColor: node.accent }}
                   aria-hidden="true"
                 />
                 {idx < spec.nodes.length - 1 && (
-                  <span className="w-px flex-1 bg-[#27272A] mt-1.5" aria-hidden="true" />
+                  <span className="w-px flex-1 bg-subtle mt-1.5" aria-hidden="true" />
                 )}
               </div>
               <div
                 className={`flex-1 rounded-md border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors ${
                   active
-                    ? 'border-kernel bg-[#18181B]'
-                    : 'border-[#27272A] group-hover:border-[#3F3F46] bg-[#101012]'
+                    ? 'border-kernel bg-elevated'
+                    : 'border-subtle group-hover:border-active bg-surface'
                 }`}
               >
-                <span className="text-sm font-medium text-[#FAFAFA]">{node.label}</span>
-                <span className="text-xs font-mono text-[#A1A1AA]">{node.sub}</span>
+                <span className="text-sm font-medium text-paper">{node.label}</span>
+                <span className="text-xs font-mono text-userspace">{node.sub}</span>
               </div>
             </m.button>
           );
@@ -392,19 +390,19 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
       {activeNode && (
         <div
           data-testid="discover-diagram-detail"
-          className="rounded-md border border-[#27272A] bg-[#101012] px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+          className="rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
         >
           <div>
-            <span className="font-mono text-[#60A5FA] mr-2">
+            <span className="font-mono text-kernel-light mr-2">
               Layer {clampedIdx + 1}/{spec.nodes.length}:
             </span>
-            <span className="text-[#FAFAFA] font-medium">{activeNode.label}</span>
+            <span className="text-paper font-medium">{activeNode.label}</span>
           </div>
           <code className="font-mono text-[11px] text-[#34D399]">{activeNode.sub}</code>
         </div>
       )}
 
-      <figcaption className="text-xs font-mono text-[#8F8F99]">
+      <figcaption className="text-xs font-mono text-muted">
         {spec.caption} · Click any tier above to inspect
       </figcaption>
     </figure>

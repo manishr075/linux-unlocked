@@ -4,7 +4,9 @@ import {
   Activity,
   AppWindow,
   Check,
+  Expand,
   FileText,
+  Shrink,
   Folder,
   FolderPlus,
   HardDrive,
@@ -79,6 +81,25 @@ export const ExperiencePage: React.FC = () => {
   );
   const launcherRef = useRef<HTMLDivElement | null>(null);
   const [nextZ, setNextZ] = useState(20);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState(false);
+  useEffect(() => {
+    const update = () => setFullscreen(document.fullscreenElement === frameRef.current);
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
+
+  async function toggleFullscreen() {
+    setFullscreenError(false);
+    try {
+      if (fullscreen) await document.exitFullscreen();
+      else await frameRef.current?.requestFullscreen();
+    } catch {
+      setFullscreenError(true);
+    }
+  }
+
   const workspaceRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ id: string; offsetX: number; offsetY: number } | null>(null);
   const resizeRef = useRef<{
@@ -457,8 +478,8 @@ export const ExperiencePage: React.FC = () => {
               aria-pressed={activeWorkspace === ws}
               className={`px-1.5 py-1.5 rounded transition-colors ${
                 activeWorkspace === ws
-                  ? 'bg-kernel text-white'
-                  : 'text-userspace hover:text-[#FAFAFA]'
+                  ? 'bg-kernel text-ink'
+                  : 'text-userspace hover:text-paper'
               }`}
             >
               WS{ws}
@@ -479,7 +500,7 @@ export const ExperiencePage: React.FC = () => {
                 className={`shrink-0 px-2.5 py-1.5 rounded text-xs font-mono truncate aria-pressed:border-kernel-light max-w-[140px] border transition-colors ${
                   w.minimized
                     ? 'bg-surface border-subtle text-muted'
-                    : 'bg-elevated border-active text-[#FAFAFA]'
+                    : 'bg-elevated border-active text-paper'
                 }`}
               >
                 {w.appId}
@@ -490,7 +511,7 @@ export const ExperiencePage: React.FC = () => {
 
       {/* Centered GNOME Clock */}
       {activePreset === 'gnome' && (
-        <span className="hidden md:inline text-xs font-mono text-[#FAFAFA] tabular-nums">
+        <span className="hidden md:inline text-xs font-mono text-paper tabular-nums">
           {clockText}
         </span>
       )}
@@ -506,15 +527,24 @@ export const ExperiencePage: React.FC = () => {
           type="button"
           onClick={cycleFocusedWindow}
           title="Cycle active window (Alt+Tab)"
-          className="hidden sm:inline px-1.5 py-0.5 rounded bg-surface border border-subtle hover:border-active text-[10px] text-userspace hover:text-[#FAFAFA]"
+          className="hidden sm:inline px-1.5 py-0.5 rounded bg-surface border border-subtle hover:border-active text-[10px] text-userspace hover:text-paper"
         >
           Alt+Tab
         </button>
         <span className="hidden lg:inline">Wayland Sim</span>
         {activePreset !== 'gnome' && (
-          <span className="text-[#FAFAFA] tabular-nums">{clockText}</span>
+          <span className="text-paper tabular-nums">{clockText}</span>
         )}
       </div>
+
+      {document.fullscreenEnabled && (
+        <button type="button" onClick={toggleFullscreen}
+          className="shrink-0 grid place-items-center w-9 h-9 text-paper hover:bg-elevated rounded-md"
+          aria-label={fullscreen ? 'Exit full screen' : 'Enter full screen'}
+          title={fullscreen ? 'Exit full screen (Esc)' : 'Enter full screen'}>
+          {fullscreen ? <Shrink size={17} /> : <Expand size={17} />}
+        </button>
+      )}
 
       {/* Application Launcher Popover */}
       {launcherOpen && (
@@ -540,7 +570,7 @@ export const ExperiencePage: React.FC = () => {
                 key={app.id}
                 type="button"
                 onClick={() => openApp(app.id as DesktopWindowState['appId'])}
-                className="w-full text-left px-2.5 py-1.5 rounded-md text-xs text-[#FAFAFA] hover:bg-elevated flex items-center gap-2.5"
+                className="w-full text-left px-2.5 py-1.5 rounded-md text-xs text-paper hover:bg-elevated flex items-center gap-2.5"
               >
                 <Icon className="w-4 h-4 text-kernel-light" />
                 <span>{app.label}</span>
@@ -563,7 +593,7 @@ export const ExperiencePage: React.FC = () => {
                         pkg.id === 'vscode' ? '/home/learner/projects/hello.sh' : undefined,
                       )
                     }
-                    className="text-left px-2 py-1 rounded bg-canvas hover:bg-elevated border border-subtle text-[11px] text-userspace hover:text-[#FAFAFA] truncate"
+                    className="text-left px-2 py-1 rounded bg-canvas hover:bg-elevated border border-subtle text-[11px] text-userspace hover:text-paper truncate"
                   >
                     {pkg.name.split(' ')[0]}
                   </button>
@@ -577,12 +607,12 @@ export const ExperiencePage: React.FC = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+    <div className="site-width work-page py-8 space-y-5">
       {/* Header & Honest Simulation Disclosure */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="page-intro">
-          <img src={import.meta.env.BASE_URL + 'display.webp'} alt="" />
           <div>
+            <div className="reader-tag">03 / Desktop</div>
             <h1>Desktop simulator</h1>
             <p>Try Linux apps and layouts. Files are shared with the terminal until you reload the page.</p>
           </div>
@@ -591,7 +621,7 @@ export const ExperiencePage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/terminal"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle border border-active text-xs font-medium text-[#FAFAFA] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle border border-active text-xs font-medium text-paper whitespace-nowrap"
           >
             <TerminalIcon className="w-3.5 h-3.5 text-kernel-light" />
             Open terminal
@@ -599,7 +629,7 @@ export const ExperiencePage: React.FC = () => {
           <button
             type="button"
             onClick={() => openApp('editor')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-kernel hover:bg-[#2563EB] text-xs font-medium text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-kernel hover:bg-[#d3ff8f] text-xs font-medium text-ink whitespace-nowrap"
           >
             <FileText className="w-3.5 h-3.5" />
             Open Text Editor
@@ -626,8 +656,8 @@ export const ExperiencePage: React.FC = () => {
               aria-pressed={activePreset === id}
               className={`px-3 py-2 text-xs font-medium rounded-md border transition-colors ${
                 activePreset === id
-                  ? 'bg-kernel border-kernel text-white'
-                  : 'bg-canvas border-subtle text-userspace hover:text-[#FAFAFA]'
+                  ? 'bg-kernel border-kernel text-ink'
+                  : 'bg-canvas border-subtle text-userspace hover:text-paper'
               }`}
             >
               {label}
@@ -637,7 +667,8 @@ export const ExperiencePage: React.FC = () => {
       </div>
 
       {/* Desktop Frame */}
-      <div className="desktop-frame isolate rounded-xl border border-active overflow-hidden shadow-xl flex flex-col">
+      {fullscreenError && <p role="status">Your browser blocked full screen. You can keep working here.</p>}
+      <div ref={frameRef} className="desktop-frame isolate rounded-xl border border-active overflow-hidden shadow-xl flex flex-col">
         {taskbarAtTop && renderTaskbar()}
 
         {/* Desktop Canvas */}
@@ -664,10 +695,10 @@ export const ExperiencePage: React.FC = () => {
                   key={sc.id}
                   type="button"
                   onClick={() => openApp(sc.id as DesktopWindowState['appId'])}
-                  className="w-20 p-2 rounded-lg bg-[#09090B]/65 hover:bg-[#18181B]/90 border border-[#27272A] flex flex-col items-center gap-1.5 text-center transition-colors"
+                  className="w-20 p-2 rounded-lg bg-canvas/65 hover:bg-elevated/90 border border-subtle flex flex-col items-center gap-1.5 text-center transition-colors"
                 >
                   <Icon className="text-kernel-light w-5 h-5" />
-                  <span className="text-[11px] font-medium text-[#FAFAFA] leading-tight">
+                  <span className="text-[11px] font-medium text-paper leading-tight">
                     {sc.label}
                   </span>
                 </button>
@@ -689,14 +720,14 @@ export const ExperiencePage: React.FC = () => {
                     ? { ...computeTiledStyle(idx, visibleWorkspaceWindows.length), zIndex: win.zIndex }
                     : {
                         left: `min(${win.x}px, max(8px, calc(100% - min(${win.width}px, calc(100% - 16px)) - 8px)))`,
-                        top: win.y,
+                        top: `min(${win.y}px, max(8px, calc(100% - ${win.height + 8}px)))`,
                         width: `min(${win.width}px, calc(100% - 16px))`,
-                        height: win.height,
+                        height: `min(${win.height}px, calc(100% - 16px))`,
                         zIndex: win.zIndex,
                       }
               }
-              className={`sim-window absolute rounded-lg border bg-[#101012] shadow-2xl flex flex-col overflow-hidden ${
-                isTiling ? 'border-kernel/60' : 'border-[#3F3F46]'
+              className={`sim-window absolute rounded-lg border bg-surface shadow-2xl flex flex-col overflow-hidden ${
+                isTiling ? 'border-kernel/60' : 'border-active'
               }`}
             >
               {/* Draggable Window Titlebar */}
@@ -712,11 +743,11 @@ export const ExperiencePage: React.FC = () => {
                     offsetY: e.clientY - rect.top,
                   };
                 }}
-                className={`window-bar h-9 px-3 bg-elevated border-b border-[#27272A] flex items-center justify-between gap-2 touch-none shrink-0 ${
+                className={`window-bar h-9 px-3 bg-elevated border-b border-subtle flex items-center justify-between gap-2 touch-none shrink-0 ${
                   win.maximized || isTiling ? 'cursor-default' : 'cursor-move'
                 }`}
               >
-                  <span className="text-xs font-mono text-[#FAFAFA] truncate">{win.title}</span>
+                  <span className="text-xs font-mono text-paper truncate">{win.title}</span>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
@@ -725,7 +756,7 @@ export const ExperiencePage: React.FC = () => {
                         toggleMinimize(win.id);
                       }}
                       aria-label={`Minimize ${win.title}`}
-                      className="p-1 rounded hover:bg-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]"
+                      className="p-1 rounded hover:bg-subtle text-userspace hover:text-paper"
                     >
                       <Minimize2 className="w-3.5 h-3.5" />
                     </button>
@@ -736,7 +767,7 @@ export const ExperiencePage: React.FC = () => {
                         toggleMaximize(win.id);
                       }}
                       aria-label={`Maximize or restore ${win.title}`}
-                      className="hidden md:block p-1 rounded hover:bg-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]"
+                      className="hidden md:block p-1 rounded hover:bg-subtle text-userspace hover:text-paper"
                     >
                       <Maximize2 className="w-3.5 h-3.5" />
                     </button>
@@ -747,7 +778,7 @@ export const ExperiencePage: React.FC = () => {
                         closeWindow(win.id);
                       }}
                       aria-label={`Close ${win.title}`}
-                      className="p-1 rounded hover:bg-red-500/20 text-[#A1A1AA] hover:text-red-400"
+                      className="p-1 rounded hover:bg-red-500/20 text-userspace hover:text-red-400"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -759,7 +790,7 @@ export const ExperiencePage: React.FC = () => {
                   {/* APP 1: FILES */}
                   {win.appId === 'files' && (
                     <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#27272A]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-subtle">
                         <div className="flex flex-wrap items-center gap-1 font-mono">
                           {['/', '/home/learner', '/home/learner/Downloads', '/etc', '/proc'].map((p) => (
                             <button
@@ -768,15 +799,15 @@ export const ExperiencePage: React.FC = () => {
                               onClick={() => navigateFilesDir(p)}
                               className={`px-2 py-1 rounded ${
                                 filesDir === p
-                                  ? 'bg-kernel text-white'
-                                  : 'bg-[#09090B] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                                  ? 'bg-kernel text-ink'
+                                  : 'bg-canvas text-userspace hover:text-paper'
                               }`}
                             >
                               {p === '/home/learner/Downloads' ? 'Downloads' : p}
                             </button>
                           ))}
                         </div>
-                        <label className="inline-flex items-center gap-1.5 text-[11px] text-[#A1A1AA] cursor-pointer">
+                        <label className="inline-flex items-center gap-1.5 text-[11px] text-userspace cursor-pointer">
                           <input
                             type="checkbox"
                             checked={showHidden}
@@ -796,22 +827,22 @@ export const ExperiencePage: React.FC = () => {
                               <span className="font-mono text-[10px] uppercase text-[#F59E0B]">
                                 Windows .exe Detected · {exeDialog.verdict}
                               </span>
-                              <div className="font-semibold text-[#FAFAFA] mt-0.5">
+                              <div className="font-semibold text-paper mt-0.5">
                                 {exeDialog.filename} → {exeDialog.recommendedName}
                               </div>
                             </div>
                             <button
                               type="button"
                               onClick={() => setExeDialog(null)}
-                              className="text-[#A1A1AA] hover:text-[#FAFAFA] px-1"
+                              className="text-userspace hover:text-paper px-1"
                               aria-label="Dismiss installer notice"
                             >
                               ✕
                             </button>
                           </div>
-                          <p className="text-[11px] text-[#D4D4D8] leading-relaxed">{exeDialog.summary}</p>
+                          <p className="text-[11px] text-userspace-light leading-relaxed">{exeDialog.summary}</p>
                           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <code className="text-[10px] font-mono text-[#60A5FA]">{exeDialog.commandHint}</code>
+                            <code className="text-[10px] font-mono text-kernel-light">{exeDialog.commandHint}</code>
                             {exeDialog.recommendedPkgId && (
                               <button
                                 type="button"
@@ -823,7 +854,7 @@ export const ExperiencePage: React.FC = () => {
                                   openApp('software');
                                   setExeDialog(null);
                                 }}
-                                className="px-2.5 py-1 rounded bg-kernel text-white font-medium text-[11px]"
+                                className="px-2.5 py-1 rounded bg-kernel text-ink font-medium text-[11px]"
                               >
                                 Install Native in Software Center
                               </button>
@@ -839,24 +870,24 @@ export const ExperiencePage: React.FC = () => {
                           onChange={(e) => setNewFolderName(e.target.value)}
                           placeholder="New folder name..."
                           aria-label="New folder name"
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-[#09090B] border border-[#27272A] text-[#FAFAFA]"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-canvas border border-subtle text-paper"
                         />
                         <button
                           type="button"
                           onClick={handleCreateFolder}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-[#FAFAFA]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-elevated hover:bg-subtle border border-active text-paper"
                         >
                           <FolderPlus className="w-3.5 h-3.5" />
                           Create
                         </button>
                       </div>
 
-                      <div className="divide-y divide-[#27272A] border border-[#27272A] rounded-md bg-[#09090B]">
+                      <div className="divide-y divide-subtle border border-subtle rounded-md bg-canvas">
                         {filesDir !== '/' && (
                           <button
                             type="button"
                             onClick={() => navigateFilesDir(normalizePath(filesDir, '..'))}
-                            className="w-full text-left px-3 py-2 font-mono text-[#A1A1AA] hover:bg-[#18181B]"
+                            className="w-full text-left px-3 py-2 font-mono text-userspace hover:bg-elevated"
                           >
                             .. (Parent Directory)
                           </button>
@@ -876,17 +907,17 @@ export const ExperiencePage: React.FC = () => {
                                   openApp('editor', fullPath);
                                 }
                               }}
-                              className="w-full text-left px-3 py-2 hover:bg-[#18181B] flex items-center justify-between gap-2"
+                              className="w-full text-left px-3 py-2 hover:bg-elevated flex items-center justify-between gap-2"
                             >
-                              <span className="flex items-center gap-2 font-mono text-[#FAFAFA]">
+                              <span className="flex items-center gap-2 font-mono text-paper">
                                 {entry.type === 'dir' ? (
-                                  <Folder className="w-3.5 h-3.5 text-[#60A5FA]" />
+                                  <Folder className="w-3.5 h-3.5 text-kernel-light" />
                                 ) : (
-                                  <FileText className="w-3.5 h-3.5 text-[#A1A1AA]" />
+                                  <FileText className="w-3.5 h-3.5 text-userspace" />
                                 )}
                                 {entry.name}
                               </span>
-                              <span className="font-mono text-[11px] text-[#8F8F99]">
+                              <span className="font-mono text-[11px] text-muted">
                                 {entry.type === 'dir'
                                   ? 'Folder'
                                   : entry.name.toLowerCase().endsWith('.exe')
@@ -903,17 +934,17 @@ export const ExperiencePage: React.FC = () => {
                   {/* APP 2: TERMINAL */}
                   {win.appId === 'terminal' && (
                     <div className="h-full flex flex-col justify-between gap-2 font-mono">
-                      <div role="log" aria-label="Desktop terminal output" ref={termOutput} className="flex-1 overflow-y-auto [overflow-wrap:anywhere] rounded bg-[#09090B] border border-[#27272A] p-3 space-y-2">
+                      <div role="log" aria-label="Desktop terminal output" ref={termOutput} className="flex-1 overflow-y-auto [overflow-wrap:anywhere] rounded bg-canvas border border-subtle p-3 space-y-2">
                         {termLog.map((item, idx) => (
                           <div key={idx} className="space-y-0.5">
-                            <div className="text-[#60A5FA]">
+                            <div className="text-kernel-light">
                               learner@linux:{shellPath(item.cwd)}$ {item.cmd}
                             </div>
                             {item.out.map((line, j) => (
                               <div
                                 key={j}
                                 className={`whitespace-pre-wrap ${
-                                  item.error ? 'text-[#F59E0B]' : 'text-[#FAFAFA]'
+                                  item.error ? 'text-[#F59E0B]' : 'text-paper'
                                 }`}
                               >
                                 {line}
@@ -932,11 +963,11 @@ export const ExperiencePage: React.FC = () => {
                           spellCheck={false}
                           autoCapitalize="none" autoCorrect="off" placeholder="Try ls -la"
                           aria-label="Desktop terminal command input"
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-[#09090B] border border-[#27272A] text-[#FAFAFA]"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-canvas border border-subtle text-paper"
                         />
                         <button
                           type="submit"
-                          className="px-3 py-1.5 rounded bg-kernel text-white font-sans font-medium"
+                          className="px-3 py-1.5 rounded bg-kernel text-ink font-sans font-medium"
                         >
                           Run
                         </button>
@@ -953,12 +984,12 @@ export const ExperiencePage: React.FC = () => {
                           value={editorPath}
                           onChange={(e) => setEditorPath(e.target.value)}
                           aria-label="Virtual file path to save"
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-[#09090B] border border-[#27272A] font-mono text-[#FAFAFA]"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded bg-canvas border border-subtle font-mono text-paper"
                         />
                         <button
                           type="button"
                           onClick={handleSaveEditor}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-kernel hover:bg-[#2563EB] text-white font-medium whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-kernel hover:bg-[#d3ff8f] text-ink font-medium whitespace-nowrap"
                         >
                           <Save className="w-3.5 h-3.5" />
                           Save File
@@ -968,7 +999,7 @@ export const ExperiencePage: React.FC = () => {
                         value={editorDraft}
                         onChange={(e) => setEditorDraft(e.target.value)}
                         aria-label="File content editor"
-                        className="flex-1 min-h-[180px] p-3 rounded bg-[#09090B] border border-[#27272A] font-mono text-xs text-[#FAFAFA] resize-none focus:border-kernel focus:outline-none"
+                        className="flex-1 min-h-[180px] p-3 rounded bg-canvas border border-subtle font-mono text-xs text-paper resize-none focus:border-kernel focus:outline-none"
                       />
                       {editorStatus && (
                         <div className="text-[11px] font-mono text-[#10B981]" role="status">
@@ -982,22 +1013,22 @@ export const ExperiencePage: React.FC = () => {
                   {win.appId === 'monitor' && (
                     <div className="space-y-4">
                       <div className="grid grid-cols-3 gap-2.5">
-                        <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                          <div className="text-[#8F8F99] font-mono">Kernel</div>
-                          <div className="text-[#FAFAFA] font-mono mt-0.5">6.12.8-unlocked</div>
+                        <div className="p-2.5 rounded bg-canvas border border-subtle">
+                          <div className="text-muted font-mono">Kernel</div>
+                          <div className="text-paper font-mono mt-0.5">6.12.8-unlocked</div>
                         </div>
-                        <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                          <div className="text-[#8F8F99] font-mono">CPU Load (Sim)</div>
-                          <div className="text-[#60A5FA] font-mono mt-0.5 tabular-nums">{cpuLoad}% · 8 Cores</div>
+                        <div className="p-2.5 rounded bg-canvas border border-subtle">
+                          <div className="text-muted font-mono">CPU Load (Sim)</div>
+                          <div className="text-kernel-light font-mono mt-0.5 tabular-nums">{cpuLoad}% · 8 Cores</div>
                         </div>
-                        <div className="p-2.5 rounded bg-[#09090B] border border-[#27272A]">
-                          <div className="text-[#8F8F99] font-mono">RAM Used (Sim)</div>
+                        <div className="p-2.5 rounded bg-canvas border border-subtle">
+                          <div className="text-muted font-mono">RAM Used (Sim)</div>
                           <div className="text-[#10B981] font-mono mt-0.5 tabular-nums">1.2 / 16.0 GiB</div>
                         </div>
                       </div>
                       <table className="w-full text-left font-mono text-[11px] border-collapse">
                         <thead>
-                          <tr className="border-b border-[#27272A] text-[#8F8F99]">
+                          <tr className="border-b border-subtle text-muted">
                             <th className="py-1.5">PID</th>
                             <th className="py-1.5">Process</th>
                             <th className="py-1.5">CPU</th>
@@ -1005,14 +1036,14 @@ export const ExperiencePage: React.FC = () => {
                             <th className="py-1.5">Role</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#27272A]">
+                        <tbody className="divide-y divide-subtle">
                           {liveProcesses.map((p) => (
                             <tr key={p.pid}>
-                              <td className="py-1.5 text-[#60A5FA] tabular-nums">{p.pid}</td>
-                              <td className="py-1.5 text-[#FAFAFA]">{p.name}</td>
-                              <td className="py-1.5 text-[#A1A1AA] tabular-nums">{p.cpu}</td>
-                              <td className="py-1.5 text-[#A1A1AA] tabular-nums">{p.mem}</td>
-                              <td className="py-1.5 text-[#A1A1AA] font-sans">{p.role}</td>
+                              <td className="py-1.5 text-kernel-light tabular-nums">{p.pid}</td>
+                              <td className="py-1.5 text-paper">{p.name}</td>
+                              <td className="py-1.5 text-userspace tabular-nums">{p.cpu}</td>
+                              <td className="py-1.5 text-userspace tabular-nums">{p.mem}</td>
+                              <td className="py-1.5 text-userspace font-sans">{p.role}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1023,16 +1054,16 @@ export const ExperiencePage: React.FC = () => {
                   {/* APP 5: SOFTWARE CENTER + FLATPAK PERMISSION GUARD */}
                   {win.appId === 'software' && (
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2 border-b border-[#27272A] pb-2">
-                        <span className="text-[#A1A1AA] text-[11px]">
+                      <div className="flex items-center justify-between gap-2 border-b border-subtle pb-2">
+                        <span className="text-userspace text-[11px]">
                           Signed Flathub / Repo &amp; XDG Permission Control
                         </span>
-                        <div className="inline-flex rounded border border-[#27272A] bg-[#09090B] p-0.5 font-mono text-[11px]">
+                        <div className="inline-flex rounded border border-subtle bg-canvas p-0.5 font-mono text-[11px]">
                           <button
                             type="button"
                             onClick={() => setSoftwareTab('catalog')}
                             className={`px-2 py-0.5 rounded ${
-                              softwareTab === 'catalog' ? 'bg-kernel text-white' : 'text-[#A1A1AA]'
+                              softwareTab === 'catalog' ? 'bg-kernel text-ink' : 'text-userspace'
                             }`}
                           >
                             Apps
@@ -1041,7 +1072,7 @@ export const ExperiencePage: React.FC = () => {
                             type="button"
                             onClick={() => setSoftwareTab('permissions')}
                             className={`px-2 py-0.5 rounded inline-flex items-center gap-1 ${
-                              softwareTab === 'permissions' ? 'bg-[#10B981] text-[#052E16] font-semibold' : 'text-[#A1A1AA]'
+                              softwareTab === 'permissions' ? 'bg-[#10B981] text-[#052E16] font-semibold' : 'text-userspace'
                             }`}
                           >
                             <ShieldCheck className="w-3 h-3" />
@@ -1051,7 +1082,7 @@ export const ExperiencePage: React.FC = () => {
                       </div>
 
                       {softwareTab === 'catalog' ? (
-                        <div className="divide-y divide-[#27272A] border border-[#27272A] rounded-md bg-[#09090B]">
+                        <div className="divide-y divide-subtle border border-subtle rounded-md bg-canvas">
                           {SOFTWARE_CATALOG.map((pkg) => {
                             const installed = state.desktopPrefs.installedPackages.includes(pkg.id);
                             return (
@@ -1060,8 +1091,8 @@ export const ExperiencePage: React.FC = () => {
                                 className="p-3 flex items-center justify-between gap-3"
                               >
                                 <div>
-                                  <div className="font-medium text-[#FAFAFA]">{pkg.name}</div>
-                                  <div className="text-[11px] text-[#A1A1AA]">
+                                  <div className="font-medium text-paper">{pkg.name}</div>
+                                  <div className="text-[11px] text-userspace">
                                     {pkg.desc} · <span className="font-mono">{pkg.origin} · {pkg.size}</span>
                                   </div>
                                 </div>
@@ -1071,7 +1102,7 @@ export const ExperiencePage: React.FC = () => {
                                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-medium whitespace-nowrap ${
                                     installed
                                       ? 'bg-[#10B981]/15 border border-[#10B981]/50 text-[#10B981]'
-                                      : 'bg-kernel text-white'
+                                      : 'bg-kernel text-ink'
                                   }`}
                                 >
                                   {installed ? (
@@ -1096,8 +1127,8 @@ export const ExperiencePage: React.FC = () => {
                                 onClick={() => setPermAppId(appId)}
                                 className={`px-2.5 py-1 rounded font-mono text-[11px] border ${
                                   permAppId === appId
-                                    ? 'bg-[#18181B] border-kernel text-[#FAFAFA]'
-                                    : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA]'
+                                    ? 'bg-elevated border-kernel text-paper'
+                                    : 'bg-canvas border-subtle text-userspace'
                                 }`}
                               >
                                 {appId}
@@ -1105,7 +1136,7 @@ export const ExperiencePage: React.FC = () => {
                             ))}
                           </div>
 
-                          <div className="divide-y divide-[#27272A] border border-[#27272A] rounded-md bg-[#09090B]">
+                          <div className="divide-y divide-subtle border border-subtle rounded-md bg-canvas">
                             {FLATPAK_PERMISSION_SPECS.map((spec) => {
                               const enabled = Boolean(flatpakPerms[permAppId]?.[spec.key]);
                               return (
@@ -1114,8 +1145,8 @@ export const ExperiencePage: React.FC = () => {
                                   className="p-2.5 flex items-start justify-between gap-3 cursor-pointer"
                                 >
                                   <div>
-                                    <div className="text-xs font-medium text-[#FAFAFA]">{spec.label}</div>
-                                    <div className="text-[11px] text-[#A1A1AA]">{spec.portalNote}</div>
+                                    <div className="text-xs font-medium text-paper">{spec.label}</div>
+                                    <div className="text-[11px] text-userspace">{spec.portalNote}</div>
                                   </div>
                                   <input
                                     type="checkbox"
@@ -1128,7 +1159,7 @@ export const ExperiencePage: React.FC = () => {
                             })}
                           </div>
 
-                          <div className="rounded bg-[#09090B] border border-[#27272A] px-2.5 py-2 font-mono text-[10px] text-[#60A5FA] overflow-x-auto whitespace-nowrap">
+                          <div className="rounded bg-canvas border border-subtle px-2.5 py-2 font-mono text-[10px] text-kernel-light overflow-x-auto whitespace-nowrap">
                             $ flatpak override --user org.{permAppId}.App{' '}
                             {FLATPAK_PERMISSION_SPECS.map((s) =>
                               flatpakPerms[permAppId]?.[s.key] ? s.flagOn : s.flagOff,
@@ -1143,7 +1174,7 @@ export const ExperiencePage: React.FC = () => {
                   {win.appId === 'settings' && (
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <div className="font-mono text-[#8F8F99]">Wallpaper Theme</div>
+                        <div className="font-mono text-muted">Wallpaper Theme</div>
                         <div className="grid grid-cols-2 gap-2">
                           {(
                             [
@@ -1159,8 +1190,8 @@ export const ExperiencePage: React.FC = () => {
                               onClick={() => updateDesktopPrefs({ wallpaper: id })}
                               className={`px-3 py-2 rounded border text-left ${
                                 state.desktopPrefs.wallpaper === id
-                                  ? 'border-kernel bg-[#18181B] text-[#FAFAFA]'
-                                  : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA]'
+                                  ? 'border-kernel bg-elevated text-paper'
+                                  : 'border-subtle bg-canvas text-userspace'
                               }`}
                             >
                               {label}
@@ -1170,7 +1201,7 @@ export const ExperiencePage: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <div className="font-mono text-[#8F8F99]">Accent Color</div>
+                        <div className="font-mono text-muted">Accent Color</div>
                         <div className="flex gap-2">
                           {(['blue', 'violet', 'emerald', 'cyan'] as const).map((acc) => (
                             <button
@@ -1179,8 +1210,8 @@ export const ExperiencePage: React.FC = () => {
                               onClick={() => updateDesktopPrefs({ accent: acc })}
                               className={`px-3 py-1.5 rounded border capitalize ${
                                 state.desktopPrefs.accent === acc
-                                  ? 'border-[#FAFAFA] text-[#FAFAFA]'
-                                  : 'border-[#27272A] text-[#A1A1AA]'
+                                  ? 'border-paper text-paper'
+                                  : 'border-subtle text-userspace'
                               }`}
                               style={{ backgroundColor: `${ACCENT_CLASSES[acc]}25` }}
                             >
@@ -1191,7 +1222,7 @@ export const ExperiencePage: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <div className="font-mono text-[#8F8F99]">Desktop Look Preset</div>
+                        <div className="font-mono text-muted">Desktop Look Preset</div>
                         <div className="grid grid-cols-2 gap-2">
                           {(
                             [
@@ -1209,8 +1240,8 @@ export const ExperiencePage: React.FC = () => {
                               }
                               className={`px-3 py-2 rounded border text-left ${
                                 activePreset === id
-                                  ? 'border-kernel bg-[#18181B] text-[#FAFAFA]'
-                                  : 'border-[#27272A] bg-[#09090B] text-[#A1A1AA]'
+                                  ? 'border-kernel bg-elevated text-paper'
+                                  : 'border-subtle bg-canvas text-userspace'
                               }`}
                             >
                               {label}
@@ -1220,7 +1251,7 @@ export const ExperiencePage: React.FC = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <div className="font-mono text-[#8F8F99]">Taskbar Position</div>
+                        <div className="font-mono text-muted">Taskbar Position</div>
                         <div className="flex gap-2">
                           {(['bottom', 'top'] as const).map((pos) => (
                             <button
@@ -1229,8 +1260,8 @@ export const ExperiencePage: React.FC = () => {
                               onClick={() => updateDesktopPrefs({ taskbarPosition: pos })}
                               className={`px-3 py-1.5 rounded border capitalize ${
                                 state.desktopPrefs.taskbarPosition === pos
-                                  ? 'bg-kernel border-kernel text-white'
-                                  : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA]'
+                                  ? 'bg-kernel border-kernel text-ink'
+                                  : 'bg-canvas border-subtle text-userspace'
                               }`}
                             >
                               {pos} Panel
@@ -1258,7 +1289,7 @@ export const ExperiencePage: React.FC = () => {
                     className="hidden sm:block absolute bottom-0 right-0 w-4 h-4 cursor-se-resize touch-none"
                     title="Drag to resize window"
                   >
-                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-[#8F8F99] ml-0.5 mt-0.5" fill="none">
+                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 text-muted ml-0.5 mt-0.5" fill="none">
                       <path d="M5 14L14 5M9 14L14 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                     </svg>
                   </div>
@@ -1271,16 +1302,16 @@ export const ExperiencePage: React.FC = () => {
       </div>
 
       {/* Bottom cross-link strip */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 pb-12 text-xs text-[#A1A1AA]">
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 pb-12 text-xs text-userspace">
         <div className="flex items-center gap-2">
-          <HardDrive className="w-4 h-4 text-[#60A5FA]" />
+          <HardDrive className="w-4 h-4 text-kernel-light" />
           <span>
             Tip: Edit a file in Text Editor and immediately run{' '}
-            <code className="text-[#60A5FA]">cat welcome.txt</code> in the Terminal Playground to
+            <code className="text-kernel-light">cat welcome.txt</code> in the Terminal Playground to
             see the shared virtual filesystem in action.
           </span>
         </div>
-        <Link to="/distributions" className="text-[#60A5FA] hover:underline font-medium">
+        <Link to="/distributions" className="text-kernel-light hover:underline font-medium">
           Ready to choose a real distro? Compare all 9 →
         </Link>
       </div>

@@ -320,11 +320,13 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setTerminalHistory(nextHistory);
     }
 
+    // Keep failed attempts in recall history without awarding exercise credit for them.
+    const evidence = { history: result.error ? [] : [trimmed], cwd: nextCwd, vfs: nextVfs };
     const newlyCompleted = GUIDED_TUTORIAL_STEPS.filter((step) =>
-      step.verify({ history: nextHistory, cwd: nextCwd, vfs: nextVfs }),
+      step.verify(evidence),
     ).map((s) => s.id);
     const newlyCompletedMissions = INTERMEDIATE_MISSIONS.filter((mission) =>
-      mission.verify({ history: nextHistory, cwd: nextCwd, vfs: nextVfs }),
+      mission.verify(evidence),
     ).map((m) => m.id);
 
     if (newlyCompleted.length > 0 || newlyCompletedMissions.length > 0 || result.packageChange) {

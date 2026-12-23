@@ -20,7 +20,7 @@ const QUICK_GOALS = [
     id: 'developer',
     label: 'Development',
     recommended: ['fedora', 'ubuntu'],
-    reason: 'Fresh kernels, native containers, and reliable hardware support.',
+    reason: 'Try Fedora for newer development tools or Ubuntu LTS for a stable base. Both support containers.',
   },
   {
     id: 'gaming',
@@ -78,10 +78,11 @@ function AppFinder() {
 
   return (
     <section id="apps" aria-labelledby="apps-heading">
+      <div className="chapter-label">05 / App alternatives</div>
       <div className="section-heading">
         <div>
-          <h2 id="apps-heading">Find your apps on Linux</h2>
-          <p className="tool-copy">Look up alternatives to Windows and macOS apps, or try a command in the simulator.</p>
+          <h2 id="apps-heading">Find your apps on Linux<span>.</span></h2>
+          <p className="tool-copy">Search for an app you use and see which Linux tools can do the same job.</p>
         </div>
         <label className="app-search">
           <Search size={18} />
@@ -139,8 +140,9 @@ function SwitchTools() {
     DESKTOP_LOOKS.find(item => item.id === state.desktopPrefs.layoutPreset) ?? DESKTOP_LOOKS[0]);
   return (
     <section aria-labelledby="switch-heading">
+      <div className="chapter-label">04 / Distributions & desktops</div>
       <div className="section-heading">
-        <h2 id="switch-heading">Make Linux your own</h2>
+        <h2 id="switch-heading">Make Linux your own<span>.</span></h2>
         <Link className="inline-link" to="/distributions">Compare distributions <ArrowRight size={16} /></Link>
       </div>
       <div className="switch-tools">
@@ -164,7 +166,7 @@ function SwitchTools() {
           <Link className="inline-link" to="/distributions#quiz">Take the six-question quiz <ArrowRight size={16} /></Link>
         </div>
         <div className="tool-panel">
-          <h3>Which layout feels familiar?</h3>
+          <h3>How should windows behave?</h3>
           <div className="choices" role="group" aria-label="Desktop layout">
             {DESKTOP_LOOKS.map(item => <button key={item.id} type="button" aria-pressed={look === item}
               onClick={() => setLook(item)}>{item.label}</button>)}
@@ -199,9 +201,10 @@ function HardwareLab(props: HomeUserViewProps) {
   const loading = <div className="tool-panel min-h-[520px] text-slate-400" role="status">Loading hardware lab…</div>;
   return (
     <section id="hardware" ref={container} aria-labelledby="hardware-heading">
+      <div className="chapter-label">06 / Hardware lab</div>
       <div className="section-heading">
         <div>
-          <h2 id="hardware-heading">Inside your computer</h2>
+          <h2 id="hardware-heading">Inside your computer<span>.</span></h2>
           <p className="tool-copy">Select a component to see what it does and how Linux uses it.</p>
         </div>
         <button className="inline-link" onClick={() => { setSiteMode('dev'); window.scrollTo({ top: 0, behavior: 'instant' }); }}>

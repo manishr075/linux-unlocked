@@ -55,17 +55,17 @@ export const AboutPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+    <div className="site-width max-w-5xl work-page py-10 sm:py-14 space-y-12">
       {/* Header */}
       <header className="space-y-4 border-b border-subtle pb-8">
-        <p className="text-xs font-mono uppercase tracking-wider text-kernel-light">
+        <p className="reader-tag">
           Privacy and local data
         </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
+        <h1>
           About Linux Unlocked
         </h1>
         <p className="text-sm sm:text-base text-userspace leading-relaxed max-w-3xl">
-          Learn how the guides are written, see what this browser remembers, and back up or restore your progress.
+          See how we write the guides, what stays on this device and how to move your progress to another browser.
         </p>
       </header>
 
@@ -74,7 +74,7 @@ export const AboutPage: React.FC = () => {
         <article className="rounded-lg border border-subtle bg-surface p-6 space-y-3">
           <div className="flex items-center gap-2 text-kernel-light">
             <Scale className="w-5 h-5" />
-            <h2 className="text-base font-semibold text-[#FAFAFA]">Editorial Neutrality</h2>
+            <h2 className="text-base font-semibold text-paper">Editorial Neutrality</h2>
           </div>
           <ul className="space-y-2 text-xs sm:text-sm text-userspace leading-relaxed">
             <li>• Zero sponsorships, affiliate commissions, or paid distribution placements.</li>
@@ -87,12 +87,12 @@ export const AboutPage: React.FC = () => {
         <article className="rounded-lg border border-subtle bg-surface p-6 space-y-3">
           <div className="flex items-center gap-2 text-[#34D399]">
             <ShieldCheck className="w-5 h-5" />
-            <h2 className="text-base font-semibold text-[#FAFAFA]">Browser-First Safety & Privacy</h2>
+            <h2 className="text-base font-semibold text-paper">Browser-First Safety & Privacy</h2>
           </div>
           <ul className="space-y-2 text-xs sm:text-sm text-userspace leading-relaxed">
             <li>• No user accounts, tracking pixels, analytics beacons, or third-party ad scripts.</li>
             <li>• The Terminal Playground and Desktop Simulator run 100% inside an isolated in-memory virtual filesystem in your browser.</li>
-            <li>• Learning progress, bookmarks, quiz answers, and migration plans stay solely in your browser’s <code className="font-mono text-[#FAFAFA]">localStorage</code>.</li>
+            <li>• Learning progress, bookmarks, quiz answers, and migration plans stay solely in your browser’s <code className="font-mono text-paper">localStorage</code>.</li>
             <li>• Optional AI mentor queries proxy cleanly through server routes (or fall back automatically to offline documentation synthesis on static hosts) without storing logs.</li>
           </ul>
         </article>
@@ -102,26 +102,26 @@ export const AboutPage: React.FC = () => {
       <section className="rounded-lg border border-subtle bg-surface p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-2.5">
           <Accessibility className="w-5 h-5 text-[#A78BFA]" />
-          <h2 className="text-xl font-semibold text-[#FAFAFA]">WCAG 2.2 AA Accessibility Commitment</h2>
+          <h2 className="text-xl font-semibold text-paper">WCAG 2.2 AA Accessibility Commitment</h2>
         </div>
         <p className="text-xs sm:text-sm text-userspace leading-relaxed">
           Linux Unlocked is engineered to meet WCAG 2.2 Level AA usability across desktop, tablet, and mobile devices:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-userspace">
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
-            <strong className="text-[#FAFAFA] block mb-1">Keyboard-First Navigation</strong>
+            <strong className="text-paper block mb-1">Keyboard-First Navigation</strong>
             Full tab order, visible focus outlines, Escape-to-close modals, <code className="font-mono">Ctrl+K</code> global search, and keyboard component selectors for the 3D motherboard.
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
-            <strong className="text-[#FAFAFA] block mb-1">No Color-Only Signalling</strong>
+            <strong className="text-paper block mb-1">No Color-Only Signalling</strong>
             Compatibility statuses and checklist alerts pair color with distinct icons and explicit text labels at ≥ 4.5:1 text contrast.
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
-            <strong className="text-[#FAFAFA] block mb-1">Reduced Motion & WebGL Fallback</strong>
+            <strong className="text-paper block mb-1">Reduced Motion & WebGL Fallback</strong>
             Respects <code className="font-mono">prefers-reduced-motion</code> and provides an interactive 2D isometric SVG hardware fallback whenever WebGL is unavailable.
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
-            <strong className="text-[#FAFAFA] block mb-1">Print-Ready Migration Plans</strong>
+            <strong className="text-paper block mb-1">Print-Ready Migration Plans</strong>
             Dedicated print CSS hides interactive navigation chrome so exported migration plans print cleanly on paper or PDF.
           </div>
         </div>
@@ -135,11 +135,11 @@ export const AboutPage: React.FC = () => {
               <Database className="w-4 h-4" />
               <span className="text-xs font-mono uppercase">Transparent Local Persistence</span>
             </div>
-            <h2 className="text-xl font-semibold text-[#FAFAFA]">
+            <h2 className="text-xl font-semibold text-paper">
               Inspect or Reset Your Browser Data
             </h2>
             <p className="text-xs text-userspace">
-              Storage key: <code className="font-mono text-[#FAFAFA]">{STORAGE_KEY}</code>
+              Storage key: <code className="font-mono text-paper">{STORAGE_KEY}</code>
             </p>
           </div>
 
@@ -155,7 +155,7 @@ export const AboutPage: React.FC = () => {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-elevated hover:bg-subtle border border-active text-[#FAFAFA]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-elevated hover:bg-subtle border border-active text-paper"
             >
               <Upload className="w-3.5 h-3.5" />
               Import JSON
@@ -163,7 +163,7 @@ export const AboutPage: React.FC = () => {
             <button
               type="button"
               onClick={handleDownloadJson}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-elevated hover:bg-subtle border border-active text-[#FAFAFA]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-elevated hover:bg-subtle border border-active text-paper"
             >
               <Download className="w-3.5 h-3.5" />
               Export JSON
@@ -194,7 +194,7 @@ export const AboutPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="px-2 py-0.5 rounded bg-elevated text-[#FAFAFA]"
+                  className="px-2 py-0.5 rounded bg-elevated text-paper"
                 >
                   Cancel
                 </button>
@@ -226,19 +226,19 @@ export const AboutPage: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div className="rounded-lg bg-canvas border border-subtle p-3">
             <div className="text-muted font-mono">Discover Modules</div>
-            <div className="text-lg font-mono font-semibold text-[#FAFAFA] mt-0.5">
+            <div className="text-lg font-mono font-semibold text-paper mt-0.5">
               {state.completedDiscoverIds.length} / {DISCOVER_MODULES.length}
             </div>
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3">
             <div className="text-muted font-mono">Atlas Bookmarks</div>
-            <div className="text-lg font-mono font-semibold text-[#FAFAFA] mt-0.5">
+            <div className="text-lg font-mono font-semibold text-paper mt-0.5">
               {state.bookmarkedAtlasIds.length}
             </div>
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3">
             <div className="text-muted font-mono">Terminal Lab Steps</div>
-            <div className="text-lg font-mono font-semibold text-[#FAFAFA] mt-0.5">
+            <div className="text-lg font-mono font-semibold text-paper mt-0.5">
               {state.completedTutorialSteps.length} / {GUIDED_TUTORIAL_STEPS.length}
             </div>
           </div>

@@ -41,25 +41,25 @@ export const GrubLoopbackBuilder: React.FC = () => {
 
   return (
     <div
-      className="mt-3 pt-4 border-t border-[#27272A] space-y-4"
+      className="mt-3 pt-4 border-t border-subtle space-y-4"
       data-testid="grub-loopback-builder"
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <div className="text-xs font-mono text-[#60A5FA] flex items-center gap-1.5">
+          <div className="text-xs font-mono text-kernel-light flex items-center gap-1.5">
             <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Interactive No-USB GRUB2 Loopback Config Generator</span>
           </div>
-          <p className="text-xs text-[#A1A1AA] mt-0.5">
-            Generate an exact <code className="text-[#FAFAFA]">Grub2Win</code> /{' '}
-            <code className="text-[#FAFAFA]">/etc/grub.d/40_custom</code> menuentry matched to your ISO family instead of guessing kernel paths.
+          <p className="text-xs text-userspace mt-0.5">
+            Generate an exact <code className="text-paper">Grub2Win</code> /{' '}
+            <code className="text-paper">/etc/grub.d/40_custom</code> menuentry matched to your ISO family instead of guessing kernel paths.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-elevated hover:bg-subtle border border-active text-xs font-medium text-paper transition-colors shrink-0 self-start sm:self-auto"
         >
           {copiedGrub ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
           {copiedGrub ? 'Copied GRUB2 Entry' : 'Copy GRUB2 Entry'}
@@ -78,8 +78,8 @@ export const GrubLoopbackBuilder: React.FC = () => {
               aria-pressed={active}
               className={`px-2.5 py-1 text-[11px] font-mono rounded-md border transition-colors ${
                 active
-                  ? 'bg-kernel border-kernel text-white'
-                  : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                  ? 'bg-kernel border-kernel text-ink'
+                  : 'bg-surface border-subtle text-userspace hover:text-paper'
               }`}
             >
               {GRUB_FAMILY_SPECS[id].label}
@@ -91,19 +91,19 @@ export const GrubLoopbackBuilder: React.FC = () => {
       {/* Inputs Row */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
         <label className="sm:col-span-6 space-y-1">
-          <span className="block font-mono text-[11px] text-[#A1A1AA]">ISO path on staging partition</span>
+          <span className="block font-mono text-[11px] text-userspace">ISO path on staging partition</span>
           <input
             type="text"
             value={isoFilename}
             onChange={(e) => setIsoFilename(e.target.value)}
             spellCheck={false}
             aria-label="ISO file path for GRUB2 loopback"
-            className="w-full px-3 py-1.5 rounded-md bg-[#101012] border border-[#27272A] focus:border-kernel focus:outline-none font-mono text-xs text-[#FAFAFA]"
+            className="w-full px-3 py-1.5 rounded-md bg-surface border border-subtle focus:border-kernel focus:outline-none font-mono text-xs text-paper"
           />
         </label>
 
         <label className="sm:col-span-3 space-y-1">
-          <span className="block font-mono text-[11px] text-[#A1A1AA]">GPT Partition # (gptN)</span>
+          <span className="block font-mono text-[11px] text-userspace">GPT Partition # (gptN)</span>
           <input
             type="number"
             min={1}
@@ -111,18 +111,18 @@ export const GrubLoopbackBuilder: React.FC = () => {
             value={partitionIndex}
             onChange={(e) => setPartitionIndex(Number(e.target.value) || 4)}
             aria-label="GPT partition number"
-            className="w-full px-3 py-1.5 rounded-md bg-[#101012] border border-[#27272A] focus:border-kernel focus:outline-none font-mono text-xs text-[#FAFAFA] tabular-nums"
+            className="w-full px-3 py-1.5 rounded-md bg-surface border border-subtle focus:border-kernel focus:outline-none font-mono text-xs text-paper tabular-nums"
           />
         </label>
 
-        <label className="sm:col-span-3 flex items-center gap-2 rounded-md border border-[#27272A] bg-[#101012] px-3 py-2 cursor-pointer self-end">
+        <label className="sm:col-span-3 flex items-center gap-2 rounded-md border border-subtle bg-surface px-3 py-2 cursor-pointer self-end">
           <input
             type="checkbox"
             checked={copyToRam}
             onChange={(e) => setCopyToRam(e.target.checked)}
             className="accent-[#10B981]"
           />
-          <span className="text-[11px] font-mono text-[#FAFAFA]">
+          <span className="text-[11px] font-mono text-paper">
             Enable <code className="text-[#34D399]">{generated.spec.ramArg}</code>
           </span>
         </label>
@@ -130,16 +130,16 @@ export const GrubLoopbackBuilder: React.FC = () => {
 
       <pre
         data-testid="grub-loopback-output"
-        className="rounded-md bg-[#101012] border border-[#27272A] p-3.5 text-[11px] font-mono text-[#D4D4D8] overflow-x-auto leading-relaxed"
+        className="rounded-md bg-surface border border-subtle p-3.5 text-[11px] font-mono text-userspace-light overflow-x-auto leading-relaxed"
       >
         {generated.menuEntry}
       </pre>
 
-      <div className="flex items-start gap-2 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/5 px-3 py-2.5 text-[11px] text-[#A1A1AA] leading-relaxed">
+      <div className="flex items-start gap-2 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/5 px-3 py-2.5 text-[11px] text-userspace leading-relaxed">
         <AlertTriangle className="w-3.5 h-3.5 text-[#F59E0B] shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <strong className="text-[#FAFAFA]">Staging Note:</strong> {generated.spec.note}{' '}
-          Remember that extracted <code className="text-[#34D399]">FAT32</code> partitions enforce a 4 GiB max file size—if your distro’s <code className="text-[#FAFAFA]">filesystem.squashfs</code> or ISO exceeds 4 GiB, keep the single <code className="text-[#FAFAFA]">.iso</code> on an NTFS partition with GRUB <code className="text-[#60A5FA]">loopback</code>, or split the image before staging.
+          <strong className="text-paper">Staging Note:</strong> {generated.spec.note}{' '}
+          Remember that extracted <code className="text-[#34D399]">FAT32</code> partitions enforce a 4 GiB max file size—if your distro’s <code className="text-paper">filesystem.squashfs</code> or ISO exceeds 4 GiB, keep the single <code className="text-paper">.iso</code> on an NTFS partition with GRUB <code className="text-kernel-light">loopback</code>, or split the image before staging.
         </div>
       </div>
     </div>

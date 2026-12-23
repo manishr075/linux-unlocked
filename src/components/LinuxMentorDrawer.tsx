@@ -184,13 +184,13 @@ export const LinuxMentorDrawer: React.FC = () => {
   if (!mentorOpen) return null;
   return (
     <Modal label="Linux Mentor Assistant" onClose={() => setMentorOpen(false)} initialFocus={inputRef}
-      className="mentor-dialog no-print w-full sm:w-[460px] bg-[#101421] border-l border-[#30374d] shadow-2xl flex flex-col">
-          <div className="px-5 py-4 border-b border-[#27272A] flex items-center justify-between gap-3">
+      className="mentor-dialog no-print w-full sm:w-[460px] bg-surface border-l border-active shadow-2xl flex flex-col">
+          <div className="px-5 py-4 border-b border-subtle flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display font-semibold text-base text-[#FAFAFA]">
+              <h2 className="font-display font-semibold text-base text-paper">
                 Linux Mentor
               </h2>
-              <p className="text-xs text-[#A1A1AA]">
+              <p className="text-xs text-userspace">
                 Ask a question about Linux
               </p>
             </div>
@@ -210,7 +210,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                   ]);
                 }}
                 aria-label="Clear conversation history"
-                className="p-2 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]"
+                className="p-2 rounded-md text-userspace hover:text-paper hover:bg-elevated"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -218,20 +218,20 @@ export const LinuxMentorDrawer: React.FC = () => {
                 type="button"
                 onClick={() => setMentorOpen(false)}
                 aria-label="Close Linux Mentor"
-                className="p-2 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]"
+                className="p-2 rounded-md text-userspace hover:text-paper hover:bg-elevated"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="px-4 py-2.5 border-b border-[#27272A] bg-[#09090B]">
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#101012] border border-[#27272A]">
+          <div className="px-4 py-2.5 border-b border-subtle bg-canvas">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-surface border border-subtle">
               {(
                 [
-                  { id: 'fast', label: 'Fast', icon: Zap, tone: 'bg-kernel' },
-                  { id: 'standard', label: 'Balanced', icon: null, tone: 'bg-kernel' },
-                  { id: 'thinking', label: 'Deep Think', icon: Brain, tone: 'bg-[#8B5CF6]' },
+                  { id: 'fast', label: 'Fast', icon: Zap },
+                  { id: 'standard', label: 'Balanced', icon: null },
+                  { id: 'thinking', label: 'Deep Think', icon: Brain },
                 ] as const
               ).map((item) => {
                 const active = mode === item.id;
@@ -243,14 +243,14 @@ export const LinuxMentorDrawer: React.FC = () => {
                     aria-pressed={active}
                     onClick={() => setMode(item.id)}
                     className={`relative inline-flex items-center justify-center gap-1.5 py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                      active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      active ? 'text-ink' : 'text-userspace hover:text-paper'
                     }`}
                   >
                     {active && (
                       <m.span
                         layoutId="mentor-mode-pill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className={`absolute inset-0 rounded-md ${item.tone}`}
+                        className="absolute inset-0 rounded-md bg-kernel"
                       />
                     )}
                     <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -275,8 +275,8 @@ export const LinuxMentorDrawer: React.FC = () => {
                 <div
                   className={`max-w-[92%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
                     mItem.role === 'user'
-                      ? 'bg-kernel text-white whitespace-pre-wrap'
-                      : 'bg-[#18181B] border border-[#27272A] text-[#FAFAFA] text-xs sm:text-[13px]'
+                      ? 'bg-kernel text-ink whitespace-pre-wrap'
+                      : 'bg-elevated border border-subtle text-paper text-xs sm:text-[13px]'
                   }`}
                 >
                   {mItem.role === 'user' ? (
@@ -284,7 +284,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                   ) : mItem.text ? (
                     <SafeMarkdown content={mItem.text} />
                   ) : (
-                    <span className="font-mono text-xs text-[#A1A1AA]">
+                    <span className="font-mono text-xs text-userspace">
                       {mode === 'thinking'
                         ? 'Reasoning deeply through architecture & edge cases...'
                         : 'Streaming response...'}
@@ -292,7 +292,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                   )}
                 </div>
                 {mItem.meta && (
-                  <span className="mt-1 text-[11px] font-mono text-[#8F8F99]">{mItem.meta}</span>
+                  <span className="mt-1 text-[11px] font-mono text-muted">{mItem.meta}</span>
                 )}
               </div>
             ))}
@@ -307,7 +307,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void sendMessage(lastFailedPrompt, mode)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#18181B] border border-[#3F3F46] text-[#FAFAFA] hover:text-[#60A5FA]"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-elevated border border-active text-paper hover:text-kernel-light"
                   >
                     <RotateCcw className="w-3 h-3" />
                     Retry
@@ -318,13 +318,13 @@ export const LinuxMentorDrawer: React.FC = () => {
 
             {messages.length <= 1 && (
               <div className="pt-2 space-y-2">
-                <p className="text-xs font-mono text-[#8F8F99]">Suggested questions</p>
+                <p className="text-xs font-mono text-muted">Suggested questions</p>
                 {STARTER_PROMPTS.map((q) => (
                   <button
                     key={q}
                     type="button"
                     onClick={() => void sendMessage(q)}
-                    className="w-full text-left px-3 py-2 text-xs text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] rounded-lg transition-colors"
+                    className="w-full text-left px-3 py-2 text-xs text-userspace hover:text-paper bg-canvas hover:bg-elevated border border-subtle rounded-lg transition-colors"
                   >
                     {q}
                   </button>
@@ -339,7 +339,7 @@ export const LinuxMentorDrawer: React.FC = () => {
               e.preventDefault();
               void sendMessage(input);
             }}
-            className="p-3.5 border-t border-[#27272A] bg-[#09090B] flex items-center gap-2"
+            className="p-3.5 border-t border-subtle bg-canvas flex items-center gap-2"
           >
             <input
               ref={inputRef}
@@ -348,7 +348,7 @@ export const LinuxMentorDrawer: React.FC = () => {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about Linux…"
               aria-label="Message Linux Systems Mentor"
-              className="min-w-0 flex-1 px-3 py-2 text-base sm:text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:border-kernel focus:outline-none"
+              className="min-w-0 flex-1 px-3 py-2 text-base sm:text-sm rounded-lg bg-surface border border-subtle text-paper placeholder-muted focus:border-kernel focus:outline-none"
             />
             {loading ? (
               <button
@@ -364,7 +364,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                 type="submit"
                 disabled={!input.trim()}
                 aria-label="Send message"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-kernel hover:bg-[#2563EB] disabled:opacity-40 text-white transition-colors shrink-0"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-kernel hover:bg-[#d3ff8f] disabled:opacity-40 text-ink transition-colors shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>

@@ -1,56 +1,125 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BookOpen, Monitor } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Compass, Monitor, Terminal } from 'lucide-react';
 import { DISCOVER_MODULES } from '../data/discover';
 import { useAppStore } from '../store/AppStoreContext';
 import { QuickTerminal } from './QuickTerminal';
+import { BootTour } from './BootTour';
+
+const exercises = [
+  ['whoami', 'Find your username', 'The shell prints the account running the command.'],
+  ['pwd', 'Locate yourself', 'Print the full path to your current directory.'],
+  ['ls', 'Look around', 'List the visible files and folders in this directory.'],
+  ['uname -r', 'Identify the kernel', 'Read the kernel release of this simulated machine.'],
+];
+
+function FirstCommands() {
+  const [done, setDone] = useState<string[]>([]);
+  return (
+    <section className="practice site-width" aria-labelledby="practice-heading" id="practice">
+      <div>
+        <div className="chapter-label">03 / Shell practice</div>
+        <h2 id="practice-heading">
+          Your first
+          <br /> four commands<span>.</span>
+        </h2>
+        <p className="tool-copy">
+          Type each command or tap it below the prompt. Everything runs in a simulation on this page.
+        </p>
+        <ol>
+          {exercises.map(([cmd, name, detail]) => (
+            <li key={cmd} data-complete={done.includes(cmd)}>
+              <span>{done.includes(cmd) && <Check size={13} aria-label="Done" />}</span>
+              <div>
+                <strong>{name}</strong>
+                <p>{detail}</p>
+              </div>
+              <code>{cmd}</code>
+            </li>
+          ))}
+        </ol>
+        <div role="status">
+          {done.length === exercises.length && (
+            <Link to="/terminal" className="inline-link">
+              All four done. Try a mission <ArrowRight size={17} />
+            </Link>
+          )}
+        </div>
+      </div>
+      <QuickTerminal
+        onSuccess={(cmd) =>
+          setDone((prev) =>
+            prev.includes(cmd) || !exercises.some(([name]) => name === cmd) ? prev : [...prev, cmd],
+          )
+        }
+      />
+    </section>
+  );
+}
 
 export function LearningIntro() {
   const { state } = useAppStore();
-  const remaining = DISCOVER_MODULES.filter(m => !state.completedDiscoverIds.includes(m.id));
+  const remaining = DISCOVER_MODULES.filter((m) => !state.completedDiscoverIds.includes(m.id));
   const completed = DISCOVER_MODULES.length - remaining.length;
   const nextLesson = remaining.length ? '/discover?module=' + remaining[0].id : '/discover';
   const paths = [
-    { icon: 'book', title: 'Linux basics', to: nextLesson,
-      text: completed ? completed + ' of ' + DISCOVER_MODULES.length + ' lessons complete' : 'Learn the essentials in ' + DISCOVER_MODULES.length + ' short, interactive lessons.' },
-    { icon: 'terminal', title: 'Terminal playground', to: '/terminal', text: 'Practice commands with guided challenges and instant feedback.' },
-    { icon: 'display', title: 'Desktop simulator', to: '/experience', text: 'Try four desktop layouts and explore Linux apps.' },
-    { icon: 'compass', title: 'Distro finder', to: '/distributions#quiz', text: 'Find a Linux distribution that fits your computer and your goals.' },
+    {
+      id: 'book',
+      icon: BookOpen,
+      title: 'Linux basics',
+      to: nextLesson,
+      text: completed
+        ? completed + ' of ' + DISCOVER_MODULES.length + ' lessons complete'
+        : 'Learn what a kernel does and how the parts of a Linux system fit together.',
+    },
+    {
+      id: 'terminal',
+      icon: Terminal,
+      title: 'Terminal playground',
+      to: '/terminal',
+      text: 'Create files, filter text and solve shell challenges in a sandbox.',
+    },
+    {
+      id: 'display',
+      icon: Monitor,
+      title: 'Desktop simulator',
+      to: '/experience',
+      text: 'Try four window layouts and launch your first Linux apps.',
+    },
+    {
+      id: 'compass',
+      icon: Compass,
+      title: 'Distro finder',
+      to: '/distributions#quiz',
+      text: 'Answer six questions and compare the distributions that fit your needs.',
+    },
   ];
 
   return (
     <>
-      <section className="landscape" aria-labelledby="hero-heading">
-        <div className="site-width hero-grid">
-          <div className="hero-intro">
-            <h1 id="hero-heading">Learn Linux <br /><span>by doing.</span></h1>
-            <p>Run commands, explore a Linux desktop, and find your first distro. All in your browser, with nothing to install.</p>
-            <div className="hero-actions">
-              <Link className="action primary" to={nextLesson}>
-                {!completed ? 'Start learning' : remaining.length ? 'Resume lessons' : 'Review lessons'}
-                <ArrowRight size={18} />
-              </Link>
-              <Link className="action" to="/experience"><Monitor size={18} /> Try desktop</Link>
-            </div>
-          </div>
-          <QuickTerminal />
-        </div>
-      </section>
-
+      <BootTour />
       <section className="site-width path-section" aria-labelledby="paths">
+        <div className="chapter-label">02 / Learning paths</div>
         <div className="section-heading">
-          <h2 id="paths">Choose your path</h2>
-          <Link className="inline-link" to="/learn"><BookOpen size={17} /> Linux Atlas <ArrowUpRight size={16} /></Link>
+          <h2 id="paths">
+            Choose your path<span>.</span>
+          </h2>
+          <Link className="inline-link" to="/learn">
+            Browse Linux Atlas <ArrowUpRight size={16} />
+          </Link>
         </div>
         <div className="learning-paths">
-          {paths.map(({ icon, title, text, to }) => (
-            <Link key={icon} to={to} className={'path-card path-' + icon}>
-              <img src={import.meta.env.BASE_URL + icon + '.webp'} width="58" height="54" alt="" />
-              <ArrowUpRight size={20} aria-hidden="true" />
-              <h3>{title}</h3><p>{text}</p>
+          {paths.map(({ id, icon: Icon, title, text, to }) => (
+            <Link key={id} to={to} className={'path-card path-' + id}>
+              <Icon className="path-icon" strokeWidth={1.6} />
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <ArrowUpRight className="path-arrow" aria-hidden="true" />
             </Link>
           ))}
         </div>
       </section>
+      <FirstCommands />
     </>
   );
 }
