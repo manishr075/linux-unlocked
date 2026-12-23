@@ -107,21 +107,21 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
     <section
       aria-labelledby="graphics-lab-heading"
       data-testid="graphics-lab-panel"
-      className="space-y-6 pt-12 border-t border-[#27272A]"
+      className="space-y-6 pt-12 border-t border-subtle"
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5 max-w-3xl">
-          <div className="text-xs font-mono text-[#60A5FA]">
+          <div className="text-xs font-mono text-kernel-light">
             0x03 // 19-TECH WEBGL2 · WEBGPU · WEBXR · WASM · AUDIO · MOTION STACK ON LINUX
           </div>
           <h2
             id="graphics-lab-heading"
-            className="scroll-driven-reveal font-display font-semibold text-2xl sm:text-3xl text-[#FAFAFA]"
+            className="scroll-driven-reveal font-display font-semibold text-2xl sm:text-3xl text-paper"
           >
             Browser Graphics, Compute &amp; Motion Runtime
           </h2>
-          <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
-            Every modern web graphics primitive mapped cleanly to Linux compositors and GPU APIs — from <strong className="text-[#FAFAFA]">Three.js + GLSL + WebGPU + WebXR + Wasm + HRTF Audio</strong> down to native CSS Scroll-Driven compositor threads.
+          <p className="text-xs sm:text-sm text-userspace leading-relaxed">
+            Every modern web graphics primitive mapped cleanly to Linux compositors and GPU APIs — from <strong className="text-paper">Three.js + GLSL + WebGPU + WebXR + Wasm + HRTF Audio</strong> down to native CSS Scroll-Driven compositor threads.
           </p>
         </div>
 
@@ -144,8 +144,8 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                 aria-pressed={active}
                 className={`px-2.5 py-1.5 text-[11px] font-mono rounded-md border transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-kernel border-kernel text-white font-semibold'
-                    : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                    ? 'bg-kernel border-kernel text-ink font-semibold'
+                    : 'bg-surface border-subtle text-userspace hover:text-paper'
                 }`}
               >
                 {cat === 'All' ? `All (${GRAPHICS_STACK_SPECS.length})` : cat}
@@ -158,14 +158,14 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
       {/* Live Interactive Sandbox Strip: Hardware Probe + Wasm Bench + Kinetic Variable Type + Rive State */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: Live Browser API Probe (WebGPU, WebXR, Wasm, CSS Scroll-Driven, HRTF Audio) */}
-        <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-5 space-y-4">
+        <SpotlightCard className="lg:col-span-6 rounded-lg border border-subtle bg-surface p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-0.5">
-              <div className="text-[11px] font-mono text-[#60A5FA] flex items-center gap-1.5">
+              <div className="text-[11px] font-mono text-kernel-light flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5" />
                 Live Browser Capability &amp; Wasm Bench
               </div>
-              <p className="text-xs text-[#A1A1AA]">
+              <p className="text-xs text-userspace">
                 Probes WebGPU adapters, WebXR sessions, CSS compositor timelines &amp; compiles a 68-byte inline Wasm module.
               </p>
             </div>
@@ -174,7 +174,7 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
               onClick={handleRunCapabilityProbe}
               disabled={probing}
               data-testid="run-browser-probe-btn"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#FAFAFA] hover:bg-[#E4E4E7] disabled:opacity-60 text-[#09090B] text-xs font-mono font-semibold shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-paper hover:bg-[#E4E4E7] disabled:opacity-60 text-canvas text-xs font-mono font-semibold shrink-0 transition-colors"
             >
               <Play className="w-3 h-3" />
               {probing ? 'Probing...' : 'Probe Browser & Wasm'}
@@ -186,34 +186,34 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
               data-testid="browser-probe-results"
               className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono"
             >
-              <div className="rounded bg-[#09090B] border border-[#27272A] p-2.5">
-                <div className="text-[#8F8F99]">WebGPU</div>
+              <div className="rounded bg-canvas border border-subtle p-2.5">
+                <div className="text-muted">WebGPU</div>
                 <div className={capReport.webgpuSupported ? 'text-[#34D399]' : 'text-[#F59E0B]'}>
                   {capReport.webgpuSupported ? 'Ready' : 'Fallback WebGL2'}
                 </div>
               </div>
-              <div className="rounded bg-[#09090B] border border-[#27272A] p-2.5">
-                <div className="text-[#8F8F99]">WebXR (inline/VR)</div>
-                <div className={capReport.webxrInlineSupported ? 'text-[#34D399]' : 'text-[#A1A1AA]'}>
+              <div className="rounded bg-canvas border border-subtle p-2.5">
+                <div className="text-muted">WebXR (inline/VR)</div>
+                <div className={capReport.webxrInlineSupported ? 'text-[#34D399]' : 'text-userspace'}>
                   {capReport.webxrInlineSupported ? 'inline OK' : 'No XR'} /{' '}
                   {capReport.webxrImmersiveVrSupported ? 'VR' : 'Desktop'}
                 </div>
               </div>
-              <div className="rounded bg-[#09090B] border border-[#27272A] p-2.5">
-                <div className="text-[#8F8F99]">68B Wasm Bench</div>
-                <div className="text-[#60A5FA] tabular-nums">
+              <div className="rounded bg-canvas border border-subtle p-2.5">
+                <div className="text-muted">68B Wasm Bench</div>
+                <div className="text-kernel-light tabular-nums">
                   {wasmResult.ok ? `${wasmResult.durationUs} µs · sum=${wasmResult.result}` : 'Unsupported'}
                 </div>
               </div>
-              <div className="rounded bg-[#09090B] border border-[#27272A] p-2.5">
-                <div className="text-[#8F8F99]">CSS Scroll-Driven</div>
-                <div className={capReport.cssScrollDrivenSupported ? 'text-[#34D399]' : 'text-[#A1A1AA]'}>
+              <div className="rounded bg-canvas border border-subtle p-2.5">
+                <div className="text-muted">CSS Scroll-Driven</div>
+                <div className={capReport.cssScrollDrivenSupported ? 'text-[#34D399]' : 'text-userspace'}>
                   {capReport.cssScrollDrivenSupported ? 'view() native' : 'GSAP fallback'}
                 </div>
               </div>
-              <div className="rounded bg-[#09090B] border border-[#27272A] p-2.5">
-                <div className="text-[#8F8F99]">Web Audio HRTF</div>
-                <div className={capReport.webAudioHrtfSupported ? 'text-[#34D399]' : 'text-[#A1A1AA]'}>
+              <div className="rounded bg-canvas border border-subtle p-2.5">
+                <div className="text-muted">Web Audio HRTF</div>
+                <div className={capReport.webAudioHrtfSupported ? 'text-[#34D399]' : 'text-userspace'}>
                   {capReport.webAudioHrtfSupported ? '3D Panner OK' : 'Unavailable'}
                 </div>
               </div>
@@ -223,31 +223,31 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                   spatialAudio.setEnabled(true);
                   spatialAudio.playComponentPing('gpu', [-0.6, 0.7, 1.1]);
                 }}
-                className="rounded bg-[#18181B] hover:bg-[#27272A] border border-[#3F3F46] p-2.5 text-left transition-colors"
+                className="rounded bg-elevated hover:bg-subtle border border-active p-2.5 text-left transition-colors"
               >
-                <div className="text-[#60A5FA] flex items-center gap-1">
+                <div className="text-kernel-light flex items-center gap-1">
                   <Volume2 className="w-3 h-3" /> Test HRTF Ping
                 </div>
-                <div className="text-[#A1A1AA] text-[10px]">Plays 3D GPU tone</div>
+                <div className="text-userspace text-[10px]">Plays 3D GPU tone</div>
               </button>
             </div>
           ) : (
-            <div className="rounded-md border border-dashed border-[#27272A] bg-[#09090B] p-3 text-xs font-mono text-[#8F8F99]">
+            <div className="rounded-md border border-dashed border-subtle bg-canvas p-3 text-xs font-mono text-muted">
               Click “Probe Browser &amp; Wasm” to inspect WebGPU adapter info, WebXR OpenXR/desktop status, native CSS view() timeline support, and live Wasm JIT execution time.
             </div>
           )}
         </SpotlightCard>
 
         {/* Right: Variable Kinetic Typography Morph + Rive-style State Machine */}
-        <SpotlightCard className="lg:col-span-6 rounded-lg border border-[#27272A] bg-[#101012] p-5 space-y-4">
+        <SpotlightCard className="lg:col-span-6 rounded-lg border border-subtle bg-surface p-5 space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <div className="text-[11px] font-mono text-[#60A5FA] flex items-center gap-1.5">
+              <div className="text-[11px] font-mono text-kernel-light flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 Variable Font Axis + State Machine Motion
               </div>
               <div
-                className="font-display text-2xl text-[#FAFAFA] tracking-tight truncate transition-none"
+                className="font-display text-2xl text-paper tracking-tight truncate transition-none"
                 style={{ fontVariationSettings: `"wght" ${fontWght}` }}
               >
                 Space Grotesk Variable · wght {fontWght}
@@ -285,7 +285,7 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <label htmlFor="var-wght-slider" className="text-[11px] font-mono text-[#8F8F99] shrink-0">
+            <label htmlFor="var-wght-slider" className="text-[11px] font-mono text-muted shrink-0">
               Font wght:
             </label>
             <input
@@ -296,7 +296,7 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
               step={10}
               value={fontWght}
               onChange={(e) => setFontWght(Number(e.target.value))}
-              className="w-full accent-[#3B82F6] h-1.5 bg-[#18181B] rounded-lg cursor-pointer"
+              className="w-full accent-kernel h-1.5 bg-elevated rounded-lg cursor-pointer"
             />
           </div>
 
@@ -316,8 +316,8 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                   aria-pressed={active}
                   className={`px-2.5 py-1 rounded text-[11px] font-mono border transition-colors ${
                     active
-                      ? 'bg-[#FAFAFA] border-[#FAFAFA] text-[#09090B] font-semibold'
-                      : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'bg-paper border-paper text-canvas font-semibold'
+                      : 'bg-canvas border-subtle text-userspace hover:text-paper'
                   }`}
                 >
                   {STATE_MACHINE_META[st].label}
@@ -333,11 +333,11 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
         {visibleSpecs.map((spec) => (
           <SpotlightCard
             key={spec.id}
-            className="rounded-lg border border-[#27272A] hover:border-[#3F3F46] bg-[#101012] p-5 flex flex-col justify-between gap-4"
+            className="rounded-lg border border-subtle hover:border-active bg-surface p-5 flex flex-col justify-between gap-4"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                <span className="text-[#8F8F99]">
+                <span className="text-muted">
                   #{spec.num} · {spec.category}
                 </span>
                 {spec.liveHere ? (
@@ -346,19 +346,19 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                     ACTIVE
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#8F8F99]">
+                  <span className="px-2 py-0.5 rounded bg-elevated border border-subtle text-muted">
                     ECOSYSTEM
                   </span>
                 )}
               </div>
 
-              <h3 className="kinetic-var text-base font-semibold text-[#FAFAFA]">{spec.name}</h3>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">{spec.summary}</p>
+              <h3 className="kinetic-var text-base font-semibold text-paper">{spec.name}</h3>
+              <p className="text-xs text-userspace leading-relaxed">{spec.summary}</p>
             </div>
 
-            <div className="space-y-2 pt-3 border-t border-[#27272A] text-[11px]">
-              <div className="font-mono text-[#D4D4D8] flex items-start gap-1.5">
-                <Cpu className="w-3.5 h-3.5 text-[#60A5FA] shrink-0 mt-0.5" />
+            <div className="space-y-2 pt-3 border-t border-subtle text-[11px]">
+              <div className="font-mono text-userspace-light flex items-start gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-kernel-light shrink-0 mt-0.5" />
                 <span>{spec.linuxStackNote}</span>
               </div>
 
@@ -366,13 +366,13 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => onTriggerWorkbenchAction(spec.actionHint!)}
-                  className="inline-flex items-center gap-1.5 font-mono text-[#60A5FA] hover:underline"
+                  className="inline-flex items-center gap-1.5 font-mono text-kernel-light hover:underline"
                 >
                   <Play className="w-3 h-3" />
                   Trigger in 3D Stage Above →
                 </button>
               ) : (
-                <div className="font-mono text-[#8F8F99] flex items-center gap-1.5">
+                <div className="font-mono text-muted flex items-center gap-1.5">
                   <Layers className="w-3 h-3 shrink-0" />
                   <span className="truncate">{spec.rolePattern}</span>
                 </div>
@@ -388,7 +388,7 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
             type="button"
             onClick={() => setShowAllSpecs((v) => !v)}
             data-testid="toggle-all-graphics-btn"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#101012] hover:bg-[#18181B] border border-[#27272A] text-xs font-mono text-[#FAFAFA] transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-surface hover:bg-elevated border border-subtle text-xs font-mono text-paper transition-colors"
           >
             {showAllSpecs ? (
               <>

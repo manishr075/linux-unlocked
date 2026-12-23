@@ -25,7 +25,7 @@ export const PwaStatusBanner: React.FC = () => {
       <RefreshCw className="w-4 h-4 text-kernel-light shrink-0" />
       <span className="flex-1">An update is ready.</span>
       <button type="button" onClick={() => void updateServiceWorker(true)}
-        className="px-3 py-2 rounded-md bg-kernel text-white font-medium">
+        className="px-3 py-2 rounded-md bg-kernel text-ink font-medium">
         Reload
       </button>
       <button type="button" onClick={() => setNeedRefresh(false)}

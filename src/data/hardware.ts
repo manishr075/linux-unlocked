@@ -1,5 +1,16 @@
 import type { HardwareComponentSpec } from '../types';
 
+export const COMPONENT_SANDBOX_PROBES: Record<string, string> = {
+  pcb: 'lspci -nnk | head -n 6',
+  cpu: 'lscpu',
+  vrm: 'uname -a && free -h',
+  ram: 'free -h',
+  gpu: 'lspci -nnk | grep -i amdgpu',
+  nvme: 'lsblk -f',
+  io: 'lsusb',
+  bus: 'dmesg | head -n 5',
+};
+
 export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
   {
     id: 'pcb',
@@ -55,7 +66,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
   },
   {
     id: 'gpu',
-    name: 'Dual-Fan PCIe x16 Graphics Card',
+    name: 'Triple-fan PCIe x16 graphics card',
     shortLabel: 'PCIe x16 GPU',
     subsystem: 'Direct Rendering & Display Compositing',
     kernelInterface: 'DRM/KMS (amdgpu / i915 / xe / nvidia) + Mesa Vulkan/OpenGL',
@@ -64,7 +75,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     linuxCommand: 'lspci -nnk | grep -A3 -E "VGA|3D"',
     cameraOffset: [3.4, 2.4, 4.4],
     explodedY: 1.55,
-    anchor: [-0.07, 1.04, 1.15],
+    anchor: [-1.1, 0.84, 1.46],
   },
   {
     id: 'nvme',
@@ -77,7 +88,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     linuxCommand: 'lsblk -f && cat /etc/fstab',
     cameraOffset: [2.4, 2.2, 3.0],
     explodedY: 0.9,
-    anchor: [-0.22, 0.36, 0.34],
+    anchor: [0.16, 0.36, 0.34],
   },
   {
     id: 'io',
@@ -103,7 +114,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     linuxCommand: 'cat /proc/interrupts | head -n 15',
     cameraOffset: [4.2, 3.2, 4.2],
     explodedY: 0.35,
-    anchor: [-0.35, 0.25, -0.1],
+    anchor: [-1.19, 0.19, -0.72],
   },
 ];
 

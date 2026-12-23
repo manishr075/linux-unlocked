@@ -23,6 +23,7 @@ export const TERMINAL_COMMANDS_LIST = [
   'history',
   'fastfetch',
   'lspci',
+  'lsusb',
   'lscpu',
   'lsblk',
   'free',
@@ -47,32 +48,32 @@ export const TERMINAL_COMMAND_DOCS: Record<
   },
   pwd: {
     usage: 'pwd',
-    description: 'Prints the current working directory path in the virtual filesystem.',
+    description: 'Shows the full path to the current folder (working directory).',
     safety: 'Read-only command.',
   },
   ls: {
     usage: 'ls [-a] [-l] [-la] [path]',
-    description: 'Lists directory contents. -a includes hidden dotfiles; -l shows permissions and owner.',
+    description: 'List files in a folder. Use -a for hidden files and -l for owners and permissions.',
     safety: 'Read-only command.',
   },
   cd: {
     usage: 'cd [path]',
-    description: 'Changes the current working directory. Supports ~, .., /, and relative paths.',
+    description: 'Change directory. Try ~ for home, .. for the parent folder or / for the root.',
     safety: 'Navigation only; modifies no files.',
   },
   mkdir: {
     usage: 'mkdir [-p] <dir...>',
-    description: 'Creates one or more new directories inside the virtual filesystem.',
+    description: 'Create a folder or several directories in one command.',
     safety: 'Safe in-memory creation.',
   },
   touch: {
     usage: 'touch <file...>',
-    description: 'Creates an empty file or updates the timestamp of an existing file.',
+    description: 'Create an empty file or update the timestamp of an existing one.',
     safety: 'Safe in-memory creation; does not erase existing file content.',
   },
   cat: {
     usage: 'cat <file...>',
-    description: 'Reads and prints the complete contents of one or more text files (or piped stdin).',
+    description: 'Read one or more text files or display input from a pipe.',
     safety: 'Read-only command.',
   },
   echo: {
@@ -82,7 +83,7 @@ export const TERMINAL_COMMAND_DOCS: Record<
   },
   grep: {
     usage: 'grep [-i] [-n] [-v] [-E] [-c] <pattern> [file...]',
-    description: 'Searches file lines or piped output for matching text or regular expressions.',
+    description: 'Search a file or piped output for lines that match text or a pattern.',
     safety: 'Read-only search filter.',
   },
   head: {
@@ -102,7 +103,7 @@ export const TERMINAL_COMMAND_DOCS: Record<
   },
   chmod: {
     usage: 'chmod <+x|-x|755|644> <path>',
-    description: 'Updates simulated POSIX file permissions inside the virtual filesystem.',
+    description: 'Change file permissions to control who can read, write or execute a file.',
     safety: 'Affects only in-memory VFS permissions.',
   },
   whoami: {
@@ -122,7 +123,12 @@ export const TERMINAL_COMMAND_DOCS: Record<
   },
   lspci: {
     usage: 'lspci [-nnk]',
-    description: 'Lists simulated PCIe buses, graphics, NVMe, and Wi-Fi devices with kernel drivers.',
+    description: 'List PCI devices including the GPU, NVMe storage and Wi-Fi. Use -k to see kernel drivers.',
+    safety: 'Read-only simulated hardware probe.',
+  },
+  lsusb: {
+    usage: 'lsusb',
+    description: 'Lists the USB controllers and peripherals on the simulated computer.',
     safety: 'Read-only simulated hardware probe.',
   },
   lscpu: {
@@ -132,12 +138,12 @@ export const TERMINAL_COMMAND_DOCS: Record<
   },
   lsblk: {
     usage: 'lsblk [-f]',
-    description: 'Displays simulated NVMe partitions, filesystems (ext4, vfat), and mount points.',
+    description: 'List disks, partitions and mount points. Use -f to see filesystem types.',
     safety: 'Read-only simulated storage probe.',
   },
   free: {
     usage: 'free [-h]',
-    description: 'Shows simulated RAM, page cache, and zram/swap usage.',
+    description: 'Shows memory use, available RAM, cache and swap on the simulated computer.',
     safety: 'Read-only memory telemetry.',
   },
   ps: {
@@ -162,17 +168,17 @@ export const TERMINAL_COMMAND_DOCS: Record<
   },
   cp: {
     usage: 'cp [-r] <source> <destination>',
-    description: 'Copies a file or directory (with -r) to a new path.',
+    description: 'Copy a file to a new path. Use -r to copy a folder and its contents.',
     safety: 'Creates a duplicate; source remains untouched.',
   },
   mv: {
     usage: 'mv <source> <destination>',
-    description: 'Moves or renames a file or directory within the virtual filesystem.',
+    description: 'Move or rename a file or folder in the virtual filesystem.',
     safety: 'Renames or relocates the target node inside the in-memory VFS.',
   },
   rm: {
     usage: 'rm [-r] [-f] <path...>',
-    description: 'Removes files or directories (with -r). Protected system roots cannot be deleted.',
+    description: 'Delete files or remove a folder and its contents with -r. System roots are protected.',
     safety: 'In real Linux, rm permanently unlinks files with no Trash bin — always verify paths.',
   },
   reset: {
@@ -182,22 +188,22 @@ export const TERMINAL_COMMAND_DOCS: Record<
   },
   dmesg: {
     usage: 'dmesg',
-    description: 'Displays simulated kernel ring-buffer messages from UEFI handoff through driver probe.',
+    description: 'Read kernel log messages from early boot and driver initialization.',
     safety: 'Read-only simulated kernel boot log.',
   },
   apt: {
     usage: 'apt <search|list|install|remove> [package]',
-    description: 'Simulates Debian/Ubuntu APT signed repository operations synced with Software Center.',
+    description: 'Search, install or remove packages with the Debian and Ubuntu package manager.',
     safety: 'Safe in-memory simulation; installs zero files on your host.',
   },
   dnf: {
     usage: 'dnf <search|list|install|remove> [package]',
-    description: 'Simulates Fedora DNF repository package management synced with Software Center.',
+    description: 'Search, install or remove packages with the Fedora package manager.',
     safety: 'Safe in-memory simulation; modifies only browser sandbox state.',
   },
   flatpak: {
     usage: 'flatpak <search|list|install|uninstall> [package]',
-    description: 'Simulates sandboxed Flathub application management synced with Desktop Simulator.',
+    description: 'Search, install or remove apps from the simulated Flathub catalog.',
     safety: 'Safe in-memory simulation highlighting sandboxed app isolation.',
   },
   systemctl: {
@@ -1119,7 +1125,7 @@ function executeSingleSegment(
       if (joinedFlags.includes('a')) {
         line = 'Linux linux-unlocked-sandbox 6.12.8-unlocked #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux';
       } else if (joinedFlags.includes('r')) {
-        line = '6.12.8-unlocked';
+        line = (joinedFlags.includes('s') ? 'Linux ' : '') + '6.12.8-unlocked';
       } else if (joinedFlags.includes('m')) {
         line = 'x86_64';
       } else if (joinedFlags.includes('o')) {
@@ -1177,6 +1183,20 @@ function executeSingleSegment(
         nextCwd,
       };
     }
+
+    case 'lsusb':
+      return {
+        result: {
+          output: [
+            'Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub',
+            'Bus 001 Device 002: ID 1209:0001 LU-01 Keyboard (simulated)',
+            'Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub',
+          ],
+          breakdown: makeBreakdown(rawSegment, cmd, flags, nonFlagArgs),
+        },
+        nextVfs,
+        nextCwd,
+      };
 
     case 'lscpu':
       return {

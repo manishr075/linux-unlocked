@@ -27,7 +27,7 @@ const EXPLORE = [
 export function Brand() {
   return (
     <Link to="/" className="brand">
-      <img src={import.meta.env.BASE_URL + 'penguin.webp'} width="36" height="36" alt="" />
+      <img src={import.meta.env.BASE_URL + 'favicon.svg'} width="36" height="36" alt="" />
       Linux Unlocked
     </Link>
   );
@@ -122,7 +122,7 @@ export function Header() {
         <div className="header-actions">
           <button type="button" className="search-trigger" aria-keyshortcuts="Control+K Meta+K"
             onClick={() => setSearchOpen(true)} onFocus={() => void import('../engines/search')}>
-            <Search size={17} /><span className="sr-only min-[1161px]:not-sr-only">Search</span>{' '}<kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+            <Search size={17} /><span className="sr-only min-[1241px]:not-sr-only">Search</span>{' '}<kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
           </button>
           <div className="hidden sm:block"><ModeSwitch /></div>
           <button type="button" className="mentor-trigger" onClick={() => setMentorOpen(true)}

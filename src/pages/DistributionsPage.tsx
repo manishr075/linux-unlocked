@@ -158,13 +158,13 @@ export const DistributionsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14">
+    <div className="site-width work-page py-10 sm:py-14 space-y-14">
       {/* Page Header */}
       <header className="space-y-4 border-b border-subtle pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="page-intro">
-            <img src={import.meta.env.BASE_URL + 'compass.webp'} alt="" />
             <div>
+              <div className="reader-tag">04 / Distributions</div>
               <h1>Distro explorer</h1>
               <p>Browse {DISTRIBUTIONS.length} Linux distributions, compare up to four, or take the quiz for a recommendation.</p>
             </div>
@@ -172,19 +172,19 @@ export const DistributionsPage: React.FC = () => {
           <nav aria-label="Page sections" className="flex flex-wrap items-center gap-2">
             <a
               href="#catalog"
-              className="px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-[#FAFAFA] transition-colors"
+              className="px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-paper transition-colors"
             >
               Catalog ({DISTRIBUTIONS.length})
             </a>
             <a
               href="#compare"
-              className="px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-[#FAFAFA] transition-colors"
+              className="px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-paper transition-colors"
             >
               Compare ({comparedDistros.length}/4)
             </a>
             <a
               href="#quiz"
-              className="px-3 py-1.5 text-xs font-medium rounded-md bg-kernel hover:bg-[#2563EB] text-white transition-colors"
+              className="px-3 py-1.5 text-xs font-medium rounded-md bg-kernel hover:bg-[#d3ff8f] text-ink transition-colors"
             >
               Take the quiz
             </a>
@@ -203,7 +203,7 @@ export const DistributionsPage: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter by name, package manager, lineage..."
               aria-label="Filter distributions"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-subtle text-[#FAFAFA] placeholder-muted focus:outline-none focus:border-kernel"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-subtle text-paper placeholder-muted focus:outline-none focus:border-kernel"
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter distributions by tag">
@@ -212,8 +212,8 @@ export const DistributionsPage: React.FC = () => {
               onClick={() => setSelectedTags([])}
               className={`px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors ${
                 selectedTags.length === 0
-                  ? 'bg-kernel border-kernel text-white'
-                  : 'bg-surface border-subtle text-userspace hover:text-[#FAFAFA]'
+                  ? 'bg-kernel border-kernel text-ink'
+                  : 'bg-surface border-subtle text-userspace hover:text-paper'
               }`}
             >
               All
@@ -228,8 +228,8 @@ export const DistributionsPage: React.FC = () => {
                   onClick={() => toggleTag(tag)}
                   className={`px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors ${
                     active
-                      ? 'bg-kernel border-kernel text-white'
-                      : 'bg-surface border-subtle text-userspace hover:text-[#FAFAFA]'
+                      ? 'bg-kernel border-kernel text-ink'
+                      : 'bg-surface border-subtle text-userspace hover:text-paper'
                   }`}
                 >
                   {tag}
@@ -250,16 +250,16 @@ export const DistributionsPage: React.FC = () => {
                 setSelectedTags([]);
                 setSearchQuery('');
               }}
-              className="px-3 py-1.5 text-xs font-medium rounded-md bg-elevated border border-active text-[#FAFAFA] hover:bg-subtle"
+              className="px-3 py-1.5 text-xs font-medium rounded-md bg-elevated border border-active text-paper hover:bg-subtle"
             >
               Clear Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 min-[1560px]:grid-cols-4 gap-4">
             {filteredDistros.map((distro) => {
               const isInspected = activeInspectDistro.id === distro.id;
-              const isCompared = state.compareDistroIds.includes(distro.id);
+              const isCompared = effectiveCompareIds.includes(distro.id);
               return (
                 <SpotlightCard
                   key={distro.id}
@@ -276,10 +276,10 @@ export const DistributionsPage: React.FC = () => {
                       <div className="flex items-center gap-3 min-w-0">
                         <DistroEmblem id={distro.id} size={38} />
                         <div className="min-w-0">
-                          <h2 className="text-base font-semibold text-[#FAFAFA] truncate">
+                          <h2 className="text-base font-semibold text-paper">
                             {distro.name}
                           </h2>
-                          <p className="text-xs font-mono text-userspace truncate">
+                          <p className="text-xs font-mono text-userspace">
                             {distro.difficulty} · {distro.packageFormats.join(' / ')}
                           </p>
                         </div>
@@ -293,11 +293,11 @@ export const DistributionsPage: React.FC = () => {
                     <dl className="space-y-1.5 pt-2 border-t border-subtle text-xs">
                       <div className="flex justify-between gap-2">
                         <dt className="text-muted shrink-0">Lineage</dt>
-                        <dd className="text-[#FAFAFA] text-right truncate">{distro.lineage}</dd>
+                        <dd className="text-paper text-right">{distro.lineage}</dd>
                       </div>
                       <div className="flex justify-between gap-2">
                         <dt className="text-muted shrink-0">Desktop</dt>
-                        <dd className="text-[#FAFAFA] text-right truncate">
+                        <dd className="text-paper text-right">
                           {distro.desktopEnvironments[0]}
                         </dd>
                       </div>
@@ -310,8 +310,8 @@ export const DistributionsPage: React.FC = () => {
                       onClick={() => inspect(distro.id)}
                       className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                         isInspected
-                          ? 'bg-kernel text-white'
-                          : 'bg-elevated hover:bg-subtle border border-active text-[#FAFAFA]'
+                          ? 'bg-kernel text-ink'
+                          : 'bg-elevated hover:bg-subtle border border-active text-paper'
                       }`}
                     >
                       {isInspected ? 'Inspecting' : 'Inspect'}
@@ -322,8 +322,8 @@ export const DistributionsPage: React.FC = () => {
                       aria-pressed={isCompared}
                       className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors inline-flex items-center gap-1 ${
                         isCompared
-                          ? 'bg-[#8B5CF6]/20 border-[#8B5CF6] text-[#A78BFA]'
-                          : 'bg-canvas border-subtle text-userspace hover:text-[#FAFAFA]'
+                          ? 'bg-kernel/10 border-kernel/60 text-kernel-light'
+                          : 'bg-canvas border-subtle text-userspace hover:text-paper'
                       }`}
                     >
                       {isCompared ? <Check className="w-3.5 h-3.5" /> : <GitCompare className="w-3.5 h-3.5" />}
@@ -350,7 +350,7 @@ export const DistributionsPage: React.FC = () => {
               <p className="text-xs font-mono text-kernel-light">
                 Technical Dossier · {activeInspectDistro.difficulty} · {activeInspectDistro.lineage}
               </p>
-              <h2 className="text-2xl font-semibold text-[#FAFAFA]">
+              <h2 className="text-2xl font-semibold text-paper">
                 {activeInspectDistro.name}
               </h2>
               <p className="text-sm text-userspace max-w-2xl leading-relaxed">
@@ -362,7 +362,7 @@ export const DistributionsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleSelectForMigration(activeInspectDistro.id)}
-              className="px-3.5 py-2 text-xs font-medium rounded-md bg-kernel hover:bg-[#2563EB] text-white transition-colors inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-medium rounded-md bg-kernel hover:bg-[#d3ff8f] text-ink transition-colors inline-flex items-center gap-1.5"
             >
               {state.migration.targetDistroId === activeInspectDistro.id ? (
                 <>
@@ -383,7 +383,7 @@ export const DistributionsPage: React.FC = () => {
                   `Compare ${activeInspectDistro.name} against other beginner and developer Linux distributions. What are its honest trade-offs?`,
                 )
               }
-              className="px-3.5 py-2 text-xs font-medium rounded-md bg-elevated hover:bg-subtle border border-active text-[#FAFAFA] transition-colors inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-medium rounded-md bg-elevated hover:bg-subtle border border-active text-paper transition-colors inline-flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#A78BFA]" />
               Ask Mentor
@@ -405,25 +405,25 @@ export const DistributionsPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-lg bg-canvas border border-subtle p-4 space-y-1">
             <div className="text-[11px] font-mono uppercase text-muted">Desktop Environments</div>
-            <div className="text-xs text-[#FAFAFA] leading-relaxed">
+            <div className="text-xs text-paper leading-relaxed">
               {activeInspectDistro.desktopEnvironments.join(', ')}
             </div>
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-4 space-y-1">
             <div className="text-[11px] font-mono uppercase text-muted">Package Ecosystem</div>
-            <div className="text-xs text-[#FAFAFA] leading-relaxed">
+            <div className="text-xs text-paper leading-relaxed">
               {activeInspectDistro.packageManager}
             </div>
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-4 space-y-1">
             <div className="text-[11px] font-mono uppercase text-muted">Release Cadence</div>
-            <div className="text-xs text-[#FAFAFA] leading-relaxed">
+            <div className="text-xs text-paper leading-relaxed">
               {activeInspectDistro.releaseModel}
             </div>
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-4 space-y-1">
             <div className="text-[11px] font-mono uppercase text-muted">Kernel Policy</div>
-            <div className="text-xs text-[#FAFAFA] leading-relaxed">
+            <div className="text-xs text-paper leading-relaxed">
               {activeInspectDistro.kernelPolicy}
             </div>
           </div>
@@ -431,7 +431,7 @@ export const DistributionsPage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2.5">
-            <h3 className="text-sm font-semibold text-[#FAFAFA]">Key Strengths</h3>
+            <h3 className="text-sm font-semibold text-paper">Key Strengths</h3>
             <ul className="space-y-2">
               {activeInspectDistro.advantages.map((adv) => (
                 <li key={adv} className="flex items-start gap-2.5 text-xs sm:text-sm text-userspace">
@@ -442,7 +442,7 @@ export const DistributionsPage: React.FC = () => {
             </ul>
           </div>
           <div className="space-y-2.5">
-            <h3 className="text-sm font-semibold text-[#FAFAFA]">Honest Limitations & Trade-Offs</h3>
+            <h3 className="text-sm font-semibold text-paper">Honest Limitations & Trade-Offs</h3>
             <ul className="space-y-2">
               {activeInspectDistro.limitations.map((lim) => (
                 <li key={lim} className="flex items-start gap-2.5 text-xs sm:text-sm text-userspace">
@@ -494,7 +494,7 @@ export const DistributionsPage: React.FC = () => {
             <p className="text-xs font-mono uppercase tracking-wider text-kernel-light">
               Side-by-Side Matrix · Up to 4 Distributions
             </p>
-            <h2 className="text-2xl font-semibold text-[#FAFAFA]">
+            <h2 className="text-2xl font-semibold text-paper">
               Distribution Comparison Table
             </h2>
           </div>
@@ -502,7 +502,7 @@ export const DistributionsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleCopyShareLink()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface hover:bg-elevated border border-active text-xs font-medium text-[#FAFAFA] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface hover:bg-elevated border border-active text-xs font-medium text-paper transition-colors"
             >
               {shareCopied ? (
                 <>
@@ -539,12 +539,12 @@ export const DistributionsPage: React.FC = () => {
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <DistroEmblem id={d.id} size={28} />
-                          <span className="text-sm font-semibold text-[#FAFAFA]">{d.name}</span>
+                          <span className="text-sm font-semibold text-paper">{d.name}</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleToggleCompare(d.id)}
-                          className="text-[11px] text-muted hover:text-[#FAFAFA]"
+                          className="text-[11px] text-muted hover:text-paper"
                           aria-label={`Remove ${d.name} from comparison`}
                         >
                           Remove
@@ -558,7 +558,7 @@ export const DistributionsPage: React.FC = () => {
                 <tr>
                   <th className="p-4 font-mono text-userspace font-medium">Difficulty</th>
                   {comparedDistros.map((d) => (
-                    <td key={d.id} className="p-4 text-[#FAFAFA]">{d.difficulty}</td>
+                    <td key={d.id} className="p-4 text-paper">{d.difficulty}</td>
                   ))}
                 </tr>
                 <tr>
@@ -616,7 +616,7 @@ export const DistributionsPage: React.FC = () => {
             <p className="text-xs font-mono uppercase tracking-wider text-[#A78BFA]">
               Deterministic Recommendation Engine · Saved Locally
             </p>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-[#FAFAFA] flex items-center gap-2.5">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-paper flex items-center gap-2.5">
               <Compass className="w-6 h-6 text-kernel-light" />
               Find your distro
             </h2>
@@ -632,7 +632,7 @@ export const DistributionsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={resetQuizAnswers}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-userspace hover:text-[#FAFAFA]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-userspace hover:text-paper"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Quiz
@@ -651,7 +651,7 @@ export const DistributionsPage: React.FC = () => {
                   key={q.id}
                   className="rounded-lg border border-subtle bg-surface p-5 space-y-3"
                 >
-                  <legend className="text-sm font-semibold text-[#FAFAFA] leading-snug">
+                  <legend className="text-sm font-semibold text-paper leading-snug">
                     <span className="font-mono text-xs text-kernel-light mr-2">
                       0{index + 1}.
                     </span>
@@ -669,11 +669,11 @@ export const DistributionsPage: React.FC = () => {
                           aria-pressed={active}
                           className={`w-full text-left p-3.5 rounded-lg border transition-colors ${
                             active
-                              ? 'bg-kernel/15 border-kernel text-[#FAFAFA]'
-                              : 'bg-canvas border-subtle text-userspace hover:border-active hover:text-[#FAFAFA]'
+                              ? 'bg-kernel/15 border-kernel text-paper'
+                              : 'bg-canvas border-subtle text-userspace hover:border-active hover:text-paper'
                           }`}
                         >
-                          <div className="text-xs sm:text-sm font-medium text-[#FAFAFA]">
+                          <div className="text-xs sm:text-sm font-medium text-paper">
                             {opt.label}
                           </div>
                           <div className="text-xs text-userspace mt-0.5">{opt.detail}</div>
@@ -693,7 +693,7 @@ export const DistributionsPage: React.FC = () => {
                 <div className="text-xs font-mono uppercase text-kernel-light">
                   Live Weighted Match Ranking
                 </div>
-                <h3 className="text-lg font-semibold text-[#FAFAFA]">
+                <h3 className="text-lg font-semibold text-paper">
                   Top 3 Recommendations
                 </h3>
                 <p className="text-xs text-userspace">
@@ -720,13 +720,13 @@ export const DistributionsPage: React.FC = () => {
                           <div className="text-xs font-mono text-kernel-light">
                             #{rank + 1} Match
                           </div>
-                          <div className="text-sm font-semibold text-[#FAFAFA] truncate">
+                          <div className="text-sm font-semibold text-paper truncate">
                             {match.distro.name}
                           </div>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="text-base font-mono font-semibold text-[#FAFAFA]">
+                        <div className="text-base font-mono font-semibold text-paper">
                           {match.matchPercent}%
                         </div>
                         <div className="text-[10px] font-mono text-muted">FIT SCORE</div>
@@ -741,7 +741,7 @@ export const DistributionsPage: React.FC = () => {
                     </div>
 
                     <p className="text-xs text-userspace leading-relaxed">
-                      <strong className="text-[#FAFAFA]">Why it fits:</strong> {match.whyItFits}
+                      <strong className="text-paper">Why it fits:</strong> {match.whyItFits}
                     </p>
                     <p className="text-xs text-[#F59E0B] leading-relaxed">
                       <strong>Trade-off:</strong> {match.keyTradeoff}
@@ -751,7 +751,7 @@ export const DistributionsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleSelectForMigration(match.distro.id)}
-                        className="px-3 py-1.5 text-xs font-medium rounded-md bg-kernel hover:bg-[#2563EB] text-white transition-colors"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md bg-kernel hover:bg-[#d3ff8f] text-ink transition-colors"
                       >
                         {state.migration.targetDistroId === match.distro.id
                           ? 'Selected for Migration'
@@ -762,7 +762,7 @@ export const DistributionsPage: React.FC = () => {
                         onClick={() => {
                           inspect(match.distro.id);
                         }}
-                        className="px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-[#FAFAFA] transition-colors"
+                        className="px-3 py-1.5 text-xs font-medium rounded-md bg-surface hover:bg-elevated border border-subtle text-paper transition-colors"
                       >
                         Inspect Dossier
                       </button>

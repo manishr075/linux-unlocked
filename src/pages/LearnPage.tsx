@@ -93,9 +93,9 @@ export const LearnPage: React.FC = () => {
   };
 
   return (
-    <div className="site-width reader-page">
+    <div className="site-width work-page reader-page">
       {/* Thin top reading progress bar */}
-      <div className="fixed top-[64px] min-[991px]:top-[72px] inset-x-0 z-40 h-0.5 bg-transparent">
+      <div className="fixed top-[64px] min-[1021px]:top-[80px] inset-x-0 z-40 h-0.5 bg-transparent">
         <div
           className="h-full bg-kernel transition-all duration-150"
           style={{ width: `${readProgress}%` }}
@@ -105,8 +105,8 @@ export const LearnPage: React.FC = () => {
       {/* Header + Search */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-subtle">
         <div className="page-intro">
-          <img src={import.meta.env.BASE_URL + 'book.webp'} alt="" />
           <div>
+            <div className="reader-tag">Reference library</div>
             <h1>Linux Atlas</h1>
             <p>Browse {ATLAS_CATEGORIES.length} topics, save articles and return to recent reads.</p>
           </div>
@@ -124,7 +124,7 @@ export const LearnPage: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter articles by topic or keyword..."
-              className="w-full min-w-0 bg-transparent text-sm text-[#FAFAFA] placeholder-muted focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-sm text-paper placeholder-muted focus:outline-none"
             />
           </div>
         </div>
@@ -147,8 +147,8 @@ export const LearnPage: React.FC = () => {
           onClick={() => setSelectedCategory('All')}
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             selectedCategory === 'All'
-              ? 'bg-kernel text-white'
-              : 'bg-surface text-userspace hover:text-[#FAFAFA] border border-subtle'
+              ? 'bg-kernel text-ink'
+              : 'bg-surface text-userspace hover:text-paper border border-subtle'
           }`}
         >
           All Categories ({ATLAS_ARTICLES.length})
@@ -159,8 +159,8 @@ export const LearnPage: React.FC = () => {
           onClick={() => setSelectedCategory('Bookmarked')}
           className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
             selectedCategory === 'Bookmarked'
-              ? 'bg-[#FAFAFA] text-canvas font-semibold'
-              : 'bg-surface text-userspace hover:text-[#FAFAFA] border border-subtle'
+              ? 'bg-paper text-canvas font-semibold'
+              : 'bg-surface text-userspace hover:text-paper border border-subtle'
           }`}
         >
           Bookmarked ({state.bookmarkedAtlasIds.length})
@@ -173,8 +173,8 @@ export const LearnPage: React.FC = () => {
             onClick={() => setSelectedCategory(cat)}
             className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
               selectedCategory === cat
-                ? 'bg-kernel text-white'
-                : 'bg-surface text-userspace hover:text-[#FAFAFA] border border-subtle'
+                ? 'bg-kernel text-ink'
+                : 'bg-surface text-userspace hover:text-paper border border-subtle'
             }`}
           >
             {cat}
@@ -197,7 +197,7 @@ export const LearnPage: React.FC = () => {
           </label>
         </div>
         <aside className="hidden lg:block lg:sticky lg:top-24 lg:col-span-3 rounded-lg border border-subtle bg-surface overflow-hidden">
-          <div className="px-4 py-3 border-b border-subtle bg-[#0C0C0F] text-xs font-mono text-muted flex items-center justify-between">
+          <div className="px-4 py-3 border-b border-subtle bg-canvas text-xs font-mono text-muted flex items-center justify-between">
             <span>Articles</span>
             <span className="tabular-nums">{filteredArticles.length}</span>
           </div>
@@ -225,7 +225,7 @@ export const LearnPage: React.FC = () => {
                     </div>
                     <div
                       className={`text-sm leading-snug ${
-                        active ? 'font-semibold text-[#FAFAFA]' : 'text-userspace'
+                        active ? 'font-semibold text-paper' : 'text-userspace'
                       }`}
                     >
                       {art.title}
@@ -241,7 +241,7 @@ export const LearnPage: React.FC = () => {
         <article id="atlas-reader" className="lg:col-span-6 min-w-0 rounded-lg border border-subtle bg-surface p-4 sm:p-6 space-y-6">
           {/* Breadcrumbs */}
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-mono text-muted">
-            <Link to="/" className="hover:text-[#FAFAFA]">
+            <Link to="/" className="hover:text-paper">
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -262,14 +262,14 @@ export const LearnPage: React.FC = () => {
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${
                   isBookmarked
                     ? 'bg-kernel/15 border-kernel text-kernel-light'
-                    : 'bg-elevated border-subtle text-userspace hover:text-[#FAFAFA]'
+                    : 'bg-elevated border-subtle text-userspace hover:text-paper'
                 }`}
               >
                 {isBookmarked ? <BookmarkCheck className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
                 {isBookmarked ? 'Bookmarked' : 'Bookmark'}
               </button>
             </div>
-            <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#FAFAFA]">
+            <h2 className="font-display font-bold text-2xl sm:text-3xl text-paper">
               {activeArticle.title}
             </h2>
             <p className="text-sm text-userspace leading-relaxed">{activeArticle.summary}</p>
@@ -290,7 +290,7 @@ export const LearnPage: React.FC = () => {
           >
             {depthData.sections.map((sec) => (
               <section key={sec.id} id={sec.id} className="space-y-3">
-                <h3 className="text-lg font-semibold text-[#FAFAFA]">{sec.heading}</h3>
+                <h3 className="text-lg font-semibold text-paper">{sec.heading}</h3>
                 {sec.body.map((para, i) => (
                   <p key={i} className="text-sm sm:text-base text-userspace leading-[1.7]">
                     {para}
@@ -308,7 +308,7 @@ export const LearnPage: React.FC = () => {
           {/* Key Takeaways */}
           <div className="rounded-lg bg-canvas border border-subtle p-5 space-y-2.5">
             <h3 className="text-xs font-mono text-kernel-light">Key Takeaways</h3>
-            <ul className="space-y-1.5 text-sm text-[#FAFAFA]">
+            <ul className="space-y-1.5 text-sm text-paper">
               {activeArticle.keyTakeaways.map((kt) => (
                 <li key={kt} className="flex items-start gap-2">
                   <span className="text-kernel font-mono">·</span>
@@ -401,7 +401,7 @@ export const LearnPage: React.FC = () => {
                       key={rid}
                       type="button"
                       onClick={() => openArticle(rec.id)}
-                      className="w-full text-left text-xs text-userspace hover:text-[#FAFAFA] truncate"
+                      className="w-full text-left text-xs text-userspace hover:text-paper truncate"
                     >
                       {rec.title}
                     </button>

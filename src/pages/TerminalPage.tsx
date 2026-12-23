@@ -6,7 +6,11 @@ import {
   GUIDED_TUTORIAL_STEPS,
   INTERMEDIATE_MISSIONS,
   TERMINAL_COMMANDS_LIST,
+  TERMINAL_COMMAND_DOCS,
 } from '../engines/vfs';
+import { WINDOWS_TO_LINUX_TRANSLATOR } from '../data/appTranslator';
+import { COMPONENT_SANDBOX_PROBES } from '../data/hardware';
+import { lessonChecks } from '../data/lessonChecks';
 import type { CommandBreakdown } from '../types';
 import { QuickAiExplainButton } from '../components/SharedVisuals';
 import { shellPath, useShellInput } from '../components/useShellInput';
@@ -18,6 +22,17 @@ interface TranscriptEntry {
   output: string[];
   error?: boolean;
 }
+
+// Links may run the site's own read-only examples. Other URL text stays editable
+// until the learner explicitly submits it, including commands that change the VFS.
+const linkedExamples = new Set([
+  'cat welcome.txt',
+  'lspci -nnk',
+  ...TERMINAL_COMMANDS_LIST.map((name) => 'help ' + name),
+  ...Object.values(lessonChecks).map((check) => check.command),
+  ...Object.values(COMPONENT_SANDBOX_PROBES),
+  ...WINDOWS_TO_LINUX_TRANSLATOR.map((entry) => entry.runnableInSandbox).filter(Boolean),
+]);
 
 const QUICK_CHIPS = [
   'fastfetch',
@@ -39,6 +54,13 @@ export const TerminalPage: React.FC = () => {
   const { state, cwd, runCommand } = useAppStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const { input, edit, onKeyDown } = useShellInput();
+  const [referenceQuery, setReferenceQuery] = useState('');
+  const searchTerms = referenceQuery.trim().toLowerCase().split(/\s+/);
+  const matches = TERMINAL_COMMANDS_LIST.filter((name) => {
+    const { description, usage } = TERMINAL_COMMAND_DOCS[name];
+    const keywords = (name + ' ' + description + ' ' + usage).toLowerCase();
+    return searchTerms.every((term) => keywords.includes(term));
+  });
   const [showCommands, setShowCommands] = useState(false);
   const [missionTrack, setMissionTrack] = useState<'beginner' | 'intermediate'>('beginner');
   const [permBits, setPermBits] = useState<[number, number, number]>([7, 5, 5]);
@@ -69,7 +91,7 @@ export const TerminalPage: React.FC = () => {
     command: 'cat',
     flags: [],
     args: ['welcome.txt'],
-    summary: 'Reads and prints the complete contents of one or more text files.',
+    summary: TERMINAL_COMMAND_DOCS.cat.description,
     safetyNote: 'Read-only command.',
   });
 
@@ -111,7 +133,8 @@ export const TerminalPage: React.FC = () => {
     if (!runParam) return;
     const t = window.setTimeout(() => {
       setSearchParams({}, { replace: true });
-      execute(runParam);
+      if (linkedExamples.has(runParam)) execute(runParam);
+      else edit(runParam);
     }, 0);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -128,15 +151,16 @@ export const TerminalPage: React.FC = () => {
     missionTrack === 'beginner' ? GUIDED_TUTORIAL_STEPS : INTERMEDIATE_MISSIONS;
   const activeCompletedIds =
     missionTrack === 'beginner' ? state.completedTutorialSteps : completedMissions;
+  const nextTask = activeSteps.find((step) => !activeCompletedIds.includes(step.id));
   const activeDoneCount = activeSteps.filter((step) => activeCompletedIds.includes(step.id)).length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+    <div className="site-width work-page py-10 space-y-6">
       {/* Header & Safety Disclosure */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-subtle">
         <div className="page-intro">
-          <img src={import.meta.env.BASE_URL + 'terminal.webp'} alt="" />
           <div>
+            <div className="reader-tag">02 / Command line</div>
             <h1>Terminal playground</h1>
             <p>Practice {TERMINAL_COMMANDS_LIST.length} commands in a simulation. Your computer’s files stay untouched.</p>
           </div>
@@ -146,14 +170,14 @@ export const TerminalPage: React.FC = () => {
           <button
             type="button"
             onClick={() => { if (window.confirm('Reset all simulated files? This also resets files in the desktop simulator.')) execute('reset'); }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle border border-active text-xs font-medium text-[#FAFAFA] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle border border-active text-xs font-medium text-paper whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset sandbox
           </button>
           <Link
             to="/experience"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-kernel hover:bg-[#2563EB] text-xs font-medium text-white whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-kernel hover:bg-[#d3ff8f] text-xs font-medium text-ink whitespace-nowrap"
           >
             <Monitor className="w-3.5 h-3.5" />
             Try desktop
@@ -167,7 +191,7 @@ export const TerminalPage: React.FC = () => {
         <div className="lg:col-span-7 min-w-0 space-y-4">
           {/* Terminal Window */}
           <div
-            className="rounded-2xl border border-[#39415a] bg-[#0a0e1b] overflow-hidden focus-within:border-[#9988ff] shadow-lg"
+            className="rounded-2xl border border-active bg-canvas overflow-hidden focus-within:border-kernel shadow-lg"
             onClick={() => { if (!window.getSelection()?.toString()) inputRef.current?.focus(); }}
           >
             <div className="px-4 py-2.5 bg-surface border-b border-subtle flex items-center justify-between text-xs font-mono text-userspace">
@@ -194,7 +218,7 @@ export const TerminalPage: React.FC = () => {
                     <div
                       key={i}
                       className={`whitespace-pre-wrap leading-relaxed ${
-                        item.error ? 'text-[#F59E0B]' : 'text-[#FAFAFA]'
+                        item.error ? 'text-[#F59E0B]' : 'text-paper'
                       }`}
                     >
                       {line}
@@ -224,15 +248,38 @@ export const TerminalPage: React.FC = () => {
                 spellCheck={false}
                 placeholder="Type a command…"
                 aria-label="Terminal command input"
-                className="min-w-0 flex-1 bg-transparent text-base sm:text-sm text-[#FAFAFA] placeholder-muted focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-base sm:text-sm text-paper placeholder-muted focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-kernel hover:bg-[#5237c3] text-white font-sans text-xs font-medium shrink-0"
+                className="px-4 py-2 rounded-lg bg-kernel hover:bg-[#d3ff8f] text-ink font-sans text-xs font-medium shrink-0"
               >
                 Run
               </button>
             </form>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-l-2 border-kernel pl-3 text-sm">
+            <div role="status">
+              <p className="text-kernel-light text-xs font-mono mb-1">
+                {missionTrack === 'beginner' ? 'Beginner' : 'Intermediate'} · {activeDoneCount}/{activeSteps.length} complete
+              </p>
+              {nextTask ? nextTask.title : 'All exercises in this track complete.'}
+            </div>
+            {nextTask ? (
+              <button type="button" className="shrink-0 text-xs text-paper px-3 py-2 border border-active rounded-lg hover:bg-elevated"
+                onClick={() => {
+                  edit(nextTask.hintCommand);
+                  inputRef.current?.focus();
+                }}>
+                Fill command
+              </button>
+            ) : (
+              <button type="button" className="shrink-0 text-xs text-kernel-light py-2"
+                onClick={() => setMissionTrack(missionTrack === 'beginner' ? 'intermediate' : 'beginner')}>
+                Switch track
+              </button>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Quick command suggestions">
@@ -250,16 +297,26 @@ export const TerminalPage: React.FC = () => {
 
           {/* Supported Commands Strip */}
           <div className="rounded-lg border border-subtle bg-surface p-4 space-y-2">
-            <div className="text-xs font-mono text-muted">
-              Command reference · Select a command to see how to use it
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-3">
+              <div>
+                <h2 className="text-sm font-semibold text-paper">Command reference</h2>
+                <p className="text-xs text-muted">Select a command to see how to use it.</p>
+              </div>
+              <input type="search" value={referenceQuery} onChange={(event) => setReferenceQuery(event.target.value)}
+                placeholder="Find a command or task" aria-label="Search command reference"
+                className="text-base sm:text-sm w-full sm:w-56 bg-canvas border border-active rounded-lg px-3 py-2 placeholder-muted" />
             </div>
             <div className="flex flex-wrap gap-1.5 font-mono text-xs">
-              {TERMINAL_COMMANDS_LIST.map((cmd) => (
+              <span role="status" className={matches.length ? 'sr-only' : 'text-userspace'}>
+                {matches.length ? matches.length + ' commands found' : 'No match. Try “file” or “memory”.'}
+              </span>
+              {matches.map((cmd) => (
                 <button
                   key={cmd}
                   type="button"
                   onClick={() => runExample(`help ${cmd}`)}
-                  className="px-2 py-1 rounded bg-canvas border border-subtle text-userspace hover:text-[#FAFAFA] hover:border-active"
+                  title={TERMINAL_COMMAND_DOCS[cmd].description}
+                  className="px-2.5 py-2 rounded bg-canvas border border-subtle text-userspace hover:text-paper hover:border-active"
                 >
                   {cmd}
                 </button>
@@ -271,7 +328,7 @@ export const TerminalPage: React.FC = () => {
           <div className="rounded-lg border border-subtle bg-surface p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-semibold text-[#FAFAFA]">
+                <div className="text-xs font-semibold text-paper">
                   Visual POSIX Permission (<code className="text-kernel-light">chmod</code>) Matrix
                 </div>
                 <p className="text-[11px] text-userspace">
@@ -285,7 +342,7 @@ export const TerminalPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => runExample(`chmod ${octalMode} projects/check-usb.sh`)}
-                  className="px-2.5 py-1 rounded bg-kernel hover:bg-[#2563EB] text-white font-sans font-medium"
+                  className="px-2.5 py-1 rounded bg-kernel hover:bg-[#d3ff8f] text-ink font-sans font-medium"
                 >
                   Run chmod {octalMode} projects/check-usb.sh
                 </button>
@@ -343,13 +400,13 @@ export const TerminalPage: React.FC = () => {
           {/* Live Command Breakdown */}
           <div className="rounded-lg border border-subtle bg-surface p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-semibold text-base text-[#FAFAFA]">
+              <h2 className="font-display font-semibold text-base text-paper">
                 Live Command Breakdown
               </h2>
               <span className="text-xs font-mono text-kernel-light">{lastBreakdown.command || 'idle'}</span>
             </div>
 
-            <div className="rounded-md bg-canvas border border-subtle px-3 py-2 font-mono text-xs text-[#FAFAFA] overflow-x-auto">
+            <div className="rounded-md bg-canvas border border-subtle px-3 py-2 font-mono text-xs text-paper overflow-x-auto">
               $ {lastBreakdown.raw || '(waiting for input)'}
             </div>
 
@@ -387,7 +444,7 @@ export const TerminalPage: React.FC = () => {
           {/* Guided Tutorial & Intermediate Missions */}
           <div className="rounded-lg border border-subtle bg-surface p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display font-semibold text-base text-[#FAFAFA]">
+              <h2 className="font-display font-semibold text-base text-paper">
                 {missionTrack === 'beginner' ? '6-Step Guided Tutorial' : '4 Intermediate Missions'}
               </h2>
               <span className="text-xs font-mono text-[#10B981] tabular-nums">
@@ -407,8 +464,8 @@ export const TerminalPage: React.FC = () => {
                 onClick={() => setMissionTrack('beginner')}
                 className={`px-3 py-1 rounded-md font-medium transition-colors ${
                   missionTrack === 'beginner'
-                    ? 'bg-kernel text-white'
-                    : 'text-userspace hover:text-[#FAFAFA]'
+                    ? 'bg-kernel text-ink'
+                    : 'text-userspace hover:text-paper'
                 }`}
               >
                 Beginner ({completedStepsCount}/{GUIDED_TUTORIAL_STEPS.length})
@@ -420,8 +477,8 @@ export const TerminalPage: React.FC = () => {
                 onClick={() => setMissionTrack('intermediate')}
                 className={`px-3 py-1 rounded-md font-medium transition-colors ${
                   missionTrack === 'intermediate'
-                    ? 'bg-kernel text-white'
-                    : 'text-userspace hover:text-[#FAFAFA]'
+                    ? 'bg-kernel text-ink'
+                    : 'text-userspace hover:text-paper'
                 }`}
               >
                 Intermediate ({completedMissions.length}/{INTERMEDIATE_MISSIONS.length})
@@ -448,7 +505,7 @@ export const TerminalPage: React.FC = () => {
                           <Circle className="w-4 h-4 text-active shrink-0 mt-0.5" />
                         )}
                         <div>
-                          <div className="text-xs font-semibold text-[#FAFAFA]">
+                          <div className="text-xs font-semibold text-paper">
                             {step.number}. {step.title}
                           </div>
                           <p className="text-[11px] text-userspace mt-0.5">{step.instruction}</p>

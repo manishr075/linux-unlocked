@@ -254,16 +254,33 @@ async function main() {
       mobile: false,
     });
 
-    // 1A. Exercise the terminal before scrolling to the lazy hardware lab.
+    // 1A. Boot the workstation and exercise the terminal before scrolling to the hardware lab.
     await client.navigateAndWaitReady(`${BASE_URL}/`, 1200);
     await client.captureIfRequested('home-user-1440.png');
     const userHomeCheck = await client.evalJs(`(async () => {
+      const model = document.querySelector('.studio-model');
+      document.getElementById('boot')?.scrollIntoView({ behavior: 'instant' });
+      const steps = document.querySelectorAll('.step-list button');
+      steps[2]?.click();
+      for (let i = 0; i < 100; i++) {
+        if (model?.dataset.renderer === 'live' && model.dataset.phase === '3') break;
+        await new Promise(r => setTimeout(r, 80));
+      }
+      const kernelView = steps.length === 4 && model?.dataset.phase === '3' &&
+        model.dataset.renderer === 'live' && model.querySelector('canvas')?.width > 300 &&
+        steps[2]?.getAttribute('aria-expanded') === 'true';
+      steps[0]?.click();
       const quick = document.querySelector('[aria-label="Interactive terminal preview"]');
       const paths = document.querySelectorAll('.learning-paths a');
       const pwd = Array.from(quick?.querySelectorAll('button') ?? []).find(b => b.textContent === 'pwd');
       pwd?.click();
       await new Promise(r => setTimeout(r, 100));
       const ranCommand = quick?.textContent.includes('/home/learner');
+      for (const command of ['whoami', 'ls', 'uname -r']) {
+        Array.from(quick?.querySelectorAll('button') ?? []).find(b => b.textContent === command)?.click();
+        await new Promise(r => setTimeout(r, 60));
+      }
+      const finishedPractice = document.querySelectorAll('.practice [data-complete="true"]').length === 4;
       document.getElementById('hardware')?.scrollIntoView({ behavior: 'instant' });
       for (let i = 0; i < 100; i++) {
         if (document.querySelector('[data-testid="motherboard-3d-stage"] canvas')) break;
@@ -285,7 +302,7 @@ async function main() {
       await new Promise(r => setTimeout(r, 80));
       const translatorHasLsblk = document.body.textContent.includes('GParted / GNOME Disks');
       return {
-        ranCommand, pathCount: paths.length, hasUserView,
+        kernelView, finishedPractice, ranCommand, pathCount: paths.length, hasUserView,
         hasUserHwGuide,
         hasCanvas: Boolean(stage?.querySelector('canvas')),
         peekExploded,
@@ -295,6 +312,8 @@ async function main() {
     })()`);
     await client.captureIfRequested('hardware-1440.png');
     if (
+      !userHomeCheck.kernelView ||
+      !userHomeCheck.finishedPractice ||
       !userHomeCheck.ranCommand ||
       userHomeCheck.pathCount !== 4 ||
       !userHomeCheck.hasUserView ||
@@ -450,6 +469,11 @@ async function main() {
     // 2. Discover 3-level switching & completion persistence
     await client.navigateAndWaitReady(`${BASE_URL}/discover`, 150);
     const discoverCheck = await client.evalJs(`(async () => {
+      document.querySelector('.check-options button')?.click();
+      document.querySelector('.check-demo button')?.click();
+      await new Promise(r => setTimeout(r, 150));
+      const hasFeedback = Boolean(document.querySelector('.lesson-check [role="status"]')?.textContent);
+      const hasOutput = Boolean(document.querySelector('.lesson-check pre')?.textContent.includes('Linux 6.'));
       const techBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim() === 'Technical');
       techBtn?.click();
       await new Promise(r => setTimeout(r, 250));
@@ -463,13 +487,14 @@ async function main() {
       await new Promise(r => setTimeout(r, 150));
       const stored = JSON.parse(localStorage.getItem('linux-unlocked-state-v1') || '{}');
       return {
+        hasFeedback, hasOutput,
         depthAttr: depthBody?.getAttribute('data-depth'),
         diagramLayer2,
         hasMonolithicText: Boolean(depthBody?.textContent?.includes('monolithic kernel')),
         completedIds: stored.completedDiscoverIds || [],
       };
     })()`);
-    if (discoverCheck.depthAttr !== 'technical' || !discoverCheck.diagramLayer2 || !discoverCheck.hasMonolithicText || discoverCheck.completedIds.length === 0) {
+    if (!discoverCheck.hasFeedback || !discoverCheck.hasOutput || discoverCheck.depthAttr !== 'technical' || !discoverCheck.diagramLayer2 || !discoverCheck.hasMonolithicText || discoverCheck.completedIds.length === 0) {
       throw new Error(`Discover check failed: ${JSON.stringify(discoverCheck)}`);
     }
 

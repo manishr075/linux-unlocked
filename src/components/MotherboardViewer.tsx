@@ -22,7 +22,8 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { HARDWARE_COMPONENTS, MACHINE_STACK_LAYERS } from '../data/hardware';
+import { BoardMap } from './BoardMap';
+import { COMPONENT_SANDBOX_PROBES, HARDWARE_COMPONENTS, MACHINE_STACK_LAYERS } from '../data/hardware';
 import type {
   CameraPreset,
   HardwareAlertLevel,
@@ -133,17 +134,6 @@ const SYSCALL_LAYER_TO_HW: Record<string, string> = {
   storage: 'nvme',
   memory: 'ram',
   cpu: 'cpu',
-};
-
-const COMPONENT_SANDBOX_PROBES: Record<string, string> = {
-  pcb: 'lspci -nnk | head -n 6',
-  cpu: 'lscpu',
-  vrm: 'uname -a && free -h',
-  ram: 'free -h',
-  gpu: 'lspci -nnk | grep -A3 -E "VGA|3D"',
-  nvme: 'lsblk -f',
-  io: 'lsusb',
-  bus: 'dmesg | head -n 5',
 };
 
 const GPU_META: Record<
@@ -594,168 +584,92 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
   const plainGuide = USER_PLAIN_GUIDE[activeSpec.id] ?? USER_PLAIN_GUIDE.cpu;
 
   return (
-    <SpotlightCard className="rounded-lg border border-[#27272A] bg-[#101012] overflow-hidden shadow-2xl">
+    <SpotlightCard className="rounded-lg border border-subtle bg-surface overflow-hidden shadow-2xl">
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
         {/* 3D Canvas Viewport */}
         <div
-          className="relative lg:col-span-7 min-h-[380px] sm:min-h-[460px] bg-[#09090B] border-b lg:border-b-0 lg:border-r border-[#27272A] overflow-hidden"
+          className="relative board-stage lg:col-span-7 border-b lg:border-b-0 lg:border-r border-subtle overflow-hidden"
           data-testid="motherboard-3d-stage"
           data-exploded={exploded ? 'true' : 'false'}
           data-selected={displayedSelectedId}
           data-lens={effectiveAscii ? 'ascii' : effectiveLens}
         >
-          {!useFallback2D ? (
-            <>
-              <div ref={canvasMountRef} className="w-full h-full min-h-[380px] sm:min-h-[460px]" />
+          <div className="board-visual">
+            {!useFallback2D ? (
+              <>
+                <div ref={canvasMountRef} className="board-canvas" />
 
-              {effectiveAscii && (
-                <canvas
-                  ref={asciiCanvasRef}
-                  data-testid="ascii-shader-canvas"
-                  aria-label="Live ASCII luminance shader view of 3D motherboard"
-                  className="pointer-events-none absolute inset-0 w-full h-full z-10 bg-[#09090B]"
-                />
-              )}
+                {effectiveAscii && (
+                  <canvas
+                    ref={asciiCanvasRef}
+                    data-testid="ascii-shader-canvas"
+                    aria-label="Live ASCII luminance shader view of 3D motherboard"
+                    className="pointer-events-none absolute inset-0 w-full h-full z-10 bg-canvas"
+                  />
+                )}
 
-              {!engineReady && (
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-[#8F8F99]">
-                  <div className="w-8 h-8 rounded-full border-2 border-kernel/30 border-t-[#60A5FA] animate-spin" />
-                  <span>
-                    {isDev
-                      ? 'Initializing WebGL2 Silicon & Cannon Physics...'
-                      : 'Loading 3D Interactive PC Anatomy...'}
-                  </span>
-                </div>
-              )}
+                {!engineReady && (
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 cad-grid-bg text-xs font-mono text-muted">
+                    <div className="w-8 h-8 rounded-full border-2 border-kernel/30 border-t-kernel-light animate-spin" />
+                    <span>
+                      {isDev
+                        ? 'Loading the workbench…'
+                        : 'Loading the motherboard…'}
+                    </span>
+                  </div>
+                )}
 
-              {/* Live 3D-Projected CAD Callout Pins */}
-              {engineReady && !effectiveAscii && (
-                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                  {HARDWARE_COMPONENTS.map((comp, idx) => {
-                    const isSelected = comp.id === displayedSelectedId;
-                    const isHovered = comp.id === hoveredId;
-                    const alert = activeAlerts[comp.id];
-                    const pinTone =
-                      alert === 'blocker'
-                        ? 'bg-[#EF4444]/90 text-white border-[#FCA5A5] z-20'
-                        : alert === 'caution'
-                          ? 'bg-[#F59E0B] text-[#09090B] border-[#FDE68A] font-semibold z-20'
-                          : alert === 'ok'
-                            ? 'bg-[#10B981] text-[#052E16] border-[#6EE7B7] font-semibold z-15'
-                            : isSelected
-                              ? 'bg-kernel text-white border-[#93C5FD] shadow-lg scale-105 z-20'
-                              : isHovered
-                                ? 'bg-[#18181B]/95 text-[#60A5FA] border-[#60A5FA] z-10'
-                                : 'bg-[#09090B]/80 text-[#A1A1AA] border-[#3F3F46]/80 hover:border-[#60A5FA] hover:text-[#FAFAFA]';
-                    return (
-                      <button
-                        key={comp.id}
-                        ref={(el) => {
-                          pinRefs.current[comp.id] = el;
-                        }}
-                        type="button"
-                        tabIndex={-1}
-                        onClick={() => handleSelectFromToolbar(comp.id, true)}
-                        className={`absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-mono border transition-[background-color,border-color,transform] duration-150 ${pinTone}`}
-                        style={{ opacity: 0, left: '50%', top: '50%' }}
-                      >
-                        <span className="tabular-nums font-semibold">0{idx + 1}</span>
-                        {(isSelected || isHovered || Boolean(alert)) && (
-                          <span className="whitespace-nowrap pr-0.5">{comp.shortLabel}</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="w-full h-full min-h-[380px] sm:min-h-[460px] flex flex-col items-center justify-center p-6 cad-grid-bg">
-              <svg
-                viewBox="0 0 460 320"
-                className="w-full max-w-md h-auto"
-                role="img"
-                aria-label="Interactive 2D isometric schematic of an ATX computer motherboard"
-              >
-                <polygon
-                  points="230,30 420,125 230,220 40,125"
-                  fill={displayedSelectedId === 'pcb' ? '#172554' : '#0C1017'}
-                  stroke="#3F3F46"
-                  strokeWidth="2"
-                  className="cursor-pointer"
-                  onClick={() => handleSelectFromToolbar('pcb', false)}
-                />
-                <polygon points="40,125 230,220 230,235 40,140" fill="#090B10" stroke="#27272A" />
-                <polygon points="420,125 230,220 230,235 420,140" fill="#18181B" stroke="#27272A" />
-                <polygon
-                  points="210,88 260,113 210,138 160,113"
-                  fill={displayedSelectedId === 'cpu' ? '#3B82F6' : '#CBD5E1'}
-                  opacity="0.92"
-                  className="cursor-pointer"
-                  onClick={() => handleSelectFromToolbar('cpu', false)}
-                />
-                <rect
-                  x="278"
-                  y="75"
-                  width="54"
-                  height="16"
-                  transform="rotate(26 278 75)"
-                  fill={
-                    activeAlerts.ram === 'ok'
-                      ? '#10B981'
-                      : displayedSelectedId === 'ram'
-                        ? '#60A5FA'
-                        : '#263143'
-                  }
-                  stroke="#3B82F6"
-                  className="cursor-pointer"
-                  onClick={() => handleSelectFromToolbar('ram', false)}
-                />
-                <polygon
-                  points="135,148 285,223 265,244 115,169"
-                  fill={
-                    activeAlerts.gpu === 'caution'
-                      ? '#F59E0B'
-                      : activeAlerts.gpu === 'ok'
-                        ? '#10B981'
-                        : displayedSelectedId === 'gpu'
-                          ? '#3B82F6'
-                          : '#1E293B'
-                  }
-                  stroke="#60A5FA"
-                  className="cursor-pointer"
-                  onClick={() => handleSelectFromToolbar('gpu', false)}
-                />
-                <polygon
-                  points="185,134 255,169 245,179 175,144"
-                  fill={
-                    activeAlerts.nvme === 'blocker'
-                      ? '#EF4444'
-                      : activeAlerts.nvme === 'ok'
-                        ? '#10B981'
-                        : displayedSelectedId === 'nvme'
-                          ? '#60A5FA'
-                          : '#475569'
-                  }
-                  className="cursor-pointer"
-                  onClick={() => handleSelectFromToolbar('nvme', false)}
-                />
-              </svg>
-              <p className="mt-3 text-xs font-mono text-[#A1A1AA] text-center">
-                {webglFailed
-                  ? '2D CAD Schematic active — click CPU, RAM, GPU, NVMe, or Motherboard'
-                  : 'Low-power 2D Schematic active — click parts to inspect'}
-              </p>
-            </div>
-          )}
+                {/* Live 3D-Projected CAD Callout Pins */}
+                {engineReady && !effectiveAscii && (
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                    {HARDWARE_COMPONENTS.map((comp, idx) => {
+                      const isSelected = comp.id === displayedSelectedId;
+                      const isHovered = comp.id === hoveredId;
+                      const alert = activeAlerts[comp.id];
+                      const pinTone =
+                        alert === 'blocker'
+                          ? 'bg-[#EF4444]/90 text-white border-[#FCA5A5] z-20'
+                          : alert === 'caution'
+                            ? 'bg-[#F59E0B] text-canvas border-[#FDE68A] font-semibold z-20'
+                            : alert === 'ok'
+                              ? 'bg-[#10B981] text-[#052E16] border-[#6EE7B7] font-semibold z-15'
+                              : isSelected
+                                ? 'bg-kernel text-ink border-kernel shadow-lg scale-105 z-20'
+                                : isHovered
+                                  ? 'bg-elevated/95 text-kernel-light border-kernel-light z-10'
+                                  : 'bg-canvas/80 text-userspace border-active/80 hover:border-kernel-light hover:text-paper';
+                      return (
+                        <button
+                          key={comp.id}
+                          ref={(el) => {
+                            pinRefs.current[comp.id] = el;
+                          }}
+                          type="button"
+                          tabIndex={-1}
+                          title={comp.shortLabel}
+                          onClick={() => handleSelectFromToolbar(comp.id, true)}
+                          className={`absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full justify-center min-w-6 min-h-6 px-1 text-[10px] font-mono border transition-[background-color,border-color,transform] duration-150 ${pinTone}`}
+                          style={{ opacity: 0, left: '50%', top: '50%' }}
+                        >
+                          <span className="tabular-nums font-semibold">0{idx + 1}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            ) : (
+              <BoardMap selected={displayedSelectedId} exploded={exploded} select={id=>handleSelectFromToolbar(id,false)} />
+            )}
+          </div>
 
           {/* Top HUD Strip */}
-          <div className="pointer-events-none absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 z-20">
-            <div className="inline-flex items-center gap-2 text-xs font-mono text-[#A1A1AA] bg-[#09090B]/90 border border-[#27272A] px-2.5 py-1 rounded-md max-w-full truncate">
+          <div className="board-toolbar">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-userspace bg-canvas/90 border border-subtle px-2.5 py-1 rounded-md max-w-full truncate">
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                   useFallback2D
-                    ? 'bg-[#A1A1AA]'
+                    ? 'bg-userspace'
                     : effectiveLens === 'thermal'
                       ? 'bg-[#F59E0B]'
                       : displayedBlueprint || effectiveLens === 'xray'
@@ -769,15 +683,15 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 {hoveredSpec
                   ? hoveredSpec.name
                   : useFallback2D
-                    ? '2D Schematic'
+                    ? '2D Schematic · Select a pin'
                     : effectiveAscii
-                      ? 'ASCII GPU Luminance Shader'
+                      ? 'ASCII view'
                       : effectiveLens === 'thermal'
-                        ? 'FLIR Thermal IR GLSL Shader'
+                        ? 'Simulated temperatures'
                         : effectiveLens === 'xray' || displayedBlueprint
-                          ? 'Fresnel PCB X-Ray Shader'
+                          ? 'X-ray view'
                           : isDev
-                            ? 'Drag to orbit · Click pins or silicon'
+                            ? 'Rotate the board or select a pin'
                             : 'Drag to rotate · Tap any PC part'}
               </span>
             </div>
@@ -788,7 +702,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   <div
                     role="group"
                     aria-label="GLSL shader inspection lens"
-                    className="inline-flex items-center p-0.5 rounded-md bg-[#09090B]/92 border border-[#27272A] text-[10px] font-mono"
+                    className="inline-flex items-center p-0.5 rounded-md bg-canvas/92 border border-subtle text-[10px] font-mono"
                   >
                     {(
                       [
@@ -807,9 +721,9 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           className={`px-2 py-0.5 rounded transition-colors ${
                             active
                               ? l.id === 'thermal'
-                                ? 'bg-[#F59E0B] text-[#09090B] font-semibold'
-                                : 'bg-kernel text-white font-semibold'
-                              : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                                ? 'bg-[#F59E0B] text-canvas font-semibold'
+                                : 'bg-kernel text-ink font-semibold'
+                              : 'text-userspace hover:text-paper'
                           }`}
                         >
                           {l.label}
@@ -826,7 +740,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       className={`px-2 py-0.5 rounded transition-colors ${
                         asciiEnabled
                           ? 'bg-[#10B981] text-[#052E16] font-semibold'
-                          : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                          : 'text-userspace hover:text-paper'
                       }`}
                     >
                       ASCII
@@ -840,7 +754,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md border transition-colors ${
                       displayedBlueprint
                         ? 'bg-[#0EA5E9]/20 border-[#38BDF8] text-[#38BDF8]'
-                        : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        : 'bg-canvas/90 border-subtle text-userspace hover:text-paper'
                     }`}
                   >
                     <Box className="w-3 h-3" />
@@ -854,7 +768,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md border transition-colors ${
                       signalBoost || externalSignalActive
                         ? 'bg-[#10B981]/20 border-[#10B981] text-[#34D399]'
-                        : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                        : 'bg-canvas/90 border-subtle text-userspace hover:text-paper'
                     }`}
                   >
                     <Activity className="w-3 h-3" />
@@ -873,7 +787,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       className={`hidden sm:inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md border transition-colors ${
                         audioEnabled
                           ? 'bg-kernel/20 border-kernel text-[#93C5FD]'
-                          : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                          : 'bg-canvas/90 border-subtle text-userspace hover:text-paper'
                       }`}
                     >
                       {audioEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
@@ -883,15 +797,15 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 </>
               )}
 
-              {!useFallback2D && !isDev && (
+              {(useFallback2D || !isDev) && (
                 <button
                   type="button"
                   onClick={handleToggleExploded}
                   aria-pressed={exploded}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors ${
                     exploded
-                      ? 'bg-kernel border-kernel text-white'
-                      : 'bg-[#09090B]/90 border-[#27272A] text-[#FAFAFA] hover:border-[#3F3F46]'
+                      ? 'bg-kernel border-kernel text-ink'
+                      : 'bg-canvas/90 border-subtle text-paper hover:border-active'
                   }`}
                 >
                   <Layers className="w-3 h-3" />
@@ -904,11 +818,11 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   type="button"
                   onClick={() => setForce2D((v) => !v)}
                   aria-pressed={force2D}
-                  title="Switch between 3D WebGL scene and zero-GPU 2D schematic"
+                  title="Switch between 3D WebGL scene and 2D component map"
                   className={`inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono rounded-md border transition-colors ${
                     force2D
-                      ? 'bg-kernel border-kernel text-white'
-                      : 'bg-[#09090B]/90 border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'bg-kernel border-kernel text-ink'
+                      : 'bg-canvas/90 border-subtle text-userspace hover:text-paper'
                   }`}
                 >
                   {force2D ? '3D View' : '2D View'}
@@ -919,26 +833,26 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
           {/* Bottom Control Dock */}
           {!useFallback2D && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[600px] flex flex-col items-center z-20">
+            <div className="board-dock">
               <button
                 type="button"
                 onClick={() => setDockCollapsed((c) => !c)}
                 aria-expanded={!dockCollapsed}
-                className="mb-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono text-[#A1A1AA] hover:text-[#FAFAFA] bg-[#101012]/95 border border-[#27272A] rounded-md transition-colors whitespace-nowrap"
+                className="mb-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono text-userspace hover:text-paper bg-surface/95 border border-subtle rounded-md transition-colors whitespace-nowrap"
               >
                 {dockCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 {dockCollapsed ? 'Show Controls' : 'Hide Controls'}
               </button>
               {!dockCollapsed && (
-                <div className="w-full flex flex-col gap-2 px-3 py-2.5 rounded-lg bg-[#101012]/95 border border-[#27272A]">
+                <div className="w-full flex flex-col gap-2 px-3 py-2.5 rounded-lg bg-surface/95 border border-subtle">
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     <button
                       type="button"
                       onClick={handleToggleExploded}
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                         exploded
-                          ? 'bg-kernel text-white'
-                          : 'bg-[#18181B] text-[#FAFAFA] hover:bg-[#27272A]'
+                          ? 'bg-kernel text-ink'
+                          : 'bg-elevated text-paper hover:bg-subtle'
                       }`}
                     >
                       <Layers className="w-3.5 h-3.5" />
@@ -964,7 +878,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           <button
                             type="button"
                             onClick={() => engineRef.current?.clearPhysicsBodies()}
-                            className="px-2 py-1.5 text-[11px] font-mono rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA]"
+                            className="px-2 py-1.5 text-[11px] font-mono rounded-md bg-elevated text-userspace hover:text-paper"
                           >
                             Clear
                           </button>
@@ -975,7 +889,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePreset('isometric')}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-elevated text-userspace hover:text-paper hover:bg-subtle transition-colors whitespace-nowrap"
                     >
                       <View className="w-3.5 h-3.5" />
                       Isometric
@@ -985,14 +899,14 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                         <button
                           type="button"
                           onClick={() => handlePreset('top')}
-                          className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
+                          className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-elevated text-userspace hover:text-paper hover:bg-subtle transition-colors whitespace-nowrap"
                         >
                           Top View
                         </button>
                         <button
                           type="button"
                           onClick={() => handlePreset('side')}
-                          className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
+                          className="px-2.5 py-1.5 text-xs font-medium rounded-md bg-elevated text-userspace hover:text-paper hover:bg-subtle transition-colors whitespace-nowrap"
                         >
                           Side Profile
                         </button>
@@ -1001,12 +915,12 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     <button
                       type="button"
                       onClick={() => handlePreset('reset')}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md bg-elevated text-userspace hover:text-paper hover:bg-subtle transition-colors whitespace-nowrap"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Reset
                     </button>
-                    <div className="inline-flex items-center rounded-md bg-[#18181B] border border-[#27272A] overflow-hidden">
+                    <div className="inline-flex items-center rounded-md bg-elevated border border-subtle overflow-hidden">
                       <button
                         type="button"
                         onClick={() => {
@@ -1014,7 +928,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           engineRef.current?.zoomByFactor(0.84);
                         }}
                         aria-label="Zoom in 3D motherboard"
-                        className="p-1.5 text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors"
+                        className="p-1.5 text-userspace hover:text-paper hover:bg-subtle transition-colors"
                       >
                         <ZoomIn className="w-3.5 h-3.5" />
                       </button>
@@ -1025,7 +939,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           engineRef.current?.zoomByFactor(1.18);
                         }}
                         aria-label="Zoom out 3D motherboard"
-                        className="p-1.5 text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors border-l border-[#27272A]"
+                        className="p-1.5 text-userspace hover:text-paper hover:bg-subtle transition-colors border-l border-subtle"
                       >
                         <ZoomOut className="w-3.5 h-3.5" />
                       </button>
@@ -1036,7 +950,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     <div className="flex items-center gap-3 px-1">
                       <label
                         htmlFor="explode-scrub"
-                        className="text-[10px] font-mono uppercase text-[#8F8F99] whitespace-nowrap"
+                        className="text-[10px] font-mono uppercase text-muted whitespace-nowrap"
                       >
                         Explode Depth
                       </label>
@@ -1047,9 +961,9 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                         max={100}
                         value={Math.round(displayedExplode * 100)}
                         onChange={(e) => updateExplode(Number(e.target.value) / 100)}
-                        className="w-full accent-[#3B82F6] h-1.5 bg-[#18181B] rounded-lg cursor-pointer"
+                        className="w-full accent-kernel h-1.5 bg-elevated rounded-lg cursor-pointer"
                       />
-                      <span className="text-[10px] font-mono text-[#60A5FA] tabular-nums w-8 text-right">
+                      <span className="text-[10px] font-mono text-kernel-light tabular-nums w-8 text-right">
                         {Math.round(displayedExplode * 100)}%
                       </span>
                     </div>
@@ -1064,36 +978,36 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
         {!isDev ? (
           <div
             data-testid="user-hw-explainer"
-            className="lg:col-span-5 p-6 flex flex-col justify-between gap-5 bg-[#101012]"
+            className="lg:col-span-5 p-6 flex flex-col justify-between gap-5 bg-surface"
           >
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs text-[#8F8F99]">
-                <span>Interactive PC Inside Guide</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#18181B] border border-[#27272A] text-[#FAFAFA]">
+              <div className="flex items-center justify-between text-xs text-muted">
+                <span>Component guide</span>
+                <span className="px-2 py-0.5 rounded-full bg-elevated border border-subtle text-paper">
                   {activeSpec.shortLabel}
                 </span>
               </div>
 
               <div>
-                <h3 className="text-xl font-display font-semibold text-[#FAFAFA] leading-snug">
+                <h3 className="text-xl font-display font-semibold text-paper leading-snug">
                   {plainGuide.plainTitle}
                 </h3>
-                <p className="mt-2 text-sm text-[#D4D4D8] leading-relaxed">{plainGuide.analogy}</p>
+                <p className="mt-2 text-sm text-userspace-light leading-relaxed">{plainGuide.analogy}</p>
               </div>
 
-              <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-4 space-y-2.5 text-xs">
-                <div className="font-semibold text-[#60A5FA]">What changes when switching to Linux?</div>
-                <p className="text-[#A1A1AA] leading-relaxed">{plainGuide.safetyNote}</p>
-                <div className="pt-2 border-t border-[#27272A] flex items-center justify-between text-[11px]">
-                  <span className="text-[#8F8F99]">Compatibility Status</span>
+              <div className="rounded-lg bg-canvas border border-subtle p-4 space-y-2.5 text-xs">
+                <div className="font-semibold text-kernel-light">What changes when switching to Linux?</div>
+                <p className="text-userspace leading-relaxed">{plainGuide.safetyNote}</p>
+                <div className="pt-2 border-t border-subtle flex items-center justify-between text-[11px]">
+                  <span className="text-muted">Compatibility Status</span>
                   <span className="text-[#10B981] font-medium">{plainGuide.worksOutOfBox}</span>
                 </div>
               </div>
 
-              <div className="rounded-lg bg-[#09090B] border border-[#27272A] p-3.5 space-y-2 text-xs">
+              <div className="rounded-lg bg-canvas border border-subtle p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#A1A1AA]">Fan & Cooling Behavior</span>
-                  <span className="font-mono text-[#60A5FA] tabular-nums">
+                  <span className="text-userspace">Fan & Cooling Behavior</span>
+                  <span className="font-mono text-kernel-light tabular-nums">
                     {WORKLOAD_META[workloadProfile].temp} · {WORKLOAD_META[workloadProfile].fanRpm}
                   </span>
                 </div>
@@ -1105,8 +1019,8 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       onClick={() => setWorkloadProfile(m)}
                       className={`py-1.5 px-2 rounded-md text-xs font-medium border transition-colors ${
                         workloadProfile === m
-                          ? 'bg-kernel border-kernel text-white'
-                          : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                          ? 'bg-kernel border-kernel text-ink'
+                          : 'bg-surface border-subtle text-userspace hover:text-paper'
                       }`}
                     >
                       {WORKLOAD_META[m].userLabel}
@@ -1116,10 +1030,10 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#27272A] flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-3 border-t border-subtle flex flex-wrap items-center justify-between gap-2">
               <Link
                 to="/compatibility"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md bg-paper hover:bg-[#E4E4E7] text-canvas transition-colors"
               >
                 Check My PC Hardware →
               </Link>
@@ -1128,17 +1042,17 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 onClick={() =>
                   askMentor(`In plain beginner-friendly language, how does ${plainGuide.plainTitle} behave on Linux?`)
                 }
-                className="text-xs font-medium text-[#60A5FA] hover:underline"
+                className="text-xs font-medium text-kernel-light hover:underline"
               >
                 Ask Linux Mentor
               </button>
             </div>
           </div>
         ) : (
-          <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-[#101012]">
+          <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-surface">
             <div className="space-y-4">
               <div
-                className="grid grid-cols-4 gap-1 p-1 rounded-md bg-[#09090B] border border-[#27272A] text-[11px] font-mono"
+                className="grid grid-cols-4 gap-1 p-1 rounded-md bg-canvas border border-subtle text-[11px] font-mono"
                 role="tablist"
                 aria-label="3D Hardware Workbench Modes"
               >
@@ -1171,11 +1085,11 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                       }}
                       className={`inline-flex items-center justify-center gap-1 py-1.5 px-1.5 rounded transition-colors ${
                         active
-                          ? 'bg-[#18181B] text-[#FAFAFA] border border-[#3F3F46]'
-                          : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                          ? 'bg-elevated text-paper border border-active'
+                          : 'text-userspace hover:text-paper'
                       }`}
                     >
-                      <Icon className="w-3 h-3 text-[#60A5FA] shrink-0" aria-hidden="true" />
+                      <Icon className="w-3 h-3 text-kernel-light shrink-0" aria-hidden="true" />
                       <span className="truncate">{tab.label}</span>
                     </button>
                   );
@@ -1185,12 +1099,12 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
               {workbenchTab === 'syscall' && (
                 <div className="space-y-2.5" data-testid="workbench-syscall">
                   <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                    <span className="text-[#8F8F99]">Ring 3 → Ring 0 → NVMe DMA</span>
+                    <span className="text-muted">Ring 3 → Ring 0 → NVMe DMA</span>
                     <button
                       type="button"
                       onClick={handleTraceSyscallIn3D}
                       disabled={tracingSyscall}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-kernel hover:bg-[#2563EB] disabled:opacity-60 text-white text-[11px] font-sans font-medium"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-kernel hover:bg-[#d3ff8f] disabled:opacity-60 text-ink text-[11px] font-sans font-medium"
                     >
                       <Play className="w-3 h-3" />
                       {tracingSyscall ? 'Tracing...' : 'Trace open()'}
@@ -1210,14 +1124,14 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           }}
                           className={`w-full text-left px-2.5 py-1.5 rounded border text-[11px] flex items-center justify-between gap-2 transition-colors ${
                             active
-                              ? 'bg-[#10B981]/10 border-[#10B981] text-[#FAFAFA]'
-                              : 'bg-[#09090B] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                              ? 'bg-[#10B981]/10 border-[#10B981] text-paper'
+                              : 'bg-canvas border-subtle text-userspace hover:text-paper'
                           }`}
                         >
                           <span className="font-mono truncate">
                             L{layer.level} · {layer.name}
                           </span>
-                          <span className="font-mono text-[10px] text-[#60A5FA] shrink-0">
+                          <span className="font-mono text-[10px] text-kernel-light shrink-0">
                             {SYSCALL_LAYER_TO_HW[layer.id]?.toUpperCase()}
                           </span>
                         </button>
@@ -1225,35 +1139,35 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     })}
                   </div>
 
-                  <div className="rounded-md bg-[#09090B] border border-[#27272A] p-2.5 text-[11px] font-mono space-y-1">
+                  <div className="rounded-md bg-canvas border border-subtle p-2.5 text-[11px] font-mono space-y-1">
                     <div className="text-[#34D399]">{MACHINE_STACK_LAYERS[syscallIdx]?.traceEvent}</div>
-                    <div className="text-[#8F8F99] truncate">$ {MACHINE_STACK_LAYERS[syscallIdx]?.command}</div>
+                    <div className="text-muted truncate">$ {MACHINE_STACK_LAYERS[syscallIdx]?.command}</div>
                   </div>
                 </div>
               )}
 
               {workbenchTab === 'inspect' && (
                 <div className="space-y-3.5" data-testid="workbench-inspect">
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#8F8F99]">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-muted">
                     <span>Hardware Telemetry Inspector</span>
-                    <span className="px-2 py-0.5 rounded bg-[#09090B] border border-[#27272A] text-[#60A5FA]">
+                    <span className="px-2 py-0.5 rounded bg-canvas border border-subtle text-kernel-light">
                       {activeSpec.shortLabel}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-xl font-semibold text-[#FAFAFA] leading-snug">
+                    <h3 className="text-xl font-semibold text-paper leading-snug">
                       {activeSpec.name}
                     </h3>
-                    <p className="mt-1 text-xs text-[#A1A1AA]">{activeSpec.subsystem}</p>
+                    <p className="mt-1 text-xs text-userspace">{activeSpec.subsystem}</p>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">{activeSpec.role}</p>
+                  <p className="text-xs sm:text-sm text-userspace leading-relaxed">{activeSpec.role}</p>
 
-                  <div className="rounded-md bg-[#09090B] border border-[#27272A] p-2.5 space-y-2 text-[11px] font-mono">
+                  <div className="rounded-md bg-canvas border border-subtle p-2.5 space-y-2 text-[11px] font-mono">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[#8F8F99]">Simulated Workload (Fans / Thermal Shader)</span>
-                      <span className="text-[#60A5FA] tabular-nums">
+                      <span className="text-muted">Simulated Workload (Fans / Thermal Shader)</span>
+                      <span className="text-kernel-light tabular-nums">
                         {WORKLOAD_META[workloadProfile].temp} · {WORKLOAD_META[workloadProfile].clock} · {WORKLOAD_META[workloadProfile].fanRpm}
                       </span>
                     </div>
@@ -1266,8 +1180,8 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           aria-pressed={workloadProfile === mode}
                           className={`px-1.5 py-1 rounded text-[10px] border transition-colors ${
                             workloadProfile === mode
-                              ? 'bg-kernel border-kernel text-white'
-                              : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
+                              ? 'bg-kernel border-kernel text-ink'
+                              : 'bg-surface border-subtle text-userspace hover:text-paper'
                           }`}
                         >
                           {WORKLOAD_META[mode].label}
@@ -1276,14 +1190,14 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     </div>
                   </div>
 
-                  <dl className="space-y-2.5 pt-3 border-t border-[#27272A] text-xs">
+                  <dl className="space-y-2.5 pt-3 border-t border-subtle text-xs">
                     <div>
-                      <dt className="font-mono text-[#8F8F99]">Linux Kernel Interface</dt>
-                      <dd className="mt-0.5 text-[#FAFAFA] font-mono">{activeSpec.kernelInterface}</dd>
+                      <dt className="font-mono text-muted">Linux Kernel Interface</dt>
+                      <dd className="mt-0.5 text-paper font-mono">{activeSpec.kernelInterface}</dd>
                     </div>
                     <div>
                       <dt className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-[#8F8F99]">Inspect on Real Linux</span>
+                        <span className="font-mono text-muted">Inspect on Real Linux</span>
                         <div className="flex items-center gap-2.5">
                           <button
                             type="button"
@@ -1295,13 +1209,13 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                           </button>
                           <Link
                             to={`/terminal?run=${encodeURIComponent(sandboxProbeCommand)}`}
-                            className="text-[11px] font-mono text-[#60A5FA] hover:underline"
+                            className="text-[11px] font-mono text-kernel-light hover:underline"
                           >
                             Full Shell →
                           </Link>
                         </div>
                       </dt>
-                      <dd className="mt-1 rounded-md bg-[#09090B] border border-[#27272A] px-3 py-2 font-mono text-[#60A5FA] flex items-center justify-between gap-2">
+                      <dd className="mt-1 rounded-md bg-canvas border border-subtle px-3 py-2 font-mono text-kernel-light flex items-center justify-between gap-2">
                         <code className="overflow-x-auto whitespace-nowrap">$ {activeSpec.linuxCommand}</code>
                         <button
                           type="button"
@@ -1311,7 +1225,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                             window.setTimeout(() => setCopiedCmd(false), 1600);
                           }}
                           aria-label="Copy hardware inspection command"
-                          className="p-1 rounded text-[#A1A1AA] hover:text-[#FAFAFA] shrink-0 transition-colors"
+                          className="p-1 rounded text-userspace hover:text-paper shrink-0 transition-colors"
                         >
                           {copiedCmd ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
@@ -1322,7 +1236,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                   {liveProbeOut && liveProbeOut.componentId === activeSpec.id && (
                     <pre
                       data-testid="workbench-inline-cli-output"
-                      className="rounded-md bg-[#09090B] border border-[#10B981]/40 p-2.5 text-[11px] font-mono text-[#D4D4D8] max-h-32 overflow-y-auto whitespace-pre-wrap leading-relaxed"
+                      className="rounded-md bg-canvas border border-[#10B981]/40 p-2.5 text-[11px] font-mono text-userspace-light max-h-32 overflow-y-auto whitespace-pre-wrap leading-relaxed"
                     >
                       <span className="text-[#34D399]">$ {liveProbeOut.command}</span>
                       {'\n'}
@@ -1334,16 +1248,16 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
               {workbenchTab === 'drivers' && (
                 <div className="space-y-3.5" data-testid="workbench-drivers">
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#8F8F99]">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-muted">
                     <span>3D Hardware Driver &amp; BIOS Probe</span>
-                    <Link to="/compatibility" className="text-[#60A5FA] hover:underline">
+                    <Link to="/compatibility" className="text-kernel-light hover:underline">
                       Decode lspci →
                     </Link>
                   </div>
 
-                  <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3 space-y-2 text-xs">
+                  <div className="rounded-md border border-subtle bg-canvas p-3 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[#FAFAFA]">NVMe Controller Mode</span>
+                      <span className="font-mono text-paper">NVMe Controller Mode</span>
                       <span
                         className={`font-mono text-[11px] ${
                           STORAGE_META[storageProfile].status === 'blocker' ? 'text-[#FCA5A5]' : 'text-[#34D399]'
@@ -1366,19 +1280,19 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                               ? opt === 'intel-vmd'
                                 ? 'bg-[#EF4444]/15 border-[#EF4444] text-[#FCA5A5]'
                                 : 'bg-[#10B981]/15 border-[#10B981] text-[#34D399]'
-                              : 'bg-[#101012] border-[#27272A] text-[#A1A1AA]'
+                              : 'bg-surface border-subtle text-userspace'
                           }`}
                         >
                           {STORAGE_META[opt].label}
                         </button>
                       ))}
                     </div>
-                    <p className="text-[11px] text-[#A1A1AA]">{STORAGE_META[storageProfile].note}</p>
+                    <p className="text-[11px] text-userspace">{STORAGE_META[storageProfile].note}</p>
                   </div>
 
-                  <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3 space-y-2 text-xs">
+                  <div className="rounded-md border border-subtle bg-canvas p-3 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[#FAFAFA]">PCIe x16 GPU Stack</span>
+                      <span className="font-mono text-paper">PCIe x16 GPU Stack</span>
                       <span
                         className={`font-mono text-[11px] ${
                           GPU_META[gpuProfile].status === 'caution' ? 'text-[#F59E0B]' : 'text-[#34D399]'
@@ -1401,19 +1315,19 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                               ? opt === 'nvidia'
                                 ? 'bg-[#F59E0B]/15 border-[#F59E0B] text-[#F59E0B]'
                                 : 'bg-[#10B981]/15 border-[#10B981] text-[#34D399]'
-                              : 'bg-[#101012] border-[#27272A] text-[#A1A1AA]'
+                              : 'bg-surface border-subtle text-userspace'
                           }`}
                         >
                           {GPU_META[opt].label}
                         </button>
                       ))}
                     </div>
-                    <p className="text-[11px] text-[#A1A1AA]">{GPU_META[gpuProfile].note}</p>
+                    <p className="text-[11px] text-userspace">{GPU_META[gpuProfile].note}</p>
                   </div>
 
-                  <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3 space-y-2 text-xs">
+                  <div className="rounded-md border border-subtle bg-canvas p-3 space-y-2 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[#FAFAFA]">Rear I/O &amp; Wireless Card</span>
+                      <span className="font-mono text-paper">Rear I/O &amp; Wireless Card</span>
                       <span
                         className={`font-mono text-[11px] ${
                           WIFI_META[wifiProfile].status === 'blocker' ? 'text-[#FCA5A5]' : 'text-[#34D399]'
@@ -1436,23 +1350,23 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                               ? opt === 'realtek-broadcom'
                                 ? 'bg-[#EF4444]/15 border-[#EF4444] text-[#FCA5A5]'
                                 : 'bg-[#10B981]/15 border-[#10B981] text-[#34D399]'
-                              : 'bg-[#101012] border-[#27272A] text-[#A1A1AA]'
+                              : 'bg-surface border-subtle text-userspace'
                           }`}
                         >
                           {WIFI_META[opt].label}
                         </button>
                       ))}
                     </div>
-                    <p className="text-[11px] text-[#A1A1AA]">{WIFI_META[wifiProfile].note}</p>
+                    <p className="text-[11px] text-userspace">{WIFI_META[wifiProfile].note}</p>
                   </div>
                 </div>
               )}
 
               {workbenchTab === 'boot' && (
                 <div className="space-y-3.5" data-testid="workbench-boot">
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#8F8F99]">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-muted">
                     <span>3D Hardware Boot Data Flow</span>
-                    <Link to="/migration#live-usb-lab" className="text-[#60A5FA] hover:underline">
+                    <Link to="/migration#live-usb-lab" className="text-kernel-light hover:underline">
                       Full Boot Simulator →
                     </Link>
                   </div>
@@ -1495,12 +1409,12 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                               ? item.id === 'fast-startup-lock'
                                 ? 'bg-[#EF4444]/10 border-[#EF4444]'
                                 : 'bg-[#10B981]/10 border-[#10B981]'
-                              : 'bg-[#09090B] border-[#27272A] hover:border-[#3F3F46]'
+                              : 'bg-canvas border-subtle hover:border-active'
                           }`}
                         >
-                          <div className="text-xs font-semibold text-[#FAFAFA]">{item.title}</div>
-                          <div className="text-[11px] font-mono text-[#60A5FA]">{item.path}</div>
-                          {active && <p className="text-[11px] text-[#A1A1AA] pt-1 leading-relaxed">{item.note}</p>}
+                          <div className="text-xs font-semibold text-paper">{item.title}</div>
+                          <div className="text-[11px] font-mono text-kernel-light">{item.path}</div>
+                          {active && <p className="text-[11px] text-userspace pt-1 leading-relaxed">{item.note}</p>}
                         </button>
                       );
                     })}
@@ -1509,7 +1423,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
               )}
             </div>
 
-            <div className="pt-3 border-t border-[#27272A] flex flex-wrap items-center justify-between gap-2">
+            <div className="pt-3 border-t border-subtle flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() =>
@@ -1517,16 +1431,16 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                     `Explain how the Linux kernel communicates with ${activeSpec.name} (${activeSpec.kernelInterface}) and what "${activeSpec.linuxCommand}" reveals.`,
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#3F3F46] text-[#FAFAFA] hover:border-[#60A5FA] hover:text-[#60A5FA] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-active text-paper hover:border-kernel-light hover:text-kernel-light transition-colors whitespace-nowrap shrink-0"
               >
                 <Terminal className="w-3.5 h-3.5" />
                 Ask Mentor
               </button>
               <Link
                 to="/experience"
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-userspace hover:text-paper transition-colors"
               >
-                <Monitor className="w-3.5 h-3.5 text-[#60A5FA]" />
+                <Monitor className="w-3.5 h-3.5 text-kernel-light" />
                 Desktop Sandbox →
               </Link>
             </div>
@@ -1536,7 +1450,7 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
 
       {/* Component Selector Bar */}
       <div
-        className="border-t border-[#27272A] bg-[#0C0C0F] px-4 py-3"
+        className="border-t border-subtle bg-canvas px-4 py-3"
         role="toolbar"
         aria-label="Inspect motherboard hardware components"
         onKeyDown={(e) => {
@@ -1557,8 +1471,8 @@ export const MotherboardViewer: React.FC<MotherboardViewerProps> = ({
                 : alert === 'caution'
                   ? 'bg-[#F59E0B]/20 border border-[#F59E0B] text-[#F59E0B]'
                   : active
-                    ? 'bg-kernel text-white shadow-sm border border-kernel'
-                    : 'bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] border border-transparent';
+                    ? 'bg-kernel text-ink shadow-sm border border-kernel'
+                    : 'bg-elevated text-userspace hover:text-paper hover:bg-subtle border border-transparent';
             return (
               <button
                 key={comp.id}

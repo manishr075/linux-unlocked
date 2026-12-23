@@ -41,8 +41,8 @@ const SourcesPage = lazy(() =>
 
 const RouteFallback: React.FC = () => (
   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center">
-    <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg border border-[#27272A] bg-[#101012] text-xs font-mono text-[#A1A1AA]">
-      <span className="w-3.5 h-3.5 rounded-full border-2 border-[#3B82F6]/30 border-t-[#60A5FA] animate-spin" />
+    <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-lg border border-subtle bg-surface text-xs font-mono text-userspace">
+      <span className="w-3.5 h-3.5 rounded-full border-2 border-kernel/30 border-t-kernel-light animate-spin" />
       <span>Loading Linux Unlocked module...</span>
     </div>
   </div>
@@ -56,10 +56,10 @@ export default function App() {
           <BrowserRouter basename={import.meta.env.BASE_URL}>
             <SmoothScrollController />
             <ScrollProgressRail />
-            <div className="min-h-screen flex flex-col bg-[#080b14] text-[#FAFAFA] antialiased selection:bg-[#3B82F6]/30 selection:text-white">
+            <div className="min-h-screen flex flex-col bg-[var(--ink)] text-[var(--paper)] antialiased selection:bg-[var(--signal)] selection:text-black">
               <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-[#3B82F6] focus:text-white focus:text-xs focus:font-medium"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-kernel focus:text-ink focus:text-xs focus:font-medium"
               >
                 Skip to main content
               </a>

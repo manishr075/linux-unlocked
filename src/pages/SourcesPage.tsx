@@ -31,14 +31,14 @@ export const SourcesPage: React.FC = () => {
   }, [selectedDomain, query]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+    <div className="site-width work-page py-10 sm:py-14 space-y-10">
       {/* Header */}
       <header className="space-y-4 border-b border-subtle pb-8">
-        <p className="text-xs font-mono uppercase tracking-wider text-kernel-light">
+        <p className="reader-tag">
           {SOURCES.length} references
         </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
-          Sources and documentation
+        <h1>
+          Sources & documentation
         </h1>
         <p className="text-sm sm:text-base text-userspace max-w-3xl leading-relaxed">
           Check the guides against project manuals, standards and hardware databases.
@@ -56,7 +56,7 @@ export const SourcesPage: React.FC = () => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search sources by project, publisher, or topic..."
               aria-label="Search source registry"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-subtle text-[#FAFAFA] placeholder-muted focus:outline-none focus:border-kernel"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-subtle text-paper placeholder-muted focus:outline-none focus:border-kernel"
             />
           </div>
           <span className="text-xs font-mono text-userspace">
@@ -71,8 +71,8 @@ export const SourcesPage: React.FC = () => {
             onClick={() => setSelectedDomain('All')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
               selectedDomain === 'All'
-                ? 'bg-kernel border-kernel text-white'
-                : 'bg-surface border-subtle text-userspace hover:text-[#FAFAFA]'
+                ? 'bg-kernel border-kernel text-ink'
+                : 'bg-surface border-subtle text-userspace hover:text-paper'
             }`}
           >
             All Domains
@@ -87,8 +87,8 @@ export const SourcesPage: React.FC = () => {
                 onClick={() => setSelectedDomain(domain)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
                   active
-                    ? 'bg-kernel border-kernel text-white'
-                    : 'bg-surface border-subtle text-userspace hover:text-[#FAFAFA]'
+                    ? 'bg-kernel border-kernel text-ink'
+                    : 'bg-surface border-subtle text-userspace hover:text-paper'
                 }`}
               >
                 {domain}
@@ -108,7 +108,7 @@ export const SourcesPage: React.FC = () => {
               setSelectedDomain('All');
               setQuery('');
             }}
-            className="px-3 py-1.5 text-xs font-medium rounded-md bg-elevated border border-active text-[#FAFAFA]"
+            className="px-3 py-1.5 text-xs font-medium rounded-md bg-elevated border border-active text-paper"
           >
             Reset Filters
           </button>
@@ -128,7 +128,7 @@ export const SourcesPage: React.FC = () => {
               {filteredSources.map((src) => (
                 <tr key={src.id} className="hover:bg-elevated/50 transition-colors align-top">
                   <td className="p-4">
-                    <div className="font-semibold text-[#FAFAFA] flex items-start gap-2">
+                    <div className="font-semibold text-paper flex items-start gap-2">
                       <BookOpen className="w-4 h-4 text-kernel-light shrink-0 mt-0.5" />
                       <span>{src.name}</span>
                     </div>

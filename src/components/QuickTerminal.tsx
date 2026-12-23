@@ -5,7 +5,7 @@ import { useAppStore } from '../store/AppStoreContext';
 import { shellPath, useShellInput } from './useShellInput';
 
 type Line = { command: string; path: string; output: string[]; error?: boolean };
-const presets = ['ls', 'pwd', 'whoami', 'uname -r', 'help'];
+const presets = ['whoami', 'pwd', 'ls', 'uname -r', 'help'];
 const desktops = { cinnamon: 'Cinnamon', gnome: 'GNOME', kde: 'KDE Plasma', tiling: 'Tiling' };
 
 function Prompt({ path }: { path: string }) {
@@ -36,7 +36,7 @@ function SystemInfo() {
   );
 }
 
-export function QuickTerminal() {
+export function QuickTerminal({onSuccess}: {onSuccess: (command: string) => void}) {
   const { runCommand, cwd } = useAppStore();
   const { input, edit, onKeyDown } = useShellInput();
   const [lines, setLines] = useState<Line[]>([{ command: 'fastfetch', path: cwd, output: [] }]);
@@ -50,6 +50,7 @@ export function QuickTerminal() {
     const command = raw.trim();
     if (!command) return;
     const result = runCommand(command);
+    if (!result.error) onSuccess(command);
     setLines(old => result.clear ? [] : [
       ...old.slice(-39), { command, path: cwd, output: result.output, error: result.error },
     ]);

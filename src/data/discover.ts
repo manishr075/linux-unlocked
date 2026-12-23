@@ -8,7 +8,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'What is Linux?',
     readMinutes: 5,
     intro:
-      'Linux is an open-source operating system family built around the Linux kernel. Unlike Windows or macOS, no single company owns Linux — thousands of engineers and organizations collaborate in the open to power desktops, cloud servers, smartphones, and supercomputers.',
+      'A phone and a web server can both run Linux. Why do they look and behave so differently?',
     analogy: {
       title: 'The Engine vs. The Complete Car',
       explanation:
@@ -16,17 +16,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'A free, transparent alternative to Windows and macOS that puts you in control of your hardware.',
+        summary: 'Linux is the kernel, the part of the system that manages hardware. People also use the name for operating systems built around it.',
         paragraphs: [
-          'Every time you turn on a laptop or phone, a piece of foundational software wakes up the screen, keyboard, Wi-Fi, and files so you can open apps. That software is called an operating system. Windows and macOS are proprietary operating systems built by Microsoft and Apple; Linux is a family of open-source operating systems whose source code anyone can inspect, improve, and share.',
-          'Because Linux is modular, different communities package it for different people. Beginners often choose polished desktops like Linux Mint or Ubuntu that work immediately after installation, while software engineers might pick Fedora or Arch for newer developer tools.',
-          'You already interact with Linux every day without noticing: it runs Android phones, smart TVs, Wi-Fi routers, and the vast majority of websites and cloud servers.',
+          'When you save a photo, your app chooses a file name. The kernel checks whether the app can write there and passes the work on to the storage driver. The app can use the same request on many different drives.',
+          'A Linux distribution adds tools, applications, updates and often a graphical desktop. Ubuntu and Fedora make different choices about those parts, while both use Linux underneath.',
         ],
         codeExample: {
           title: 'Checking what Linux system you are running',
           language: 'bash',
           snippet: 'cat /etc/os-release\nuname -sr',
-          caption: 'Every modern Linux distribution stores human-readable identity metadata in /etc/os-release.',
+          caption: 'On most desktop distributions, os-release describes the installed system. uname identifies the running kernel.',
         },
       },
       practical: {
@@ -48,7 +47,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
         paragraphs: [
           'Technically, Linux is a monolithic kernel with dynamically loadable modules (.ko) written primarily in C (with growing Rust subsystem support) and licensed under the GNU General Public License version 2. It implements virtual memory management, the EEVDF process scheduler, the Virtual File System (VFS), network namespaces, cgroups v2, and hardware driver frameworks.',
           'Because the kernel exposes a strict, stable system call ABI to user space, distributions can freely swap higher-level components: glibc can be replaced with musl (as in Alpine Linux), systemd with OpenRC or runit, and GNOME with sway or no GUI at all.',
-          'This decoupling between kernel ABI and user-space policy is why the exact same upstream kernel codebase scales from 64 MB embedded industrial controllers to 100% of the TOP500 supercomputers.',
+          'This decoupling between kernel ABI and user-space policy is why the exact same upstream kernel codebase scales from 64 MB embedded industrial controllers to the machines in the TOP500 list.',
         ],
         codeExample: {
           title: 'Inspecting kernel build flags and loaded modules',
@@ -62,7 +61,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     realWorldExample: {
       title: 'TOP500 Supercomputers & Cloud Infrastructure',
       detail:
-        'According to the TOP500 statistical census, 100% of the world’s 500 fastest supercomputers run Linux, and major public clouds run Linux across the majority of production server workloads.',
+        'A cloud server and a supercomputer can share the Linux kernel while using very different scheduling tools and applications. The TOP500 operating system statistics show how often Linux appears on these systems.',
     },
     keyConcepts: [
       { term: 'Kernel', definition: 'The privileged core that arbitrates CPU, RAM, storage, and devices.' },
@@ -91,7 +90,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'What is an operating system?',
     readMinutes: 6,
     intro:
-      'An operating system is the resource manager and translator sitting between physical computer hardware and the software you use every day. Without it, every application would need to know how to talk directly to every brand of SSD, GPU, and keyboard.',
+      'A browser tab freezes while you are editing a report. Why can you often close the tab and keep writing?',
     analogy: {
       title: 'Air Traffic Control for Hardware',
       explanation:
@@ -99,17 +98,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'The invisible coordinator that lets multiple apps safely share one screen, processor, and drive.',
+        summary: 'An operating system gives programs controlled access to the processor, memory and devices.',
         paragraphs: [
-          'Your computer hardware — processor, memory chips, graphics card, and storage drive — only understands electrical signals and binary numbers. An operating system translates your clicks, keystrokes, and app requests into instructions the hardware can execute.',
-          'It also acts as a referee. When you play music while browsing the web and downloading a file, the operating system rapidly switches processor attention between all three tasks hundreds of times per second so everything feels simultaneous.',
-          'Crucially, the OS enforces safety boundaries: if a browser tab freezes, the operating system lets you close it without corrupting your saved documents or crashing the entire computer.',
+          'A running program is a process. Each process has its own view of memory. The operating system shares CPU time among the tasks that are ready to run, so an unresponsive process need not stop the others.',
+          'When you open a file, the operating system checks permissions and reads the requested data. The editor can focus on the document instead of implementing a driver for every possible drive.',
         ],
         codeExample: {
           title: 'Seeing active processes managed by the OS',
           language: 'bash',
           snippet: 'ps -e | head -n 10\nuptime',
-          caption: 'Even an idle system coordinates dozens of background services seamlessly.',
+          caption: 'Each row shows a process. PID is the number the system uses to identify it.',
         },
       },
       practical: {
@@ -169,7 +167,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Linux kernel explained',
     readMinutes: 7,
     intro:
-      'Created by Linus Torvalds in 1991 and now maintained by a global network of subsystem maintainers, the Linux kernel is the single piece of software that directly controls your CPU, memory, storage, and hardware drivers.',
+      'You click Save. Which part of Linux gets your changes from the editor to a drive?',
     analogy: {
       title: 'The Building’s Utility Core',
       explanation:
@@ -177,17 +175,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'The master translator inside Linux that makes hardware work automatically out of the box.',
+        summary: 'The kernel is the core of the operating system. It manages CPU time, memory, files and devices.',
         paragraphs: [
-          'On Windows, you often visit motherboard or graphics websites to download separate driver installers. On Linux, thousands of hardware drivers — for Wi-Fi cards, SSDs, game controllers, webcams, and AMD/Intel graphics — are built directly into the Linux kernel itself.',
-          'Because drivers live inside the kernel, upgrading to a newer kernel automatically adds support for newer laptops, processors, and peripherals without hunting down vendor CDs or setup wizards.',
-          'Distributions choose different kernel update speeds: Ubuntu LTS and Debian prioritize long-term stability with security backports, while Fedora and Arch ship recent upstream kernels quickly for brand-new hardware.',
+          'An editor runs in user space. It asks the kernel to open a file and write bytes using system calls. The kernel checks access and hands the work to a filesystem and a driver.',
+          'Drivers translate requests into operations a device understands. A new adapter may need a newer kernel or extra firmware before it works. That is one reason to try your hardware in a live session.',
         ],
         codeExample: {
           title: 'Viewing your kernel version and hardware architecture',
           language: 'bash',
           snippet: 'uname -a',
-          caption: 'uname -a prints the kernel name, release version, build date, and CPU architecture.',
+          caption: 'uname -a includes the kernel release and machine architecture.',
         },
       },
       practical: {
@@ -247,7 +244,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Linux vs. Windows vs. macOS',
     readMinutes: 6,
     intro:
-      'Every operating system makes deliberate trade-offs. An honest comparison looks at software compatibility, privacy, hardware freedom, update control, and total cost — without fanboyism.',
+      'Imagine moving your main laptop to Linux tonight. Which task would you have trouble finishing tomorrow?',
     analogy: {
       title: 'Custom Workshop vs. Turnkey Apartment vs. Boutique Studio',
       explanation:
@@ -255,17 +252,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Clear strengths and honest limitations across all three desktop platforms.',
+        summary: 'Compare the work you need to do on each system, including the exact apps, peripherals and file formats you use.',
         paragraphs: [
-          'Linux shines when you value privacy (no forced cloud accounts, ads in start menus, or surprise reboots), speed on both new and older computers, and zero licensing cost. Updates happen when you choose, and you can pick an interface that feels familiar — whether Windows-like (Linux Mint, KDE) or macOS-like (GNOME).',
-          'Windows remains the default choice if you depend daily on Adobe Creative Cloud (Photoshop, Premiere Pro), Microsoft Excel VBA macros, or competitive multiplayer games using kernel-level anti-cheat (such as Valorant, Fortnite, or Riot Vanguard titles).',
-          'macOS offers tightly tuned battery life and hardware-software integration on Apple Silicon Macs, plus native creative software — at a higher upfront hardware price and strict ecosystem boundaries.',
+          'Write down three tasks you do every week. For a group presentation, for example, you may need to edit slides, share fonts and present over HDMI. An app that opens the file might still change its layout.',
+          'Try those tasks with copies of your files. Check printers, Wi-Fi, games and any software required by your college or employer before deciding whether to switch.',
         ],
         codeExample: {
           title: 'Checking how Linux identifies itself cleanly without telemetry bloat',
           language: 'bash',
           snippet: 'whoami && uname -o',
-          caption: 'Local user accounts work completely offline with no mandatory online account sign-in.',
+          caption: 'This command shows the account active in the current session.',
         },
       },
       practical: {
@@ -325,7 +321,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Linux distributions',
     readMinutes: 6,
     intro:
-      'Because Linux is modular, different teams assemble it into ready-to-use distributions tailored for beginners, enterprises, workstations, or tinkerers. Understanding the three main families removes the paradox of choice.',
+      'You have decided to try Linux. Why are there so many different installers?',
     analogy: {
       title: 'Three Main Culinary Traditions',
       explanation:
@@ -333,17 +329,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Most popular distributions belong to just three families — and picking a mainstream one is completely safe.',
+        summary: 'A distribution is a set of software assembled and maintained as a working system.',
         paragraphs: [
-          'Newcomers often feel overwhelmed seeing dozens of distribution names. In reality, you only need to know a handful of flagship distributions: Linux Mint and Ubuntu for effortless everyday computing, Fedora for modern polished workstations, Debian for rock-solid longevity, and Arch for hands-on learners who want to assemble every piece themselves.',
-          'All major distributions run the same core Linux applications — Firefox, LibreOffice, VS Code, Steam, Blender, and GIMP work across all of them.',
-          'The biggest differences you actually feel day-to-day are the default desktop appearance, how often software updates arrive, and how beginner-friendly the installer and app store are.',
+          'Each team chooses the installer, default desktop, package manager and update schedule. A distribution with fixed releases usually keeps major changes for planned upgrades. A rolling distribution delivers them as packages become available.',
+          'Start with your priorities. A familiar desktop helps when switching from Windows. A recent kernel can matter more on a new laptop. Try two candidates with the same tasks and compare the results.',
         ],
         codeExample: {
           title: 'Identifying your distribution family',
           language: 'bash',
           snippet: 'cat /etc/os-release | grep -E "^(NAME|ID|ID_LIKE|VERSION_ID)="',
-          caption: 'The ID_LIKE field reveals the upstream family (e.g., Ubuntu declares ID_LIKE=debian).',
+          caption: 'Look for NAME and VERSION. Some distributions also list related families in ID_LIKE.',
         },
       },
       practical: {
@@ -403,7 +398,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Desktop environments',
     readMinutes: 5,
     intro:
-      'On Windows or macOS, your desktop interface is permanently fused to the operating system. On Linux, the Desktop Environment (DE) is a modular component — choose GNOME, KDE Plasma, Cinnamon, XFCE, or a keyboard-driven tiling compositor.',
+      'A friend’s Linux desktop has a dock. Yours has a taskbar. Can you both be using the same distribution?',
     analogy: {
       title: 'Interior Architecture of the Same House',
       explanation:
@@ -411,17 +406,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Pick a familiar taskbar layout or a distraction-free workspace — without switching operating systems.',
+        summary: 'The desktop environment supplies the panels, settings, menus and window controls you see after signing in.',
         paragraphs: [
-          'A Desktop Environment provides the visual shell you interact with: taskbar or top bar, application launcher, window buttons, file manager, lock screen, and system settings.',
-          'If you are coming from Windows, Cinnamon (Linux Mint) and KDE Plasma feel immediately intuitive with a bottom taskbar, start menu, and system tray. If you prefer a clean, keyboard-friendly layout similar in spirit to macOS, GNOME offers a minimalist top bar and smooth workspace overview.',
-          'For older laptops with 4 GB of RAM, lightweight environments like XFCE keep memory usage tiny so older hardware feels responsive again.',
+          'Try opening a browser, editor and terminal at once. A floating layout lets windows overlap. A tiling layout divides the screen and gives each window its own space.',
+          'In the simulator, switch layouts with the same apps open. Notice where you launch a program, how you move between windows and which arrangement leaves room for your work.',
         ],
         codeExample: {
           title: 'Seeing which desktop environment is active',
           language: 'bash',
           snippet: 'echo $XDG_CURRENT_DESKTOP',
-          caption: 'The XDG_CURRENT_DESKTOP variable identifies GNOME, KDE, X-Cinnamon, XFCE, and more.',
+          caption: 'Many graphical sessions set XDG_CURRENT_DESKTOP. It can be empty outside a desktop session.',
         },
       },
       practical: {
@@ -481,7 +475,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'File systems',
     readMinutes: 6,
     intro:
-      'Linux does not use drive letters like C: or D:. Instead, every disk, USB stick, and system resource mounts seamlessly into a single inverted directory tree starting at root (/).',
+      'A USB drive appears in the file manager. How does a program find a file on it?',
     analogy: {
       title: 'One Filing Cabinet with Modular Drawers',
       explanation:
@@ -489,17 +483,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Everything lives inside one clean tree starting at /, and your personal files live safely in /home.',
+        summary: 'Linux organizes files in a single tree. The root directory, written as /, is its starting point.',
         paragraphs: [
-          'The very top of the Linux filesystem is a single forward slash: /. Inside it are standardized directories with clear jobs: /home contains personal folders for each user (like /home/learner/Documents), /etc holds system settings, and /var stores logs and changing data.',
-          'Because personal files live cleanly inside /home, power users can even place /home on a separate partition so reinstalling or switching distributions leaves personal documents untouched.',
-          'Linux filenames are case-sensitive: Report.txt and report.txt are two distinct files, and filenames beginning with a dot (like .bashrc) are hidden configuration files by convention.',
+          'An absolute path begins at the root, as in /home/learner/welcome.txt. A relative path begins in the current directory. If you are already in /home/learner, the name welcome.txt points to that same file.',
+          'Mounting a drive attaches its filesystem to a directory in the tree. A program can then follow a path into that directory just as it would open any other file.',
         ],
         codeExample: {
           title: 'Exploring the root tree and your home folder',
           language: 'bash',
           snippet: 'pwd\nls /\nls -a ~',
-          caption: 'The tilde (~) is a convenient shortcut for your personal home directory (/home/<username>).',
+          caption: 'In the shell, ~ expands to your home directory. Run pwd to see the full path.',
         },
       },
       practical: {
@@ -559,7 +552,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Package managers',
     readMinutes: 5,
     intro:
-      'Package managers are one of Linux’s biggest quality-of-life advantages: cryptographically signed software catalogs that install apps, resolve shared dependencies, and patch your entire system in one place.',
+      'You install one app and several libraries appear in the download list. Why?',
     analogy: {
       title: 'A Verified Municipal Library Instead of Random Street Flyers',
       explanation:
@@ -567,17 +560,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Safe, centralized app installation and one-click updates without hunting down installers.',
+        summary: 'A package manager looks up software, resolves dependencies and keeps track of installed packages.',
         paragraphs: [
-          'If you have ever used an app store on a smartphone, you already understand the spirit of Linux package managers — Linux actually pioneered this model decades before phones did.',
-          'Every desktop Linux distribution includes a graphical Software Center where you search for an app (like Firefox, OBS Studio, VLC, or LibreOffice) and click Install. Under the hood, the package manager downloads the verified package from trusted mirrors.',
-          'When updates arrive, one click updates both the operating system and your installed applications simultaneously — no dozens of popup updaters nagging you at startup.',
+          'A package includes files and information about the other software it needs. For example, an audio editor may depend on a library for decoding sound. The package manager checks which parts are already installed.',
+          'First search the catalog and read the description. Before installing, review the source, download size and any proposed removals. The commands depend on your distribution.',
         ],
         codeExample: {
-          title: 'Searching and installing software cleanly',
+          title: 'Inspect a package before installing',
           language: 'bash',
-          snippet: 'apt search firefox\nsudo apt install vlc',
-          caption: 'Every package is verified against cryptographic GPG keys before installation.',
+          snippet: 'apt search firefox\napt show firefox',
+          caption: 'APT uses repository metadata to find available packages. Searching the catalog leaves installed apps alone.',
         },
       },
       practical: {
@@ -637,7 +629,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Open-source software',
     readMinutes: 5,
     intro:
-      'Open-source software is not just "free of charge" — it guarantees the legal freedom to inspect how software works, verify its security, adapt it to your needs, and share improvements.',
+      'You find a useful program and want to change one feature. What can you do with your version?',
     analogy: {
       title: 'A Published Recipe vs. A Locked Vending Machine',
       explanation:
@@ -645,17 +637,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Transparent code audited by a global community instead of hidden behind closed doors.',
+        summary: 'Open-source licenses let people study, modify and share software under stated conditions.',
         paragraphs: [
-          'When software is open source, its human-readable blueprint (source code) is published under a license approved by the Open Source Initiative. Anyone can check whether the software collects telemetry, fix bugs, or translate it into another language.',
-          'Because no single vendor owns the entire ecosystem, an open-source project cannot simply be discontinued overnight to force a paid subscription upgrade — the community can keep maintaining it.',
-          'Open source powers everyday tools you probably already trust: Firefox, VLC, Blender, Audacity, LibreOffice, Python, and Chromium.',
+          'Source code is the human-readable form developers work on. A public repository lets you inspect it. A license tells you which rights and obligations come with using that code.',
+          'To contribute a fix, reproduce the problem, make a small change and explain how you tested it. The project’s contribution guide describes how maintainers review proposed changes.',
         ],
         codeExample: {
-          title: 'Reading license notices shipped on every Linux machine',
+          title: 'Finding common licenses on Debian',
           language: 'bash',
-          snippet: 'ls /usr/share/common-licenses 2>/dev/null || echo "GPL-2.0 / MIT / Apache-2.0"',
-          caption: 'Distributions bundle exact license texts alongside installed packages for full legal transparency.',
+          snippet: 'ls /usr/share/common-licenses',
+          caption: 'Many distributions include license notices with their installed packages. The location depends on the package.',
         },
       },
       practical: {
@@ -715,7 +706,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Linux in servers and cloud computing',
     readMinutes: 6,
     intro:
-      'From humble web blogs to global banking infrastructure, Kubernetes clusters, and every supercomputer on the TOP500 list, Linux is the foundational operating system of the modern internet.',
+      'How can a website keep serving pages when nobody is signed in to the server?',
     analogy: {
       title: 'Standardized Shipping Containers for Software',
       explanation:
@@ -723,17 +714,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Servers drop the graphical desktop to run Lean, scriptable, 24/7 Linux systems remotely.',
+        summary: 'A service can run in the background, independently of an interactive desktop session.',
         paragraphs: [
-          'When companies run websites, databases, or AI models in data centers, they rarely attach monitors or mice to their servers. Linux excels here because you can run it completely "headless" (command-line only), consuming almost zero overhead on graphics.',
-          'Administrators manage thousands of servers securely over encrypted SSH connections, automating backups, updates, and deployments with simple repeatable scripts.',
-          'Reliability and cost matter at scale: Linux servers routinely run for months without unexpected reboots, and scaling from 1 server to 10,000 incurs zero per-seat OS licensing fees.',
+          'When a server starts, a service manager can launch a web server. It listens for requests and returns a page or passes work to an application. Closing a remote terminal leaves the managed service running.',
+          'To investigate a problem, look at the process list, check the service status and read its logs. These give you a timeline of what happened before you make changes.',
         ],
         codeExample: {
           title: 'Inspecting server uptime and system identity',
           language: 'bash',
           snippet: 'uname -a\nuptime',
-          caption: 'Headless Linux servers expose full health telemetry directly through lightweight CLI tools.',
+          caption: 'The process list and uptime give you a quick view of a system without a desktop.',
         },
       },
       practical: {
@@ -793,7 +783,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Linux in embedded systems',
     readMinutes: 5,
     intro:
-      'Linux is everywhere beyond laptops and data centers: it powers Android smartphones, Raspberry Pi boards, network routers, in-vehicle infotainment, avionics, and spaceflight hardware.',
+      'A router and a laptop can use the Linux kernel. What changes when the device has just one job?',
     analogy: {
       title: 'A Precision Watch Movement Scaled to Any Case',
       explanation:
@@ -801,17 +791,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Tiny, customized Linux systems silently power billions of everyday connected devices.',
+        summary: 'An embedded system combines hardware and software for a specific task, often with limited memory and storage.',
         paragraphs: [
-          'If you own an Android phone, a smart TV, a home Wi-Fi router, a Steam Deck, or a Raspberry Pi, you already own multiple Linux computers.',
-          'Manufacturers choose Linux for embedded hardware because it already includes rock-solid networking, USB, Bluetooth, and filesystem drivers — saving years of writing an operating system from scratch.',
-          'Unlike desktop Linux, embedded Linux is stripped down to only the exact features the device needs, allowing it to boot quickly from tiny flash chips and run reliably for years.',
+          'A router may need network drivers, a web interface for settings and a small set of background services. A full office suite and desktop would use space without helping it route traffic.',
+          'The hardware matters too. A program built for a laptop processor may need a different build for an ARM board. Check the architecture, memory and required device drivers before choosing an image.',
         ],
         codeExample: {
           title: 'Checking CPU architecture (x86_64 vs ARM64 / RISC-V)',
           language: 'bash',
           snippet: 'uname -m',
-          caption: 'Desktop PCs usually return x86_64, while Raspberry Pi and phones return aarch64 (ARM64).',
+          caption: 'uname -m prints the machine architecture, such as x86_64 or aarch64.',
         },
       },
       practical: {
@@ -871,7 +860,7 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     title: 'Linux in development environments',
     readMinutes: 6,
     intro:
-      'For programmers, data scientists, and DevOps engineers, Linux eliminates the gap between your laptop and production servers — offering native containers, composable CLI pipes, and fast toolchains.',
+      'You can build a project on your laptop, but it fails on a teammate’s computer. What should you compare first?',
     analogy: {
       title: 'Rehearsing on the Exact Same Stage as Opening Night',
       explanation:
@@ -879,17 +868,16 @@ export const DISCOVER_MODULES: DiscoverModule[] = [
     },
     depths: {
       beginner: {
-        summary: 'Built-in scripting, instant language toolchains, and seamless parity with production servers.',
+        summary: 'A reproducible setup records the tools, dependencies and steps needed to run a project.',
         paragraphs: [
-          'Whether you write Python, JavaScript/TypeScript, Rust, Go, C/C++, or Java, Linux installs compilers, runtimes, and Git cleanly from official repositories without wrestling with path conflicts.',
-          'Visual editors like VS Code, JetBrains IDEs, and Neovim all have first-class native Linux support. Pairing a modern editor with a fast built-in terminal lets you automate repetitive builds and tests effortlessly.',
-          'Because most web servers run Linux, learning Linux file permissions, environment variables, and shell pipelines early pays dividends across every technical career path.',
+          'Check the language runtime, package versions, working directory and environment variables. A file named Data.csv may fail to open as data.csv on a case-sensitive filesystem.',
+          'Once the build works, put the steps into a script and test them from a clean checkout. A teammate should be able to repeat the build without guessing what you installed.',
         ],
         codeExample: {
           title: 'Composable Unix pipe workflow in action',
           language: 'bash',
           snippet: 'cat /var/log/syslog | grep -i "kernel" | head -n 5',
-          caption: 'Small single-purpose tools chain together via pipes (|) to filter and inspect data rapidly.',
+          caption: 'The pipe symbol passes the output of one command to the next. Try each stage separately before combining them.',
         },
       },
       practical: {
