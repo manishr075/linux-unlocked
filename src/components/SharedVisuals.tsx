@@ -19,7 +19,7 @@ export const DepthSwitcher: React.FC<{
     <div
       role="group"
       aria-label="Explanation depth level"
-      className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#09090B] border border-[#27272A]"
+      className="inline-flex w-full sm:w-auto items-center gap-1 p-1 rounded-lg bg-[#09090B] border border-[#27272A]"
     >
       {levels.map((lvl) => {
         const active = value === lvl.id;
@@ -29,7 +29,7 @@ export const DepthSwitcher: React.FC<{
             type="button"
             aria-pressed={active}
             onClick={() => onChange(lvl.id)}
-            className={`relative px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+            className={`relative flex-1 px-1 sm:px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap ${
               active ? 'text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
             }`}
           >
@@ -38,7 +38,7 @@ export const DepthSwitcher: React.FC<{
                 layoutId="depth-switcher-pill"
                 transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                 className={`absolute inset-0 rounded-md ${
-                  lvl.id === 'technical' ? 'bg-[#8B5CF6]' : 'bg-[#3B82F6]'
+                  lvl.id === 'technical' ? 'bg-[#7943cf]' : 'bg-kernel'
                 }`}
               />
             )}
@@ -377,7 +377,7 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
               <div
                 className={`flex-1 rounded-md border px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors ${
                   active
-                    ? 'border-[#3B82F6] bg-[#18181B]'
+                    ? 'border-kernel bg-[#18181B]'
                     : 'border-[#27272A] group-hover:border-[#3F3F46] bg-[#101012]'
                 }`}
               >

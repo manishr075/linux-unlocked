@@ -192,7 +192,7 @@ export const LiveUsbBootSimulator: React.FC<{
               if (stageIdx >= BOOT_STAGES.length - 1) setStageIdx(0);
               setAutoBooting((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-kernel hover:bg-[#2563EB] text-white text-xs font-medium transition-colors"
           >
             <Play className="w-3.5 h-3.5" />
             {autoBooting ? 'Pause Boot Sequence' : 'Auto-Boot Live Session'}
@@ -238,7 +238,7 @@ export const LiveUsbBootSimulator: React.FC<{
             onClick={() => setMediaSource('usb')}
             aria-pressed={mediaSource === 'usb'}
             className={`px-3 py-1 rounded transition-colors ${
-              mediaSource === 'usb' ? 'bg-[#3B82F6] text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+              mediaSource === 'usb' ? 'bg-kernel text-white' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
             }`}
           >
             USB Flash Drive
@@ -355,7 +355,7 @@ export const LiveUsbBootSimulator: React.FC<{
                 }}
                 className={`w-full text-left p-3 rounded-lg border transition-colors ${
                   active
-                    ? 'bg-[#18181B] border-[#3B82F6]'
+                    ? 'bg-[#18181B] border-kernel'
                     : passed
                       ? 'bg-[#09090B] border-[#10B981]/35'
                       : 'bg-[#09090B] border-[#27272A] opacity-75 hover:opacity-100'

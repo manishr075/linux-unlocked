@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Modal } from './Modal';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 import type { SearchDocument } from '../types';
@@ -35,17 +36,14 @@ export const GlobalSearchModal: React.FC = () => {
 const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [query, setQuery] = useState('');
   const [searchFn, setSearchFn] = useState<SearchEngineFn | null>(null);
-  const [activeIdx, setActiveIdx] = useState(-1);
+  const [activeIdx, setActiveIdx] = useState(0);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
 
   // Lazily load Fuse.js + 6-domain search corpus when modal mounts, restoring focus cleanly on close
   useEffect(() => {
-    restoreFocusRef.current = document.activeElement as HTMLElement | null;
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 20);
     let mounted = true;
     void import('../engines/search').then((mod) => {
       if (mounted) {
@@ -54,8 +52,6 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     });
     return () => {
       mounted = false;
-      window.clearTimeout(focusTimer);
-      restoreFocusRef.current?.focus();
     };
   }, []);
 
@@ -76,8 +72,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     [domainsWithHits, grouped],
   );
 
-  const safeActiveIdx =
-    flatHits.length === 0 ? -1 : Math.min(Math.max(activeIdx, 0), flatHits.length - 1);
+  const safeActiveIdx = Math.min(activeIdx, flatHits.length - 1);
 
   const handleNavigate = (route: string) => {
     onClose();
@@ -85,77 +80,47 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-      if (e.key === 'ArrowDown' && flatHits.length > 0) {
-        e.preventDefault();
-        setActiveIdx((prev) => (prev < 0 ? 0 : (prev + 1) % flatHits.length));
-        return;
-      }
-      if (e.key === 'ArrowUp' && flatHits.length > 0) {
-        e.preventDefault();
-        setActiveIdx((prev) => (prev <= 0 ? flatHits.length - 1 : prev - 1));
-        return;
-      }
-      if (e.key === 'Enter' && safeActiveIdx >= 0 && flatHits[safeActiveIdx]) {
-        e.preventDefault();
-        handleNavigate(flatHits[safeActiveIdx].route);
-        return;
-      }
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flatHits, safeActiveIdx]);
+    resultsRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({
+      block: 'nearest', behavior: 'instant',
+    });
+  }, [safeActiveIdx, query, searchFn]);
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (!flatHits.length || e.nativeEvent.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      setActiveIdx((safeActiveIdx + delta + flatHits.length) % flatHits.length);
+    } else if (e.key === 'Enter' && safeActiveIdx >= 0) {
+      e.preventDefault();
+      handleNavigate(flatHits[safeActiveIdx].route);
+    }
+  }
 
   let runningFlatIndex = 0;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/75 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Global Search"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={dialogRef}
-        className="w-full max-w-2xl rounded-lg border border-[#3F3F46] bg-[#101012] shadow-2xl overflow-hidden"
-      >
+    <Modal label="Global Search" initialFocus={inputRef} onClose={onClose}
+      className="search-dialog flex flex-col rounded-2xl border border-[#373d55] bg-[#101421] shadow-2xl">
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#27272A]">
           <Search className="w-4 h-4 text-[#60A5FA] shrink-0" />
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={flatHits.length > 0}
+            aria-controls="search-results"
+            aria-activedescendant={safeActiveIdx >= 0 ? 'search-hit-' + safeActiveIdx : undefined}
+            onKeyDown={onKeyDown}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setActiveIdx(0);
             }}
-            placeholder="Search lessons, Linux Atlas, distros, commands, hardware, or migration..."
+            placeholder="Search lessons, commands, distros…"
             aria-label="Search across all 6 Linux Unlocked domains"
-            className="w-full bg-transparent text-sm text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none"
+            className="min-w-0 w-full bg-transparent text-base text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none"
           />
           <button
             type="button"
@@ -167,18 +132,19 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           </button>
         </div>
 
-        <div className="max-h-[65vh] overflow-y-auto p-4 space-y-5">
+        <div ref={resultsRef} id="search-results" role={flatHits.length ? 'listbox' : undefined}
+          aria-label={flatHits.length ? 'Search results' : undefined} className="max-h-[62dvh] overflow-y-auto p-4 space-y-5">
           {!query.trim() ? (
             <div className="space-y-4">
               <p className="text-xs font-mono text-[#8F8F99]">
-                Search across Discover, Linux Atlas, Distributions, Terminal, Compatibility & Migration
+                Try a topic
               </p>
               <div className="flex flex-wrap gap-2">
                 {QUICK_SUGGESTIONS.map((term) => (
                   <button
                     key={term}
                     type="button"
-                    onClick={() => setQuery(term)}
+                    onClick={() => { setQuery(term); setActiveIdx(0); inputRef.current?.focus(); }}
                     className="px-3 py-1.5 text-xs font-mono rounded-md bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] border border-[#27272A] transition-colors"
                   >
                     {term}
@@ -212,10 +178,14 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                       <button
                         key={item.id}
                         type="button"
+                        role="option"
+                        aria-selected={isFocused}
+                        id={'search-hit-' + idx}
+                        tabIndex={-1}
                         onClick={() => handleNavigate(item.route)}
-                        onMouseEnter={() => setActiveIdx(idx)}
+                        onMouseMove={() => { if (idx !== activeIdx) setActiveIdx(idx); }}
                         className={`w-full text-left px-3.5 py-2.5 transition-colors flex items-center justify-between gap-3 group ${
-                          isFocused ? 'bg-[#18181B]' : 'hover:bg-[#18181B]'
+                          isFocused ? 'bg-[#282649]' : 'hover:bg-[#18181B]'
                         }`}
                       >
                         <div className="min-w-0">
@@ -244,11 +214,10 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           )}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-[#27272A] bg-[#0C0C0F] flex items-center justify-between text-[11px] font-mono text-[#8F8F99]">
+        <div className="px-4 py-2.5 border-t border-[#27272A] bg-[#0C0C0F] hidden sm:flex items-center justify-between text-[11px] font-mono text-[#8F8F99]">
           <span>↑/↓ navigate · Enter open · Esc close</span>
-          <span>6 indexed domains · Lazy Fuse.js</span>
+          <span>{flatHits.length ? flatHits.length + ' results' : ''}</span>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 };

@@ -1,11 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Brand } from './Header';
 import { RotateCcw } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 
 export const Footer: React.FC = () => {
   const { resetAllLocalData, setMentorOpen } = useAppStore();
   const [confirmReset, setConfirmReset] = useState(false);
+
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
 
   const handleReset = () => {
     if (!confirmReset) {
@@ -17,20 +29,13 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="border-t border-[#27272A] bg-[#09090B] mt-20">
+    <footer className="border-t border-[#27272A] bg-[#080b14] mt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#27272A]">
-          <div className="md:col-span-4 space-y-3">
-            <Link
-              to="/"
-              className="inline-block font-display font-bold text-lg text-[#FAFAFA]"
-            >
-              Linux Unlocked
-            </Link>
+          <div className="md:col-span-3 space-y-3">
+            <Brand />
             <p className="text-sm text-[#A1A1AA] leading-relaxed max-w-sm">
-              Your computer. Your freedom. An unbiased, transparent educational atlas and interactive
-              sandbox for understanding operating systems, trying Linux safely in your browser, and
-              planning a backup-first switch.
+              Learn Linux in your browser. Your lessons, bookmarks and preferences are saved on this device.
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <button
@@ -54,7 +59,7 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          <div className="md:col-span-2 space-y-2.5">
+          <div className="md:col-span-3 space-y-2.5">
             <h2 className="text-xs font-mono text-[#8F8F99]">Discover & Learn</h2>
             <ul className="space-y-2 text-sm text-[#A1A1AA]">
               <li>
@@ -128,8 +133,8 @@ export const Footer: React.FC = () => {
             Linux® is the registered trademark of Linus Torvalds in the U.S. and other countries.
             Distribution names and trademarks belong to their respective upstream projects.
           </p>
-          <p className="font-mono whitespace-nowrap">
-            Safe browser simulations · Zero host shell access
+          <p className="font-mono">
+            {online ? 'Simulated desktop and terminal' : 'Offline · Using the saved site'}
           </p>
         </div>
       </div>

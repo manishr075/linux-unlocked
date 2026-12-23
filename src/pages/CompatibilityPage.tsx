@@ -43,7 +43,7 @@ function StatusIndicator({ status }: { status: CompatibilityStatus }) {
       );
     case 'Reported compatible':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#60A5FA]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-kernel-light">
           <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Reported compatible</span>
         </span>
@@ -57,7 +57,7 @@ function StatusIndicator({ status }: { status: CompatibilityStatus }) {
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#A1A1AA]">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-userspace">
           <HelpCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Unknown / insufficient evidence</span>
         </span>
@@ -131,17 +131,13 @@ export const CompatibilityPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
       {/* Header */}
-      <header className="space-y-4 border-b border-[#27272A] pb-8">
-        <p className="text-xs font-mono uppercase tracking-wider text-[#60A5FA]">
-          Evidence-Based Hardware & Software Matrix · 10 Categories
+      <header className="space-y-4 border-b border-subtle pb-8">
+        <p className="text-xs font-mono uppercase tracking-wider text-kernel-light">
+          {COMPATIBILITY_CATEGORIES.length} categories
         </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA]">
-          Hardware & Software Compatibility
-        </h1>
-        <p className="text-sm sm:text-base text-[#A1A1AA] max-w-3xl leading-relaxed">
-          Honest compatibility matters more than hype. Every entry below distinguishes verified upstream
-          driver support from community reports, known blockers, and hardware where you should confirm
-          your exact PCI or USB device ID first.
+        <h1 className="text-3xl sm:text-4xl font-semibold">Compatibility guide</h1>
+        <p className="text-base text-slate-300 max-w-3xl leading-relaxed">
+          Check Linux support for your apps and devices. Filter by evidence level or look up the hardware IDs on your computer.
         </p>
 
         {/* Explicit Status Filter Bar (Icon + Color + Text — WCAG compliant) */}
@@ -156,12 +152,12 @@ export const CompatibilityPage: React.FC = () => {
             aria-pressed={selectedStatus === 'All'}
             className={`text-left p-3 rounded-lg border transition-colors ${
               selectedStatus === 'All'
-                ? 'bg-[#18181B] border-[#3B82F6] text-[#FAFAFA]'
-                : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:border-[#3F3F46]'
+                ? 'bg-elevated border-kernel text-[#FAFAFA]'
+                : 'bg-surface border-subtle text-userspace hover:border-active'
             }`}
           >
             <div className="text-xs font-medium text-[#FAFAFA]">All Statuses</div>
-            <div className="text-[11px] font-mono text-[#8F8F99] mt-0.5">
+            <div className="text-[11px] font-mono text-muted mt-0.5">
               {COMPATIBILITY_ENTRIES.length} entries
             </div>
           </button>
@@ -176,12 +172,12 @@ export const CompatibilityPage: React.FC = () => {
                 aria-pressed={active}
                 className={`text-left p-3 rounded-lg border transition-colors ${
                   active
-                    ? 'bg-[#18181B] border-[#3B82F6]'
-                    : 'bg-[#101012] border-[#27272A] hover:border-[#3F3F46]'
+                    ? 'bg-elevated border-kernel'
+                    : 'bg-surface border-subtle hover:border-active'
                 }`}
               >
                 <StatusIndicator status={status} />
-                <div className="text-[11px] font-mono text-[#8F8F99] mt-1">
+                <div className="text-[11px] font-mono text-muted mt-1">
                   {statusCounts[status]} documented
                 </div>
               </button>
@@ -248,7 +244,7 @@ export const CompatibilityPage: React.FC = () => {
               rows={8}
               spellCheck={false}
               placeholder="Example: 03:00.0 VGA compatible controller [0300]: AMD Radeon RX 7800 XT [1002:747e]&#10;  Kernel driver in use: amdgpu"
-              className="w-full rounded-lg bg-[#09090B] border border-[#27272A] p-3 font-mono text-xs text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-[#3B82F6] leading-relaxed"
+              className="w-full rounded-lg bg-[#09090B] border border-[#27272A] p-3 font-mono text-xs text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-kernel leading-relaxed"
             />
           </div>
 
@@ -362,7 +358,7 @@ export const CompatibilityPage: React.FC = () => {
       </section>
 
       {/* Category Tabs & Search */}
-      <section className="space-y-5">
+      <section id="compatibility-results" className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="relative w-full md:max-w-md">
             <Search className="w-4 h-4 text-[#8F8F99] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -372,7 +368,7 @@ export const CompatibilityPage: React.FC = () => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search hardware, GPUs, Wi-Fi chipsets, Adobe, Proton..."
               aria-label="Search compatibility entries"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-[#3B82F6]"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#101012] border border-[#27272A] text-[#FAFAFA] placeholder-[#8F8F99] focus:outline-none focus:border-kernel"
             />
           </div>
           <div className="text-xs font-mono text-[#A1A1AA]">
@@ -391,7 +387,7 @@ export const CompatibilityPage: React.FC = () => {
             onClick={() => handleCategoryChange('All')}
             className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
               selectedCategory === 'All'
-                ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                ? 'bg-kernel border-kernel text-white'
                 : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
             }`}
           >
@@ -407,7 +403,7 @@ export const CompatibilityPage: React.FC = () => {
                 onClick={() => handleCategoryChange(cat)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
                   active
-                    ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                    ? 'bg-kernel border-kernel text-white'
                     : 'bg-[#101012] border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
@@ -567,7 +563,7 @@ export const CompatibilityPage: React.FC = () => {
             </Link>
             <Link
               to="/migration"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-white font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-kernel hover:bg-[#2563EB] text-white font-medium transition-colors"
             >
               Continue to Migration Planner
               <ArrowRight className="w-3.5 h-3.5" />

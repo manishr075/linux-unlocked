@@ -2,7 +2,7 @@ import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppStore } from '../store/AppStoreContext';
 import { HomeUserView } from '../components/HomeUserView';
-import { HomeDevView } from '../components/HomeDevView';
+const HomeDevView = React.lazy(() => import('../components/HomeDevView').then(m => ({ default: m.HomeDevView })));
 
 export const HomePage: React.FC = () => {
   const { state } = useAppStore();
@@ -10,10 +10,7 @@ export const HomePage: React.FC = () => {
   const initialComponent = searchParams.get('component');
   const initialDriverPreset = searchParams.get('driver');
 
-  const effectiveMode =
-    initialDriverPreset || state.siteMode === 'dev' ? 'dev' : 'user';
-
-  if (effectiveMode === 'dev') {
+  if (state.siteMode === 'dev') {
     return (
       <HomeDevView
         initialComponent={initialComponent}
@@ -25,7 +22,7 @@ export const HomePage: React.FC = () => {
   return (
     <HomeUserView
       initialComponent={initialComponent}
-      initialDriverPreset={initialDriverPreset}
+      initialDriverPreset={null}
     />
   );
 };

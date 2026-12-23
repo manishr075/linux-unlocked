@@ -1,5 +1,5 @@
-import React from 'react';
-import { CheckCircle2, RefreshCw, X } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { RefreshCw, X } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
 export const PwaStatusBanner: React.FC = () => {
@@ -9,44 +9,29 @@ export const PwaStatusBanner: React.FC = () => {
     updateServiceWorker,
   } = useRegisterSW();
 
-  if (!needRefresh && !offlineReady) return null;
+  useEffect(() => {
+    if (!offlineReady || needRefresh) return;
+    const timer = window.setTimeout(() => setOfflineReady(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [offlineReady, needRefresh, setOfflineReady]);
+
+  if (!needRefresh) {
+    return offlineReady ? <span className="sr-only" role="status">Ready for offline study.</span> : null;
+  }
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="no-print fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 max-w-xs rounded-lg border border-[#3F3F46] bg-[#101012]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl text-xs text-[#FAFAFA] flex items-center gap-2.5"
-    >
-      {needRefresh ? (
-        <>
-          <RefreshCw className="w-4 h-4 text-[#60A5FA] shrink-0" aria-hidden="true" />
-          <span className="flex-1">Update cached for Linux Unlocked.</span>
-          <button
-            type="button"
-            onClick={() => void updateServiceWorker(true)}
-            className="px-2.5 py-1 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white font-medium whitespace-nowrap"
-          >
-            Reload
-          </button>
-        </>
-      ) : (
-        <>
-          <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0" aria-hidden="true" />
-          <span className="flex-1 text-[#A1A1AA]">Ready for offline study.</span>
-        </>
-      )}
-      <button
-        type="button"
-        onClick={() => {
-          setOfflineReady(false);
-          setNeedRefresh(false);
-        }}
-        aria-label="Dismiss offline status notice"
-        className="p-1 rounded text-[#8F8F99] hover:text-[#FAFAFA]"
-      >
-        <X className="w-3.5 h-3.5" />
+    <div role="status"
+      className="no-print fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 max-w-[min(20rem,100%-1.5rem)] rounded-lg border border-active bg-surface shadow-xl px-3.5 py-2.5 text-xs text-white flex items-center gap-2.5">
+      <RefreshCw className="w-4 h-4 text-kernel-light shrink-0" />
+      <span className="flex-1">An update is ready.</span>
+      <button type="button" onClick={() => void updateServiceWorker(true)}
+        className="px-3 py-2 rounded-md bg-kernel text-white font-medium">
+        Reload
+      </button>
+      <button type="button" onClick={() => setNeedRefresh(false)}
+        aria-label="Dismiss update notice" className="p-2 rounded text-muted hover:text-white">
+        <X size={16} />
       </button>
     </div>
   );
 };
-

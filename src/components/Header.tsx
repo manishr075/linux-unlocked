@@ -1,202 +1,149 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { m } from 'motion/react';
-import { Code2, Menu, Search, User, X } from 'lucide-react';
+import {
+  ArrowRightLeft, BookOpen, Boxes, ChevronDown, Code2, Compass, Cpu, FileText,
+  GraduationCap, Home, Info, Menu, Monitor, Route, Search, Sparkles, Terminal, User, X,
+} from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 
-const PRIMARY_GOALS = [
-  { label: 'Discover', devLabel: '01 Kernel', to: '/discover', matchPrefixes: ['/discover'] },
-  { label: 'Experience', devLabel: '02 Sandbox', to: '/experience', matchPrefixes: ['/experience', '/terminal'] },
-  { label: 'Learn', devLabel: '03 Atlas', to: '/learn', matchPrefixes: ['/learn'] },
-  { label: 'Choose', devLabel: '04 Hardware', to: '/distributions', matchPrefixes: ['/distributions', '/compatibility'] },
-  { label: 'Switch', devLabel: '05 Migrate', to: '/migration', matchPrefixes: ['/migration'] },
+const PRIMARY = [
+  { label: 'Home', to: '/', icon: Home },
+  { label: 'Lessons', to: '/discover', icon: GraduationCap },
+  { label: 'Terminal', to: '/terminal', icon: Terminal },
+  { label: 'Desktop', to: '/experience', icon: Monitor },
 ];
 
-const ALL_MOBILE_LINKS = [
-  { label: 'Home', to: '/' },
-  { label: 'Discover Linux', to: '/discover' },
-  { label: 'Desktop Simulator', to: '/experience' },
-  { label: 'Terminal Playground', to: '/terminal' },
-  { label: 'Linux Atlas', to: '/learn' },
-  { label: 'Distribution Explorer', to: '/distributions' },
-  { label: 'Compatibility Guide', to: '/compatibility' },
-  { label: 'Migration Planner', to: '/migration' },
-  { label: 'Source Registry', to: '/sources' },
-  { label: 'About & Local Data', to: '/about' },
+const EXPLORE = [
+  { label: 'Linux Atlas', to: '/learn', icon: BookOpen },
+  { label: 'Distro explorer', to: '/distributions', icon: Compass },
+  { label: 'App alternatives', to: '/#apps', icon: ArrowRightLeft },
+  { label: 'Hardware lab', to: '/#hardware', icon: Cpu },
+  { label: 'Compatibility', to: '/compatibility', icon: Boxes },
+  { label: 'Migration planner', to: '/migration', icon: Route },
+  { label: 'Sources', to: '/sources', icon: FileText },
+  { label: 'About & local data', to: '/about', icon: Info },
 ];
 
-export const Header: React.FC = () => {
-  const { state, setSiteMode, setSearchOpen } = useAppStore();
-  const isDev = state.siteMode === 'dev';
-  const [openPath, setOpenPath] = useState<string | null>(null);
-  const location = useLocation();
-  const mobileOpen = openPath === location.pathname;
+export function Brand() {
+  return (
+    <Link to="/" className="brand">
+      <img src={import.meta.env.BASE_URL + 'penguin.webp'} width="36" height="36" alt="" />
+      Linux Unlocked
+    </Link>
+  );
+}
 
-  const prefetchSearch = () => {
-    void import('../engines/search');
+function ModeSwitch() {
+  const { state, setSiteMode } = useAppStore();
+  return (
+    <div role="group" aria-label="Interface mode" data-testid="site-mode-switcher" className="mode-switch">
+      <button type="button" onClick={() => setSiteMode('user')} aria-pressed={state.siteMode === 'user'}
+        title="Beginner lessons and interactive tools (Alt+M)">
+        <User size={15} /> User
+      </button>
+      <button type="button" onClick={() => setSiteMode('dev')} aria-pressed={state.siteMode === 'dev'}
+        title="Technical lessons and hardware workbench (Alt+M)">
+        <Code2 size={16} /> Dev
+      </button>
+    </div>
+  );
+}
+
+export function Header() {
+  const { state, setSearchOpen, setMentorOpen, setSiteMode, searchOpen, mentorOpen } = useAppStore();
+  const { pathname, key } = useLocation();
+  const [menu, setMenu] = useState<'mobile' | 'explore' | null>(null);
+  const root = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const outside = (e: Event) => {
+      if (!root.current?.contains(e.target as Node)) close();
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        close();
+        opener.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', escape);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    window.addEventListener('resize', close);
+    return () => {
+      document.removeEventListener('keydown', escape);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      window.removeEventListener('resize', close);
+    };
+  }, [menu]);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setMenu(null));
+    return () => cancelAnimationFrame(raf);
+  }, [key, mentorOpen, searchOpen]);
+
+  const toggleMenu = (event: React.MouseEvent<HTMLButtonElement>, name: 'mobile' | 'explore') => {
+    opener.current = event.currentTarget;
+    setMenu(menu === name ? null : name);
   };
 
-  return (
-    <header className="sticky top-0 z-40 bg-[#09090B]/92 backdrop-blur-md border-b border-[#27272A]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
-        {/* Brand Wordmark */}
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-[#FAFAFA] font-display font-semibold text-sm sm:text-base tracking-tight whitespace-nowrap shrink-0 hover:text-white transition-colors"
-        >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0 transition-transform duration-200 group-hover:scale-105"
-          >
-            <rect x="2" y="2" width="20" height="20" rx="4" stroke={isDev ? '#60A5FA' : '#3B82F6'} strokeWidth="1.75" />
-            <path d="M7 9L11 12L7 15" stroke="#FAFAFA" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="12.5" y1="15" x2="17" y2="15" stroke={isDev ? '#10B981' : '#60A5FA'} strokeWidth="1.75" strokeLinecap="round" />
-          </svg>
-          <span>Linux Unlocked</span>
-          {isDev && (
-            <span className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#18181B] border border-[#3F3F46] text-[#60A5FA]">
-              DEV
-            </span>
-          )}
+  const links = (mobile: boolean) => (
+    <div className="menu-links">
+      {(mobile ? [...PRIMARY, ...EXPLORE] : EXPLORE).map(({ label, to, icon: Icon }) => (
+        <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}
+          onClick={() => {
+            if (to === '/#apps' && state.siteMode === 'dev') setSiteMode('user');
+            setMenu(null);
+          }}>
+          <Icon size={17} /> {label}
         </Link>
+      ))}
+    </div>
+  );
 
-        {/* Zone 2: 5 Primary Goal Navigation Links */}
-        <nav
-          aria-label="Primary navigation"
-          className={`hidden md:flex items-center gap-3.5 lg:gap-6 ${isDev ? 'font-mono text-xs' : 'text-sm font-medium'}`}
-        >
-          {PRIMARY_GOALS.map((item) => {
-            const isActive = item.matchPrefixes.some((p) => location.pathname.startsWith(p));
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={`relative py-4 transition-colors whitespace-nowrap shrink-0 ${
-                  isActive ? 'text-[#FAFAFA]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
-                }`}
-              >
-                {isDev ? item.devLabel : item.label}
-                {isActive && (
-                  <m.span
-                    layoutId="header-nav-indicator"
-                    transition={{ type: 'spring', stiffness: 450, damping: 36 }}
-                    aria-hidden="true"
-                    className={`absolute bottom-0 left-0 right-0 h-px ${isDev ? 'bg-[#60A5FA]' : 'bg-[#FAFAFA]'}`}
-                  />
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        {/* Zone 3: Mode Switch (User | Dev) + Search + Mobile Drawer */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div
-            role="group"
-            aria-label="Interface mode switcher"
-            data-testid="site-mode-switcher"
-            className="inline-flex items-center p-0.5 rounded-lg bg-[#101012] border border-[#27272A] text-[11px] font-medium"
-          >
-            <button
-              type="button"
-              onClick={() => setSiteMode('user')}
-              aria-pressed={!isDev}
-              title="User Mode — Calm plain-English PC switcher guide"
-              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
-                !isDev ? 'text-[#09090B] font-semibold' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
-              }`}
-            >
-              {!isDev && (
-                <m.span
-                  layoutId="header-mode-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-md bg-[#FAFAFA]"
-                />
-              )}
-              <User className="w-3 h-3 relative z-10" />
-              <span className="relative z-10">User</span>
+  return (
+    <header className="site-header" ref={root}>
+      <div className="site-width header-row">
+        <Brand />
+        <nav className="desktop-links" aria-label="Primary navigation">
+          {PRIMARY.map(({ to, label }) => <NavLink key={to} to={to}>{label}</NavLink>)}
+          <div className="relative flex">
+            <button type="button" onClick={e => toggleMenu(e, 'explore')} aria-expanded={menu === 'explore'}
+              className={EXPLORE.some(item => item.to === pathname) ? 'active' : ''}>
+              Explore <ChevronDown size={15} />
             </button>
-            <button
-              type="button"
-              onClick={() => setSiteMode('dev')}
-              aria-pressed={isDev}
-              title="Dev Mode — Kernel telemetry, GLSL shaders, Cannon.js physics & GSAP scrollytelling (Alt+M)"
-              className={`relative inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-mono transition-colors whitespace-nowrap ${
-                isDev ? 'text-white font-semibold' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
-              }`}
-            >
-              {isDev && (
-                <m.span
-                  layoutId="header-mode-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-md bg-[#3B82F6]"
-                />
-              )}
-              <Code2 className="w-3 h-3 relative z-10" />
-              <span className="relative z-10">Dev</span>
-            </button>
+            {menu === 'explore' && <div className="explore-menu">{links(false)}</div>}
           </div>
-
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            onMouseEnter={prefetchSearch}
-            onFocus={prefetchSearch}
-            aria-label="Open global search (Ctrl+K)"
-            className="inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 text-xs font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] rounded-lg transition-colors whitespace-nowrap shrink-0"
-          >
-            <Search className="w-3.5 h-3.5 text-[#60A5FA]" />
-            <span className="hidden lg:inline">Search</span>
-            <kbd className="hidden xl:inline-block ml-1 text-[10px] font-mono text-[#A1A1AA] px-1.5 py-0.5 rounded bg-[#09090B] border border-[#27272A]">
-              ⌘K
-            </kbd>
+        </nav>
+        <div className="header-actions">
+          <button type="button" className="search-trigger" aria-keyshortcuts="Control+K Meta+K"
+            onClick={() => setSearchOpen(true)} onFocus={() => void import('../engines/search')}>
+            <Search size={17} /><span className="sr-only min-[1161px]:not-sr-only">Search</span>{' '}<kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
           </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              setOpenPath((prev) => (prev === location.pathname ? null : location.pathname))
-            }
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#27272A] bg-[#101012] text-[#FAFAFA] hover:bg-[#18181B]"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <div className="hidden sm:block"><ModeSwitch /></div>
+          <button type="button" className="mentor-trigger" onClick={() => setMentorOpen(true)}
+            title="Ask Linux Mentor" aria-label="Open Linux Mentor chat">
+            <Sparkles size={18} />
+          </button>
+          <button type="button" className="mobile-trigger" onClick={e => toggleMenu(e, 'mobile')}
+            aria-label={menu === 'mobile' ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menu === 'mobile'}>
+            {menu === 'mobile' ? <X /> : <Menu />}
           </button>
         </div>
       </div>
-
-      {/* Responsive Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#27272A] bg-[#101012] px-4 py-4"
-        >
-          <div className="grid grid-cols-2 gap-2">
-            {ALL_MOBILE_LINKS.map((item) => {
-              const active = location.pathname === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setOpenPath(null)}
-                  className={`px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    active
-                      ? 'bg-[#3B82F6] text-white'
-                      : 'bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA]'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+      {menu === 'mobile' && (
+        <nav aria-label="Mobile navigation" className="mobile-menu">
+          <div className="sm:hidden flex items-center justify-between pb-3">
+            <span className="text-sm text-slate-300">Interface mode</span><ModeSwitch />
           </div>
+          {links(true)}
         </nav>
       )}
     </header>
   );
-};
+}

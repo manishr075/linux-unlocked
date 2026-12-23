@@ -36,7 +36,7 @@ export const DiscoverPage: React.FC = () => {
   const depth = state.preferredDepth;
   const depthContent = mod.depths[depth];
   const isCompleted = state.completedDiscoverIds.includes(mod.id);
-  const completedCount = state.completedDiscoverIds.length;
+  const completedCount = DISCOVER_MODULES.filter(item => state.completedDiscoverIds.includes(item.id)).length;
   const progressPercent = Math.round((completedCount / DISCOVER_MODULES.length) * 100);
 
   useEffect(() => {
@@ -50,46 +50,56 @@ export const DiscoverPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="site-width reader-page">
       {/* Page Header & Overall Progress */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#27272A]">
-        <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-mono text-[#8F8F99]">
-            Discover Linux · 12 Structured Modules
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-subtle">
+        <div className="page-intro">
+          <img src={import.meta.env.BASE_URL + 'book.webp'} alt="" />
+          <div>
+            <h1>Linux basics</h1>
+            <p>Choose a lesson and adjust the level of detail as you go.</p>
           </div>
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#FAFAFA]">
-            Discover how Linux & operating systems actually work
-          </h1>
-          <p className="text-sm text-[#A1A1AA]">
-            Switch between Beginner, Practical, and Technical explanation depths at any time — every
-            module rewrites its body explanation and code examples to match your current level.
-          </p>
         </div>
 
-        <div className="w-full lg:w-72 rounded-lg border border-[#27272A] bg-[#101012] p-4 space-y-2">
+        <div className="w-full lg:w-72 rounded-lg border border-subtle bg-surface p-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-mono">
-            <span className="text-[#A1A1AA]">Course Progress</span>
+            <span className="text-userspace">Lessons complete</span>
             <span className="text-[#FAFAFA] tabular-nums">
               {completedCount} / {DISCOVER_MODULES.length} ({progressPercent}%)
             </span>
           </div>
-          <div className="h-2 rounded-full bg-[#09090B] overflow-hidden">
+          <div role="progressbar" aria-label="Lessons complete" aria-valuenow={progressPercent}
+            className="h-2 rounded-full bg-canvas overflow-hidden">
             <div
-              className="h-full bg-[#3B82F6] transition-all duration-300"
+              className="h-full bg-kernel transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
+          {completedCount === DISCOVER_MODULES.length && (
+            <Link className="inline-link" to="/terminal">All done! Try a terminal challenge <ArrowRight size={16} /></Link>
+          )}
         </div>
       </div>
 
       {/* Main Layout: 12-Module Index + Active Module Reader */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
         {/* Sidebar Module Index */}
-        <aside className="lg:col-span-4 rounded-lg border border-[#27272A] bg-[#101012] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#27272A] bg-[#0C0C0F] text-xs font-mono text-[#8F8F99]">
-            Curriculum Index (12 Modules)
+        <label className="lg:hidden block text-sm font-medium text-slate-300">
+          Jump to a lesson
+          <select value={mod.id} onChange={e => selectModule(e.target.value)}
+            className="mt-2 w-full rounded-xl border border-subtle bg-surface px-3 py-3 text-base text-white">
+            {DISCOVER_MODULES.map(item => (
+              <option key={item.id} value={item.id}>
+                {item.number}. {item.title}{state.completedDiscoverIds.includes(item.id) ? ' ✓' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <aside className="hidden lg:block lg:sticky lg:top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto lg:col-span-4 rounded-xl border border-subtle bg-surface">
+          <div className="px-4 py-3 border-b border-subtle bg-[#0C0C0F] text-xs font-mono text-muted">
+            Lessons ({DISCOVER_MODULES.length})
           </div>
-          <nav aria-label="Discover Linux modules" className="divide-y divide-[#27272A]">
+          <nav aria-label="Discover Linux modules" className="divide-y divide-subtle">
             {DISCOVER_MODULES.map((item) => {
               const active = item.id === mod.id;
               const done = state.completedDiscoverIds.includes(item.id);
@@ -98,21 +108,22 @@ export const DiscoverPage: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => selectModule(item.id)}
+                  aria-current={active ? 'step' : undefined}
                   className={`w-full text-left px-4 py-3 flex items-center justify-between gap-3 transition-colors ${
-                    active ? 'bg-[#18181B]' : 'hover:bg-[#18181B]/50'
+                    active ? 'bg-[#2c294d]' : 'hover:bg-elevated/50'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`font-mono text-xs tabular-nums shrink-0 ${
-                        active ? 'text-[#60A5FA]' : 'text-[#8F8F99]'
+                        active ? 'text-kernel-light' : 'text-muted'
                       }`}
                     >
                       {String(item.number).padStart(2, '0')}
                     </span>
                     <span
                       className={`text-sm truncate ${
-                        active ? 'font-semibold text-[#FAFAFA]' : 'text-[#A1A1AA]'
+                        active ? 'font-semibold text-[#FAFAFA]' : 'text-userspace'
                       }`}
                     >
                       {item.title}
@@ -124,7 +135,7 @@ export const DiscoverPage: React.FC = () => {
                       aria-label="Completed"
                     />
                   ) : (
-                    <Circle className="w-4 h-4 text-[#3F3F46] shrink-0" aria-hidden="true" />
+                    <Circle className="w-4 h-4 text-active shrink-0" aria-hidden="true" />
                   )}
                 </button>
               );
@@ -133,21 +144,21 @@ export const DiscoverPage: React.FC = () => {
         </aside>
 
         {/* Active Module Content */}
-        <article className="lg:col-span-8 space-y-8">
-          <SpotlightCard className="rounded-lg border border-[#27272A] bg-[#101012] p-6 sm:p-8 space-y-6">
+        <article className="lg:col-span-8 min-w-0 space-y-8">
+          <SpotlightCard className="rounded-lg border border-subtle bg-surface p-4 sm:p-8 space-y-6">
             {/* Module Top Metadata + Depth Switcher */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#27272A]">
-              <div className="text-xs font-mono text-[#8F8F99]">
-                Module {String(mod.number).padStart(2, '0')} of 12 · {mod.readMinutes} min read
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-subtle">
+              <div className="text-xs font-mono text-muted">
+                Lesson {mod.number} of {DISCOVER_MODULES.length} · {mod.readMinutes} min read
               </div>
               <DepthSwitcher value={depth} onChange={setPreferredDepth} />
             </div>
 
             <div className="space-y-3">
-              <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#FAFAFA]">
+              <h2 aria-live="polite" className="font-display font-bold text-2xl sm:text-3xl text-[#FAFAFA]">
                 {mod.title}
               </h2>
-              <p className="text-base text-[#A1A1AA] leading-relaxed">{mod.intro}</p>
+              <p className="text-base text-userspace leading-relaxed">{mod.intro}</p>
             </div>
 
             {/* Depth-Specific Explanation Body */}
@@ -160,16 +171,16 @@ export const DiscoverPage: React.FC = () => {
               data-testid="discover-depth-body"
               data-depth={depth}
             >
-              <div className="text-xs font-mono text-[#60A5FA]">
+              <div className="text-xs font-mono text-kernel-light">
                 {depth === 'beginner'
-                  ? 'Beginner Explanation — Plain-Language Foundation'
+                  ? 'The basics'
                   : depth === 'practical'
-                    ? 'Practical Explanation — Day-to-Day Workflows'
-                    : 'Technical Explanation — Systems & Kernel Internals'}
+                    ? 'In practice'
+                    : 'Under the hood'}
               </div>
               <p className="text-sm font-medium text-[#FAFAFA]">{depthContent.summary}</p>
               {depthContent.paragraphs.map((p, idx) => (
-                <p key={idx} className="text-sm sm:text-[15px] text-[#A1A1AA] leading-[1.7]">
+                <p key={idx} className="text-sm sm:text-base text-userspace leading-[1.7]">
                   {p}
                 </p>
               ))}
@@ -177,25 +188,25 @@ export const DiscoverPage: React.FC = () => {
 
             {/* Depth-Specific Code Example */}
             {depthContent.codeExample && (
-              <div className="rounded-lg border border-[#27272A] bg-[#09090B] overflow-hidden">
-                <div className="px-4 py-2.5 border-b border-[#27272A] flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
+              <div className="rounded-lg border border-subtle bg-canvas overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-subtle flex items-center justify-between text-xs font-mono text-userspace">
                   <span>{depthContent.codeExample.title}</span>
-                  <span className="text-[#8F8F99]">{depthContent.codeExample.language}</span>
+                  <span className="text-muted">{depthContent.codeExample.language}</span>
                 </div>
-                <pre className="p-4 text-xs font-mono text-[#60A5FA] overflow-x-auto leading-relaxed">
+                <pre className="p-4 text-xs font-mono text-kernel-light overflow-x-auto leading-relaxed">
                   {depthContent.codeExample.snippet}
                 </pre>
-                <div className="px-4 py-2.5 border-t border-[#27272A] bg-[#0C0C0F] text-xs text-[#A1A1AA]">
+                <div className="px-4 py-2.5 border-t border-subtle bg-[#0C0C0F] text-xs text-userspace">
                   {depthContent.codeExample.caption}
                 </div>
               </div>
             )}
 
             {/* Mental-Model Analogy */}
-            <div className="rounded-lg border border-[#27272A] bg-[#18181B] p-5 space-y-2">
+            <div className="rounded-lg border border-subtle bg-elevated p-5 space-y-2">
               <div className="flex items-center gap-2 text-xs font-mono text-[#A78BFA]">
                 <Lightbulb className="w-4 h-4" />
-                <span>Mental Model Analogy — {mod.analogy.title}</span>
+                <span>{mod.analogy.title}</span>
               </div>
               <p className="text-sm text-[#FAFAFA] leading-relaxed">{mod.analogy.explanation}</p>
             </div>
@@ -208,18 +219,18 @@ export const DiscoverPage: React.FC = () => {
               <h3 className="text-sm font-semibold text-[#FAFAFA]">
                 Real-World Example: {mod.realWorldExample.title}
               </h3>
-              <p className="text-sm text-[#A1A1AA] leading-relaxed">{mod.realWorldExample.detail}</p>
+              <p className="text-sm text-userspace leading-relaxed">{mod.realWorldExample.detail}</p>
             </div>
 
             {/* Key Concepts & Common Misconceptions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#27272A]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-subtle">
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold text-[#FAFAFA]">Key Concepts</h3>
                 <dl className="space-y-2.5 text-xs">
                   {mod.keyConcepts.map((kc) => (
-                    <div key={kc.term} className="p-3 rounded-lg bg-[#09090B] border border-[#27272A]">
-                      <dt className="font-mono font-medium text-[#60A5FA]">{kc.term}</dt>
-                      <dd className="text-[#A1A1AA] mt-1 leading-relaxed">{kc.definition}</dd>
+                    <div key={kc.term} className="p-3 rounded-lg bg-canvas border border-subtle">
+                      <dt className="font-mono font-medium text-kernel-light">{kc.term}</dt>
+                      <dd className="text-userspace mt-1 leading-relaxed">{kc.definition}</dd>
                     </div>
                   ))}
                 </dl>
@@ -228,9 +239,9 @@ export const DiscoverPage: React.FC = () => {
                 <h3 className="text-sm font-semibold text-[#FAFAFA]">Common Misconceptions</h3>
                 <div className="space-y-2.5 text-xs">
                   {mod.misconceptions.map((mc) => (
-                    <div key={mc.myth} className="p-3 rounded-lg bg-[#09090B] border border-[#27272A] space-y-1.5">
+                    <div key={mc.myth} className="p-3 rounded-lg bg-canvas border border-subtle space-y-1.5">
                       <div className="text-[#F59E0B] font-medium">Myth: {mc.myth}</div>
-                      <div className="text-[#A1A1AA] leading-relaxed">Reality: {mc.reality}</div>
+                      <div className="text-userspace leading-relaxed">Reality: {mc.reality}</div>
                     </div>
                   ))}
                 </div>
@@ -238,18 +249,18 @@ export const DiscoverPage: React.FC = () => {
             </div>
 
             {/* Quick AI Summary & Ask Mentor */}
-            <div className="pt-4 border-t border-[#27272A] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="pt-4 border-t border-subtle flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <QuickAiExplainButton
                 topic={`${mod.title} — ${depthContent.summary}`}
                 depth={depth}
-                label="Instant 3-Sentence Recap"
+                label="Summarise this lesson"
               />
               <button
                 type="button"
                 onClick={() =>
                   askMentor(`I am reading Discover Module "${mod.title}" at ${depth} depth. Give me a follow-up mental check question and deeper insight.`)
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA] hover:border-[#60A5FA] transition-colors whitespace-nowrap self-start"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-active text-userspace hover:text-[#FAFAFA] hover:border-kernel-light transition-colors whitespace-nowrap self-start"
               >
                 <Terminal className="w-3.5 h-3.5" />
                 Discuss with Mentor
@@ -257,9 +268,9 @@ export const DiscoverPage: React.FC = () => {
             </div>
 
             {/* Upstream Sources & Related Topics */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#27272A] text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-subtle text-xs">
               <div className="space-y-2">
-                <h3 className="font-mono text-[#8F8F99]">Upstream Sources</h3>
+                <h3 className="font-mono text-muted">Upstream Sources</h3>
                 <ul className="space-y-1.5">
                   {mod.sourceIds.map((sid) => {
                     const src = SOURCE_BY_ID[sid];
@@ -270,7 +281,7 @@ export const DiscoverPage: React.FC = () => {
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[#60A5FA] hover:underline"
+                          className="inline-flex items-center gap-1.5 text-kernel-light hover:underline"
                         >
                           <span>{src.name}</span>
                           <ExternalLink className="w-3 h-3" />
@@ -282,7 +293,7 @@ export const DiscoverPage: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <h3 className="font-mono text-[#8F8F99]">Related Modules</h3>
+                <h3 className="font-mono text-muted">Related Modules</h3>
                 <div className="flex flex-wrap gap-2">
                   {mod.relatedIds.map((rid) => {
                     const rel = DISCOVER_MODULES.find((m) => m.id === rid);
@@ -292,7 +303,7 @@ export const DiscoverPage: React.FC = () => {
                         key={rid}
                         type="button"
                         onClick={() => selectModule(rel.id)}
-                        className="px-2.5 py-1 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#FAFAFA] transition-colors"
+                        className="px-2.5 py-1 rounded-md bg-elevated hover:bg-subtle border border-subtle text-[#FAFAFA] transition-colors"
                       >
                         {String(rel.number).padStart(2, '0')}. {rel.title}
                       </button>
@@ -303,14 +314,15 @@ export const DiscoverPage: React.FC = () => {
             </div>
 
             {/* Completion Toggle & Prev/Next Navigation */}
-            <div className="pt-6 border-t border-[#27272A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="pt-6 border-t border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <button
                 type="button"
+                aria-pressed={isCompleted}
                 onClick={() => toggleDiscoverComplete(mod.id)}
                 className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
                   isCompleted
                     ? 'bg-[#10B981]/15 border border-[#10B981]/50 text-[#10B981]'
-                    : 'bg-[#3B82F6] hover:bg-[#2563EB] text-white'
+                    : 'bg-kernel hover:bg-[#2563EB] text-white'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -322,7 +334,7 @@ export const DiscoverPage: React.FC = () => {
                   type="button"
                   disabled={activeIndex === 0}
                   onClick={() => selectModule(DISCOVER_MODULES[activeIndex - 1].id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] disabled:opacity-40 border border-[#27272A] text-xs font-medium text-[#FAFAFA]"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle disabled:opacity-40 border border-subtle text-xs font-medium text-[#FAFAFA]"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Previous
@@ -331,15 +343,15 @@ export const DiscoverPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => selectModule(DISCOVER_MODULES[activeIndex + 1].id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-xs font-medium text-[#FAFAFA]"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-elevated hover:bg-subtle border border-subtle text-xs font-medium text-[#FAFAFA]"
                   >
-                    Next Module
+                    Next lesson
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 ) : (
                   <Link
                     to="/experience"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-xs font-medium text-white"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-lg bg-kernel hover:bg-[#2563EB] text-xs font-medium text-white"
                   >
                     Next: Experience Desktop
                     <ArrowRight className="w-3.5 h-3.5" />

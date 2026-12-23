@@ -46,7 +46,7 @@ export function buildSearchCorpus(): SearchDocument[] {
         ...d.tags,
         ...d.desktopEnvironments,
       ].join(' '),
-      route: `/distributions?inspect=${d.id}`,
+      route: `/distributions?inspect=${d.id}#details`,
     });
   }
 
@@ -58,7 +58,7 @@ export function buildSearchCorpus(): SearchDocument[] {
       title: `${cmd} (${info.usage})`,
       subtitle: info.description,
       keywords: `${cmd} ${info.usage} ${info.description} shell terminal`,
-      route: `/terminal?run=${encodeURIComponent(cmd === 'cat' ? 'cat welcome.txt' : cmd)}`,
+      route: `/terminal?run=${encodeURIComponent(cmd === 'cat' ? 'cat welcome.txt' : 'help ' + cmd)}`,
     });
   }
 
@@ -69,7 +69,7 @@ export function buildSearchCorpus(): SearchDocument[] {
       title: c.name,
       subtitle: `${c.category} · ${c.status}`,
       keywords: `${c.name} ${c.category} ${c.status} ${c.notes}`,
-      route: `/compatibility?category=${encodeURIComponent(c.category)}`,
+      route: `/compatibility?category=${encodeURIComponent(c.category)}#compatibility-results`,
     });
   }
 
@@ -80,7 +80,7 @@ export function buildSearchCorpus(): SearchDocument[] {
       title: sw.name,
       subtitle: `${sw.linuxStatus} — ${sw.alternative}`,
       keywords: `${sw.name} ${sw.alternative} ${sw.honestNote} migration switch`,
-      route: '/migration',
+      route: '/migration?step=3',
     });
   }
 
@@ -91,7 +91,7 @@ export function buildSearchCorpus(): SearchDocument[] {
       title: b.title,
       subtitle: b.detail,
       keywords: `${b.title} ${b.detail} backup bitlocker recovery`,
-      route: '/migration',
+      route: '/migration?step=5',
     });
   }
 
@@ -102,7 +102,7 @@ export function buildSearchCorpus(): SearchDocument[] {
       title: opt.title,
       subtitle: `${opt.riskLevel} — ${opt.bestFor}`,
       keywords: `${opt.title} ${opt.bestFor} ${opt.pros.join(' ')} install dual boot live usb vm no usb no-usb partition fat32 format shrink grub2win internal`,
-      route: '/migration',
+      route: '/migration?step=6',
     });
   }
 
@@ -122,7 +122,14 @@ const FUSE = new Fuse(CORPUS, {
 
 export function searchAllDomains(query: string): Record<SearchDocument['domain'], SearchDocument[]> {
   const trimmed = query.trim();
-  const hits = trimmed ? FUSE.search(trimmed, { limit: 24 }).map((r) => r.item) : [];
+  const hits = trimmed ? FUSE.search(trimmed, { limit: 24 }).map(r => r.item) : [];
+  // A command name should always come before lessons that mention the command.
+  const exactCommand = CORPUS.find(item => item.id === 'cmd-' + trimmed.toLowerCase());
+  if (exactCommand) {
+    const index = hits.indexOf(exactCommand);
+    if (index !== -1) hits.splice(index, 1);
+    hits.unshift(exactCommand);
+  }
 
   const grouped: Record<SearchDocument['domain'], SearchDocument[]> = {
     'Discover Lessons': [],
@@ -133,8 +140,9 @@ export function searchAllDomains(query: string): Record<SearchDocument['domain']
     'Migration Resources': [],
   };
 
-  for (const item of hits) {
-    grouped[item.domain].push(item);
-  }
-  return grouped;
+  // Keep groups in relevance order, including empty domains for callers that index by name.
+  const rankedDomains = new Set(hits.map(item => item.domain));
+  for (const item of hits) grouped[item.domain].push(item);
+  const ranked = Object.fromEntries([...rankedDomains].map(key => [key, grouped[key]]));
+  return { ...ranked, ...grouped };
 }
