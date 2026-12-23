@@ -1,13 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Code2, Monitor, Search, ShieldCheck, Terminal } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Monitor, Search, ShieldCheck, Terminal } from 'lucide-react';
 import { LearningIntro } from './LearningIntro';
 import { DISTRIBUTIONS } from '../data/distributions';
 import { filterTranslatorEntries, type WindowsToLinuxEntry } from '../data/appTranslator';
 import { useAppStore } from '../store/AppStoreContext';
 import { DistroEmblem } from './SharedVisuals';
-
-const MotherboardViewer = lazy(() => import('./MotherboardViewer').then(m => ({ default: m.MotherboardViewer })));
 
 const QUICK_GOALS = [
   {
@@ -63,11 +61,6 @@ const DESKTOP_LOOKS = [
   },
 ] as const;
 
-interface HomeUserViewProps {
-  initialComponent: string | null;
-  initialDriverPreset: string | null;
-}
-
 function AppFinder() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<WindowsToLinuxEntry['category'] | 'All'>('All');
@@ -78,7 +71,7 @@ function AppFinder() {
 
   return (
     <section id="apps" aria-labelledby="apps-heading">
-      <div className="chapter-label">05 / App alternatives</div>
+      <div className="chapter-label">06 / App alternatives</div>
       <div className="section-heading">
         <div>
           <h2 id="apps-heading">Find your apps on Linux<span>.</span></h2>
@@ -140,7 +133,7 @@ function SwitchTools() {
     DESKTOP_LOOKS.find(item => item.id === state.desktopPrefs.layoutPreset) ?? DESKTOP_LOOKS[0]);
   return (
     <section aria-labelledby="switch-heading">
-      <div className="chapter-label">04 / Distributions & desktops</div>
+      <div className="chapter-label">05 / Distributions & desktops</div>
       <div className="section-heading">
         <h2 id="switch-heading">Make Linux your own<span>.</span></h2>
         <Link className="inline-link" to="/distributions">Compare distributions <ArrowRight size={16} /></Link>
@@ -185,45 +178,13 @@ function SwitchTools() {
   );
 }
 
-function HardwareLab(props: HomeUserViewProps) {
-  const { setSiteMode } = useAppStore();
-  const container = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(Boolean(props.initialComponent) || !('IntersectionObserver' in window));
-  useEffect(() => {
-    if (!container.current || visible) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) setVisible(true);
-    }, { rootMargin: '450px' });
-    observer.observe(container.current);
-    return () => observer.disconnect();
-  }, [visible]);
-
-  const loading = <div className="tool-panel min-h-[520px] text-slate-400" role="status">Loading hardware lab…</div>;
-  return (
-    <section id="hardware" ref={container} aria-labelledby="hardware-heading">
-      <div className="chapter-label">06 / Hardware lab</div>
-      <div className="section-heading">
-        <div>
-          <h2 id="hardware-heading">Inside your computer<span>.</span></h2>
-          <p className="tool-copy">Select a component to see what it does and how Linux uses it.</p>
-        </div>
-        <button className="inline-link" onClick={() => { setSiteMode('dev'); window.scrollTo({ top: 0, behavior: 'instant' }); }}>
-          <Code2 size={18} /> Open developer workbench <ArrowRight size={16} />
-        </button>
-      </div>
-      {visible ? <Suspense fallback={loading}><MotherboardViewer {...props} /></Suspense> : loading}
-    </section>
-  );
-}
-
-export function HomeUserView(props: HomeUserViewProps) {
+export function HomeUserView() {
   return (
     <div data-testid="home-user-view" className="learning-home">
       <LearningIntro />
       <div className="home-tools site-width">
         <SwitchTools />
         <AppFinder />
-        <HardwareLab {...props} />
         <section className="switch-plan">
           <div>
             <h2 className="tool-heading">Ready to switch?</h2>

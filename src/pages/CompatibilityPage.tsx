@@ -23,7 +23,7 @@ import {
 } from '../data/compatibility';
 import {
   decodeHardwareProbe,
-  mapDecodedItemTo3DRoute,
+  mapDecodedItemToGuide,
   SAMPLE_LSPCI_AMD_INTEL,
   SAMPLE_LSPCI_NVIDIA_REALTEK,
   type DecodedHardwareItem,
@@ -308,10 +308,11 @@ export const CompatibilityPage: React.FC = () => {
                       )}
                     </div>
                       <Link
-                        to={mapDecodedItemTo3DRoute(item)}
+                        to={mapDecodedItemToGuide(item)}
+                        onClick={() => { setSelectedStatus('All'); setQuery(''); }}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-elevated hover:bg-subtle border border-active text-[11px] font-mono text-kernel-light transition-colors"
                       >
-                        Inspect in 3D →
+                        What to test →
                       </Link>
                       <button
                         type="button"
@@ -438,7 +439,7 @@ export const CompatibilityPage: React.FC = () => {
                 key={entry.id}
                 className="rounded-lg border border-subtle bg-surface hover:border-active"
               >
-                <article className="p-5 h-full flex flex-col justify-between gap-4">
+                <article id={entry.id} className="p-5 h-full flex flex-col justify-between gap-4">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-subtle">
                       <span className="text-[11px] font-mono uppercase text-muted">

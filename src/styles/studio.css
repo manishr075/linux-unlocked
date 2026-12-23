@@ -135,7 +135,7 @@
   content:''; width:22px; height:11px;
   background: repeating-linear-gradient(-64deg, var(--signal) 0 1.5px, transparent 2px 5px);
 }
-.learning-home h2:is(#boot-heading,#practice-heading,#paths,#apps-heading,#switch-heading,#hardware-heading,.tool-heading) {
+.learning-home h2:is(#boot-heading,#practice-heading,#paths,#apps-heading,#switch-heading,#fit-heading,.tool-heading) {
   font: 550 clamp(42px,4.6vw,74px)/1.03 var(--font-body);
   letter-spacing:-.061em;
   margin-left:-.042em;
@@ -174,11 +174,7 @@
   .studio-object { animation:enter-scene 1.08s var(--ease) backwards; }
   .step-list p { animation:up .36s var(--ease); }
   .studio-tag i::after { animation:standby 2.7s ease-in-out 2; }
-  @supports (animation-timeline:view()) {
-    .path-section, .practice, .home-tools > section, .path-card {
-      animation:up linear both; animation-timeline:view(); animation-range:entry 0% entry 25%;
-    }
-  }
+
 }
 
 @media (max-height:710px) and (min-width:901px) {
@@ -221,7 +217,7 @@
   .intro-copy { padding-top:36px; }
   .action { font-size:14px; padding:0 16px; gap:7px; }
   .action.primary { gap:10px; }
-  .learning-home h2:is(#boot-heading,#practice-heading,#paths,#apps-heading,#switch-heading,#hardware-heading,.tool-heading) {
+  .learning-home h2:is(#boot-heading,#practice-heading,#paths,#apps-heading,#switch-heading,#fit-heading,.tool-heading) {
     font-size:clamp(33px,9.1vw,46px);
   }
 }

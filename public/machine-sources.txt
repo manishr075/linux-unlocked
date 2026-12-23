@@ -1,0 +1,61 @@
+Linux Unlocked  /  Live desktop
+================================
+
+What runs here
+
+The Start Linux button downloads an x86 emulator and a clean, prebooted
+Tiny Core Linux desktop. The CPU runs in WebAssembly in your browser.
+There is no remote login. Changes live in guest memory and disappear
+when you restart or leave the page. The website saves lesson progress
+and app selections separately in your browser.
+
+This is a small demonstration PC with an 800 x 600 display, 192 MiB of RAM,
+no internet connection, no shared folders and no persistent disk. It cannot
+test your computer's drivers or reproduce the performance of an installation.
+Do not use it for sensitive files, credentials or untrusted code.
+
+How to use it
+
+Use Editor, Files and Terminal below the screen. Click inside to type.
+Press Escape to return to the website. The keyboard button also lets you
+send short lines of plain text and special keys to the active Linux window.
+Use Alt Tab to cycle windows. Start over with the circular arrow.
+
+The guided exercise compares a checksum of the saved hello.txt with the
+initial file inside Linux. The page receives a changed or unchanged signal.
+The file itself stays in the guest.
+
+Software and source
+
+Linux Unlocked build recipe, added startup scripts and original wallpapers
+https://github.com/manishr075/linux-unlocked/tree/master/scripts
+scripts/build-machine.mjs and scripts/guest/inputs.mjs specify the exact
+engine inputs and digests. scripts/guest/ramdisk.mjs lists the packages.
+
+v86 0.5.494, copyright 2012 The v86 contributors, BSD 2-Clause
+https://github.com/copy/v86
+https://www.npmjs.com/package/v86/v/0.5.494
+The distribution includes the notice at machine/v86-LICENSE.txt.
+
+Boot firmware supplied with v86
+https://github.com/copy/v86/tree/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios
+https://www.seabios.org/
+https://www.nongnu.org/vgabios/
+
+Tiny Core Linux 16.2, x86, Linux 6.12.11-tinycore
+https://distro.ibiblio.org/tinycorelinux/16.x/x86/release/
+https://distro.ibiblio.org/tinycorelinux/16.x/x86/release/src/
+https://distro.ibiblio.org/tinycorelinux/16.x/x86/release/src/kernel/
+https://github.com/tinycorelinux/Core-scripts
+https://github.com/tinycorelinux
+
+The guest uses packages from that release, plus flwm_topside (window
+manager, Bill Spitzak and contributors, GPL) and Fluff (file manager,
+Michael A. Losh, GPLv3). Each package retains its upstream license.
+The binary packages are unchanged. This project adds files to the boot
+archive and configures a disposable desktop session.
+https://distro.ibiblio.org/tinycorelinux/16.x/x86/tcz/flwm_topside.tcz.info
+https://distro.ibiblio.org/tinycorelinux/16.x/x86/tcz/fluff.tcz.info
+https://distro.ibiblio.org/tinycorelinux/16.x/x86/tcz/src/
+https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+https://www.gnu.org/licenses/gpl-3.0.html

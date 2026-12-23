@@ -8,7 +8,24 @@ import { TERMINAL_COMMAND_DOCS, TERMINAL_COMMANDS_LIST } from './vfs';
 import { BACKUP_CHECKLIST_ITEMS, INSTALL_OPTIONS, MIGRATION_SOFTWARE_CATALOG } from '../data/migration';
 
 export function buildSearchCorpus(): SearchDocument[] {
-  const docs: SearchDocument[] = [];
+  const docs: SearchDocument[] = [
+    {
+      id: 'live-linux',
+      domain: 'Discover Lessons',
+      title: 'Try Linux in your browser',
+      subtitle: 'Boot Tiny Core Linux and use a real terminal and file manager.',
+      keywords: 'live linux virtual machine desktop sandbox v86 tiny core emulator',
+      route: '/try',
+    },
+    {
+      id: 'switch-fit',
+      domain: 'Migration Resources',
+      title: 'Check my apps',
+      subtitle: 'Check your games, exam software and daily apps before switching.',
+      keywords: 'app compatibility blockers migration school work games',
+      route: '/#fit',
+    },
+  ];
 
   for (const m of DISCOVER_MODULES) {
     docs.push({

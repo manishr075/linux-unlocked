@@ -91,7 +91,7 @@ export const AboutPage: React.FC = () => {
           </div>
           <ul className="space-y-2 text-xs sm:text-sm text-userspace leading-relaxed">
             <li>• No user accounts, tracking pixels, analytics beacons, or third-party ad scripts.</li>
-            <li>• The Terminal Playground and Desktop Simulator run 100% inside an isolated in-memory virtual filesystem in your browser.</li>
+            <li>• Try Linux runs a disposable Tiny Core PC in a sandboxed frame. It has no network or shared folders. Leaving the page erases guest files. The Desktop Simulator and Terminal Playground share a separate practice filesystem.</li>
             <li>• Learning progress, bookmarks, quiz answers, and migration plans stay solely in your browser’s <code className="font-mono text-paper">localStorage</code>.</li>
             <li>• Optional AI mentor queries proxy cleanly through server routes (or fall back automatically to offline documentation synthesis on static hosts) without storing logs.</li>
           </ul>
@@ -105,12 +105,12 @@ export const AboutPage: React.FC = () => {
           <h2 className="text-xl font-semibold text-paper">WCAG 2.2 AA Accessibility Commitment</h2>
         </div>
         <p className="text-xs sm:text-sm text-userspace leading-relaxed">
-          Linux Unlocked is engineered to meet WCAG 2.2 Level AA usability across desktop, tablet, and mobile devices:
+          The site aims for WCAG 2.2 AA. The emulated desktop is a pixel display. For screen readers, use the text-based Terminal Playground and lessons.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-userspace">
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">Keyboard-First Navigation</strong>
-            Full tab order, visible focus outlines, Escape-to-close modals, <code className="font-mono">Ctrl+K</code> global search, and keyboard component selectors for the 3D motherboard.
+            Full tab order, visible focus outlines, Escape-to-close modals, <code className="font-mono">Ctrl+K</code> global search, and arrow keys to rotate the workstation. Press Escape to leave the virtual desktop keyboard.
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">No Color-Only Signalling</strong>
@@ -118,7 +118,7 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">Reduced Motion & WebGL Fallback</strong>
-            Respects <code className="font-mono">prefers-reduced-motion</code> and provides an interactive 2D isometric SVG hardware fallback whenever WebGL is unavailable.
+            Respects <code className="font-mono">prefers-reduced-motion</code> and provides static views of the workstation whenever WebGL is unavailable.
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">Print-Ready Migration Plans</strong>

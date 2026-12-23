@@ -20,7 +20,7 @@ export default defineConfig(() => {
           name: 'Linux Unlocked',
           short_name: 'LinuxUnlocked',
           description:
-            'Understand Linux, explore computer architecture in 3D, experience a safe browser desktop and terminal, compare distributions, verify compatibility, and build a backup-first migration plan.',
+            'Try a real Linux desktop in your browser, check essential apps, compare distributions and make a backup-first switch plan.',
           theme_color: '#0b0c0b',
           background_color: '#0b0c0b',
           display: 'standalone',
@@ -37,7 +37,8 @@ export default defineConfig(() => {
         },
         workbox: {
           navigateFallback: `${basePath}index.html`,
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /\/machine\//],
+          globIgnores: ["**/machine/**"],
           globPatterns: ['**/*.{js,css,html,svg,woff2,woff,png,webp}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
@@ -53,6 +54,11 @@ export default defineConfig(() => {
             return;
           }
           const distDir = path.resolve(import.meta.dirname, 'dist');
+          // A direct link to the live desktop should return a 200 on GitHub Pages.
+          if (basePath !== '/') {
+            fs.mkdirSync(path.join(distDir, 'try'), { recursive: true });
+            fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, 'try/index.html'));
+          }
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {

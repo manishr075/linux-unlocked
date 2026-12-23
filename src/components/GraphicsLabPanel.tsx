@@ -14,7 +14,6 @@ import {
 import {
   GRAPHICS_STACK_SPECS,
   type GraphicsCategory,
-  type GraphicsTechSpec,
 } from '../data/graphicsStack';
 import {
   probeBrowserGraphicsCapabilities,
@@ -28,12 +27,6 @@ import { SpotlightCard } from './MotionPrimitives';
 type FilterCat = 'All' | GraphicsCategory;
 type StateNode = 'idle' | 'hover' | 'load' | 'fault';
 
-interface GraphicsLabPanelProps {
-  onTriggerWorkbenchAction?: (
-    action: NonNullable<GraphicsTechSpec['actionHint']>,
-  ) => void;
-}
-
 const STATE_MACHINE_META: Record<
   StateNode,
   { label: string; rpm: number; ringColor: string; angle: number; note: string }
@@ -43,7 +36,7 @@ const STATE_MACHINE_META: Record<
     rpm: 28,
     ringColor: '#3B82F6',
     angle: 0,
-    note: 'Minimal draw calls; GSAP ticker idle between scroll events.',
+    note: 'The indicator turns slowly while the system waits.',
   },
   hover: {
     label: 'Hover Raycast',
@@ -68,9 +61,7 @@ const STATE_MACHINE_META: Record<
   },
 };
 
-export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
-  onTriggerWorkbenchAction,
-}) => {
+export const GraphicsLabPanel: React.FC = () => {
   const [filterCat, setFilterCat] = useState<FilterCat>('All');
   const [showAllSpecs, setShowAllSpecs] = useState(false);
   const [machineState, setMachineState] = useState<StateNode>('idle');
@@ -208,7 +199,7 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
               <div className="rounded bg-canvas border border-subtle p-2.5">
                 <div className="text-muted">CSS Scroll-Driven</div>
                 <div className={capReport.cssScrollDrivenSupported ? 'text-[#34D399]' : 'text-userspace'}>
-                  {capReport.cssScrollDrivenSupported ? 'view() native' : 'GSAP fallback'}
+                  {capReport.cssScrollDrivenSupported ? 'view() native' : 'Unavailable'}
                 </div>
               </div>
               <div className="rounded bg-canvas border border-subtle p-2.5">
@@ -228,7 +219,7 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                 <div className="text-kernel-light flex items-center gap-1">
                   <Volume2 className="w-3 h-3" /> Test HRTF Ping
                 </div>
-                <div className="text-userspace text-[10px]">Plays 3D GPU tone</div>
+                <div className="text-userspace text-[10px]">Play a spatial tone</div>
               </button>
             </div>
           ) : (
@@ -309,9 +300,6 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                   type="button"
                   onClick={() => {
                     setMachineState(st);
-                    if (st === 'load') onTriggerWorkbenchAction?.('glsl-thermal');
-                    if (st === 'fault') onTriggerWorkbenchAction?.('physics');
-                    if (st === 'hover') onTriggerWorkbenchAction?.('glsl-xray');
                   }}
                   aria-pressed={active}
                   className={`px-2.5 py-1 rounded text-[11px] font-mono border transition-colors ${
@@ -362,21 +350,10 @@ export const GraphicsLabPanel: React.FC<GraphicsLabPanelProps> = ({
                 <span>{spec.linuxStackNote}</span>
               </div>
 
-              {spec.actionHint && onTriggerWorkbenchAction ? (
-                <button
-                  type="button"
-                  onClick={() => onTriggerWorkbenchAction(spec.actionHint!)}
-                  className="inline-flex items-center gap-1.5 font-mono text-kernel-light hover:underline"
-                >
-                  <Play className="w-3 h-3" />
-                  Trigger in 3D Stage Above →
-                </button>
-              ) : (
                 <div className="font-mono text-muted flex items-center gap-1.5">
                   <Layers className="w-3 h-3 shrink-0" />
-                  <span className="truncate">{spec.rolePattern}</span>
+                  <span>{spec.rolePattern}</span>
                 </div>
-              )}
             </div>
           </SpotlightCard>
         ))}

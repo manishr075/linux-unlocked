@@ -1,19 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import Lenis from 'lenis';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Layers,
   Monitor,
   Play,
   Terminal,
-  User,
 } from 'lucide-react';
-import { MotherboardViewer, type MotherboardViewerHandle } from './MotherboardViewer';
 import { GraphicsLabPanel } from './GraphicsLabPanel';
 import { MACHINE_STACK_LAYERS } from '../data/hardware';
 import { ATLAS_FEATURED_PREVIEWS } from '../data/atlasFeatured';
@@ -21,8 +15,7 @@ import { useShellInput } from './useShellInput';
 import { useAppStore } from '../store/AppStoreContext';
 import { SpotlightCard } from './MotionPrimitives';
 
-gsap.registerPlugin(ScrollTrigger);
-
+const wallpaper = import.meta.env.BASE_URL + 'machine/mint.png';
 const ECOSYSTEM_ROWS = [
   {
     layer: 'Distributions',
@@ -58,79 +51,10 @@ const MINI_TERMINAL_PRESETS = [
   'tree',
 ];
 
-const LAYER_TO_HARDWARE: Record<string, string> = {
-  apps: 'cpu',
-  processes: 'cpu',
-  kernel: 'bus',
-  drivers: 'bus',
-  storage: 'nvme',
-  memory: 'ram',
-  cpu: 'cpu',
-};
-
-const HARDWARE_WALKTHROUGH_BEATS = [
-  {
-    id: 'beat-pcb',
-    num: '01',
-    title: 'ATX Silicon & ACPI Discovery',
-    detail: 'Motherboard buses expose every PCIe & USB lane to Linux via ACPI at boot.',
-    componentId: 'pcb',
-    explode: 0.14,
-    blueprint: false,
-    signal: false,
-  },
-  {
-    id: 'beat-cpu',
-    num: '02',
-    title: 'CPU IHS Lift & Ring 0/3',
-    detail: 'IHS separates to expose dual iridescent GLSL silicon chiplets + syscall gate.',
-    componentId: 'cpu',
-    explode: 0.48,
-    blueprint: false,
-    signal: true,
-  },
-  {
-    id: 'beat-nvme',
-    num: '03',
-    title: 'NVMe Heatsink Lift & DMA',
-    detail: 'Shield separates to reveal Phison controller & NAND dies feeding VFS page cache.',
-    componentId: 'nvme',
-    explode: 0.78,
-    blueprint: true,
-    signal: true,
-  },
-  {
-    id: 'beat-gpu',
-    num: '04',
-    title: 'DRM/KMS Graphics & Wayland',
-    detail: 'Kernel mode-setting pairs with Mesa Vulkan/OpenGL and triple-fan thermal load.',
-    componentId: 'gpu',
-    explode: 1.0,
-    blueprint: false,
-    signal: true,
-  },
-] as const;
-
-interface HomeDevViewProps {
-  initialComponent: string | null;
-  initialDriverPreset: string | null;
-}
-
-export const HomeDevView: React.FC<HomeDevViewProps> = ({
-  initialComponent,
-  initialDriverPreset,
-}) => {
-  const { setSiteMode, runCommand, cwd } = useAppStore();
+export function HomeDevView() {
+  const { runCommand, cwd } = useAppStore();
   const [activeLayerIdx, setActiveLayerIdx] = useState(0);
   const [tracing, setTracing] = useState(false);
-  const [tracedHwId, setTracedHwId] = useState<string | null>(null);
-  const [walkthroughBeatIdx, setWalkthroughBeatIdx] = useState<number | null>(null);
-  const [walkthroughExplode, setWalkthroughExplode] = useState<number | null>(null);
-  const [walkthroughBlueprint, setWalkthroughBlueprint] = useState<boolean | null>(null);
-  const [walkthroughFocusCam, setWalkthroughFocusCam] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState<number | null>(null);
-  const [scrollTourPaused, setScrollTourPaused] = useState(false);
-  const [autoTourActive, setAutoTourActive] = useState(false);
   const { input: miniInput, edit: setMiniInput, onKeyDown: handleMiniKeyDown } = useShellInput();
   const [miniLines, setMiniLines] = useState<
     Array<{ cmd: string; cwd: string; out: string[]; error?: boolean }>
@@ -143,92 +67,11 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
   ]);
 
   const traceTimerRef = useRef<number | null>(null);
-  const workbenchAnchorRef = useRef<HTMLDivElement | null>(null);
-  const viewerActionsRef = useRef<MotherboardViewerHandle | null>(null);
-  const scrubTrackRef = useRef<HTMLDivElement | null>(null);
-  const beatRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const hasScrolledRef = useRef(false);
-
   useEffect(() => {
     return () => {
       if (traceTimerRef.current) window.clearInterval(traceTimerRef.current);
     };
   }, []);
-
-  const applyWalkthroughBeat = (idx: number, focusCam = true) => {
-    const beat = HARDWARE_WALKTHROUGH_BEATS[idx];
-    if (!beat) return;
-    setWalkthroughBeatIdx(idx);
-    setTracedHwId(beat.componentId);
-    setWalkthroughExplode(beat.explode);
-    setWalkthroughBlueprint(beat.blueprint);
-    setWalkthroughFocusCam(focusCam);
-  };
-
-  // Continuous GSAP + ScrollTrigger choreography across the 4 hardware beats
-  useEffect(() => {
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const track = scrubTrackRef.current;
-    if (reduced || !track) return;
-
-    // Limit wheel smoothing to this scroll-driven tour. Other routes use native scrolling.
-    const lenis = new Lenis({
-      autoRaf: true,
-      allowNestedScroll: true,
-      prevent: el => el.closest('dialog, pre, textarea') !== null,
-    });
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const onScroll = () => {
-      if (window.scrollY > 120) hasScrolledRef.current = true;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: track,
-        start: 'top 80%',
-        end: 'bottom 28%',
-        scrub: 0.4,
-        onUpdate: (self) => {
-          if (!hasScrolledRef.current || scrollTourPaused || autoTourActive) return;
-          const p = self.progress;
-          setScrollProgress(p);
-          const beatIdx = Math.min(
-            HARDWARE_WALKTHROUGH_BEATS.length - 1,
-            Math.floor(p * HARDWARE_WALKTHROUGH_BEATS.length),
-          );
-          const beat = HARDWARE_WALKTHROUGH_BEATS[beatIdx];
-          if (beat) {
-            setWalkthroughBeatIdx(beatIdx);
-            setTracedHwId(beat.componentId);
-            setWalkthroughExplode(null);
-            setWalkthroughBlueprint(beat.blueprint);
-            setWalkthroughFocusCam(false);
-          }
-        },
-      });
-    }, scrubTrackRef);
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      ctx.revert();
-      lenis.destroy();
-    };
-  }, [scrollTourPaused, autoTourActive]);
-
-  useEffect(() => {
-    if (!autoTourActive) return;
-    let step = walkthroughBeatIdx ?? 0;
-    const id = window.setInterval(() => {
-      step = (step + 1) % HARDWARE_WALKTHROUGH_BEATS.length;
-      applyWalkthroughBeat(step, true);
-    }, 2400);
-    return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoTourActive]);
 
   const activeLayer = MACHINE_STACK_LAYERS[activeLayerIdx];
 
@@ -236,7 +79,6 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
     if (tracing) return;
     setTracing(true);
     setActiveLayerIdx(0);
-    setTracedHwId(LAYER_TO_HARDWARE[MACHINE_STACK_LAYERS[0].id] ?? 'cpu');
     let step = 0;
     traceTimerRef.current = window.setInterval(() => {
       step += 1;
@@ -246,7 +88,6 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
         setTracing(false);
       } else {
         setActiveLayerIdx(step);
-        setTracedHwId(LAYER_TO_HARDWARE[MACHINE_STACK_LAYERS[step].id] ?? 'cpu');
       }
     }, 520);
   };
@@ -267,189 +108,22 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
     setMiniInput('');
   };
 
-  const handleGraphicsLabTrigger = (
-    action: 'glsl-thermal' | 'glsl-xray' | 'ascii' | 'physics' | 'gsap-tour',
-  ) => {
-    workbenchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (action === 'gsap-tour') {
-      setScrollTourPaused(false);
-      setAutoTourActive(true);
-      applyWalkthroughBeat(0, true);
-    } else if (action === 'glsl-xray') {
-      setAutoTourActive(false);
-      setScrollTourPaused(true);
-      viewerActionsRef.current?.applyLens('xray');
-      setTracedHwId('pcb');
-    } else if (action === 'glsl-thermal') {
-      setAutoTourActive(false);
-      setScrollTourPaused(true);
-      viewerActionsRef.current?.applyLens('thermal');
-      setTracedHwId('vrm');
-    } else if (action === 'ascii') {
-      setAutoTourActive(false);
-      setScrollTourPaused(true);
-      viewerActionsRef.current?.enableAscii(true);
-    } else if (action === 'physics') {
-      setAutoTourActive(false);
-      setScrollTourPaused(true);
-      viewerActionsRef.current?.applyLens('studio');
-      viewerActionsRef.current?.dropMass();
-    }
-  };
-
   return (
-    <div
-      data-testid="home-dev-view"
-      className="site-width space-y-16 pt-10 pb-10"
-    >
-      {/* ENGINEER HERO + FULL SILICON & SHADER WORKBENCH */}
-      <section id="hardware" aria-labelledby="hero-heading" className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-          <div className="lg:col-span-8 space-y-3">
-            <div className="reader-tag">Developer mode / Hardware lab</div>
-
-            <h1
-              id="hero-heading"
-              className="kinetic-var font-display font-bold text-3xl sm:text-5xl leading-[1.06] tracking-tight text-paper"
-            >
-              Inside Linux
-              <span className="text-kernel-light">.</span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-userspace max-w-2xl leading-relaxed">
-              Take the motherboard apart in 3D, inspect simulated temperatures, or follow a system call from an app to the hardware.
-            </p>
-          </div>
-
-          <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2">
-            <Link
-              to="/terminal"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-kernel hover:bg-[#d3ff8f] text-ink text-xs font-mono font-semibold transition-colors whitespace-nowrap"
-            >
-              <Terminal className="w-3.5 h-3.5" />
-              Open Terminal
-            </Link>
-            <Link
-              to="/compatibility"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-surface hover:bg-elevated border border-subtle text-paper text-xs font-mono transition-colors whitespace-nowrap"
-            >
-              Decode lspci
-            </Link>
-            <button
-              type="button"
-              onClick={() => setSiteMode('user')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-surface border border-subtle text-xs text-userspace hover:text-paper"
-            >
-              <User className="w-3.5 h-3.5" />
-              User View
-            </button>
+    <div data-testid="home-dev-view" className="site-width space-y-16 pt-10 pb-10">
+      <section aria-labelledby="hero-heading" className="dev-lead">
+        <div>
+          <div className="reader-tag">Developer mode / Live lab</div>
+          <h1 id="hero-heading">Inside Linux<span className="text-kernel-light">.</span></h1>
+          <p className="tool-copy mt-5 max-w-lg">Open a shell on a real Linux kernel. Compare the running processes with the files in <code>/proc</code>, then trace how a program reads a file.</p>
+          <div className="hero-actions mt-7">
+            <Link className="action primary" to="/try">Try Linux <ArrowRight size={18}/></Link>
+            <Link className="action" to="/compatibility#hardware-decoder-heading">Check hardware</Link>
           </div>
         </div>
-
-        <div ref={workbenchAnchorRef} id="workbench-stage" className="space-y-4">
-          <div className="lg:sticky lg:top-20 z-20">
-            <MotherboardViewer
-              actionsRef={viewerActionsRef}
-              externalSelectedId={tracedHwId}
-              externalSignalActive={
-                tracing ||
-                (walkthroughBeatIdx !== null && HARDWARE_WALKTHROUGH_BEATS[walkthroughBeatIdx].signal)
-              }
-              externalExplodeAmount={walkthroughExplode}
-              externalScrollProgress={scrollTourPaused || autoTourActive ? null : scrollProgress}
-              externalBlueprint={walkthroughBlueprint}
-              externalFocusCamera={walkthroughFocusCam}
-              initialComponent={initialComponent}
-              initialDriverPreset={initialDriverPreset}
-              onUserInteract={() => {
-                setAutoTourActive(false);
-                setScrollTourPaused(true);
-                setWalkthroughExplode(null);
-                setWalkthroughBlueprint(null);
-                setTracedHwId(null);
-              }}
-            />
-          </div>
-
-          {/* GSAP ScrollTrigger Continuous Choreography Beats */}
-          <div
-            ref={scrubTrackRef}
-            className="rounded-lg border border-subtle bg-surface/95 p-4 space-y-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono text-userspace">
-                <Layers className="w-3.5 h-3.5 text-kernel-light" />
-                <span>01 / Hardware tour · Scroll or select a stage</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {scrollTourPaused && (
-                  <button
-                    type="button"
-                    onClick={() => setScrollTourPaused(false)}
-                    className="px-2.5 py-1 text-[11px] font-mono rounded bg-elevated border border-active text-userspace hover:text-paper"
-                  >
-                    Resume Scroll Sync
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScrollTourPaused(false);
-                    setAutoTourActive((prev) => {
-                      const next = !prev;
-                      if (next) {
-                        applyWalkthroughBeat(walkthroughBeatIdx ?? 0, true);
-                      }
-                      return next;
-                    });
-                  }}
-                  aria-pressed={autoTourActive}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-mono rounded border transition-colors ${
-                    autoTourActive
-                      ? 'bg-kernel border-kernel text-ink'
-                      : 'bg-elevated border-active text-kernel-light hover:bg-subtle'
-                  }`}
-                >
-                  <Play className="w-3 h-3" />
-                  {autoTourActive ? 'Stop 3D Tour' : 'Auto-Tour 3D'}
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {HARDWARE_WALKTHROUGH_BEATS.map((beat, idx) => {
-                const active = walkthroughBeatIdx === idx;
-                return (
-                  <button
-                    key={beat.id}
-                    ref={(el) => {
-                      beatRefs.current[idx] = el;
-                    }}
-                    data-beat-idx={idx}
-                    type="button"
-                    onClick={() => {
-                      setAutoTourActive(false);
-                      setScrollTourPaused(false);
-                      applyWalkthroughBeat(idx, true);
-                    }}
-                    className={`text-left p-3 rounded-lg border transition-all ${
-                      active
-                        ? 'bg-elevated border-kernel shadow-md'
-                        : 'bg-canvas border-subtle hover:border-active'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-[10px] font-mono text-kernel-light">
-                      <span>STAGE {beat.num}</span>
-                      <span>{Math.round(beat.explode * 100)}% EXPLODED</span>
-                    </div>
-                    <div className="text-xs font-semibold text-paper mt-1">{beat.title}</div>
-                    <p className="text-[11px] text-userspace mt-1 leading-relaxed">{beat.detail}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <figure>
+          <img src={wallpaper} alt="" width="800" height="600"/>
+          <figcaption><Terminal size={16}/> Tiny Core Linux 16.2 · x86</figcaption>
+        </figure>
       </section>
 
       {/* INTERACTIVE 7-LAYER KERNEL STACK */}
@@ -458,7 +132,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           <div className="space-y-1.5 max-w-2xl">
             <p className="text-xs font-mono text-kernel-light">02 / Follow a system call</p>
             <h2 id="stack-heading" className="scroll-driven-reveal font-display font-semibold text-2xl sm:text-3xl text-paper">
-              Trace open() from Ring 3 userspace across NVMe DMA
+              What happens when you open a file?
             </h2>
           </div>
           <button
@@ -468,7 +142,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-kernel hover:bg-[#d3ff8f] disabled:opacity-60 text-ink text-xs font-mono font-semibold transition-colors whitespace-nowrap"
           >
             <Play className="w-3.5 h-3.5" />
-            {tracing ? 'Tracing Bus Signal...' : 'Trace open() Syscall'}
+            {tracing ? 'Following the trace…' : 'Trace open()'}
           </button>
         </div>
 
@@ -484,7 +158,6 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                   aria-selected={isSelected}
                   onClick={() => {
                     setActiveLayerIdx(idx);
-                    setTracedHwId(LAYER_TO_HARDWARE[layer.id] ?? 'cpu');
                   }}
                   className={`w-full text-left px-4 py-3 rounded-lg border transition-all flex items-center justify-between gap-3 ${
                     isSelected
@@ -515,7 +188,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
               <h3 className="text-xl font-semibold text-paper">{activeLayer.name}</h3>
               <p className="text-sm text-userspace">{activeLayer.summary}</p>
               <div className="rounded-lg bg-canvas border border-subtle p-3.5 space-y-1">
-                <div className="text-[11px] font-mono text-[#34D399]">Active Trace Event</div>
+                <div className="text-[11px] font-mono text-[#34D399]">Illustrative trace</div>
                 <p className="text-xs sm:text-sm font-mono text-paper">{activeLayer.traceEvent}</p>
               </div>
               <p className="text-xs sm:text-sm text-userspace leading-relaxed">{activeLayer.detail}</p>
@@ -528,7 +201,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
       </section>
 
       {/* MODERN WEB 3D / GLSL / PHYSICS / MOTION STACK ON LINUX */}
-      <GraphicsLabPanel onTriggerWorkbenchAction={handleGraphicsLabTrigger} />
+      <GraphicsLabPanel />
 
       {/* INLINE TERMINAL + ECOSYSTEM MATRIX */}
       <section aria-labelledby="sandbox-heading" className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-12 border-t border-subtle">
@@ -537,7 +210,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
             <div>
               <p className="text-xs font-mono text-kernel-light">04 / Shell practice</p>
               <h2 id="sandbox-heading" className="font-display font-semibold text-2xl text-paper mt-1">
-                Execute virtual VFS &amp; proc probes inline
+                Explore a simulated system
               </h2>
             </div>
             <Link
@@ -615,7 +288,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           <div className="space-y-2">
             <p className="text-xs font-mono text-kernel-light">05 / Linux ecosystem</p>
             <h3 className="font-display font-semibold text-xl text-paper">
-              Architectural Separation of Concerns
+              Parts you can choose
             </h3>
           </div>
           <div className="divide-y divide-subtle border-t border-b border-subtle text-xs">
@@ -625,7 +298,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                   <div className="font-semibold text-paper">{row.layer}</div>
                   <div className="font-mono text-[11px] text-muted mt-0.5">{row.examples}</div>
                 </div>
-                <Link to={row.route} className="font-mono text-kernel-light hover:underline shrink-0">
+                <Link to={row.route} aria-label={row.layer} className="font-mono text-kernel-light hover:underline shrink-0">
                   →
                 </Link>
               </div>
@@ -636,7 +309,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-elevated hover:bg-subtle border border-active text-paper text-xs font-mono transition-colors"
           >
             <Monitor className="w-4 h-4 text-kernel-light" />
-            Open Wayland Desktop + Flatseal Sim
+            Compare desktop layouts
           </Link>
         </SpotlightCard>
       </section>
@@ -647,7 +320,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
           <div className="space-y-1">
             <p className="text-xs font-mono text-kernel-light">06 / Linux Atlas</p>
             <h2 id="atlas-preview-heading" className="font-display font-semibold text-2xl text-paper">
-              14 Technical Domains &amp; Primary Sources
+              Explore the Linux Atlas
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -686,7 +359,7 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
                   <p className="text-xs text-userspace leading-relaxed">{article.summary}</p>
                 </div>
                 <span className="inline-flex items-center gap-1 text-xs font-mono text-kernel-light group-hover:underline">
-                  Read specs <ArrowRight className="w-3.5 h-3.5" />
+                  Read article <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </Link>
             </SpotlightCard>
@@ -695,4 +368,4 @@ export const HomeDevView: React.FC<HomeDevViewProps> = ({
       </section>
     </div>
   );
-};
+}

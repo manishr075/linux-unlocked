@@ -163,14 +163,17 @@ export function generateOfflineMigrationAudit(plan: Partial<MigrationAuditPlanPa
   const actions: string[] = [];
   const appsText = (plan.selectedSoftware ?? []).join(' ').toLowerCase();
 
+  if (appsText.includes('proctored exams') || appsText.includes('lockdown browser')) {
+    blockers.push('**Proctored exams** may require a supported physical device. Confirm the approved operating systems with your school and complete a practice exam before switching.');
+  }
   if (appsText.includes('adobe')) {
-    blockers.push('**Adobe Creative Cloud selected**: No native Linux support; keep Windows dual-boot or confirm DaVinci Resolve/Krita replacements first.');
+    blockers.push('**Adobe Creative Cloud selected**: Keep a supported system until you have tested alternatives with real projects.');
   }
   if (appsText.includes('anti-cheat') || appsText.includes('anticheat')) {
     blockers.push('**Kernel Anti-Cheat Multiplayer selected**: Check every competitive title on **AreWeAntiCheatYet.com** before removing Windows.');
   }
   if (appsText.includes('office')) {
-    blockers.push('**Microsoft Office desktop workflows**: Standard documents open in OnlyOffice/LibreOffice, while complex Excel VBA macros need Windows/VM.');
+    blockers.push('**Microsoft Office desktop workflows**: Test documents in LibreOffice. Excel for the web cannot run VBA macros.');
   }
 
   if ((plan.gpuVendor ?? '').includes('NVIDIA')) {
@@ -199,10 +202,10 @@ export function generateOfflineMigrationAudit(plan: Partial<MigrationAuditPlanPa
   const blockerSection =
     blockers.length > 0
       ? blockers.map((b) => `- ${b}`).join('\n')
-      : '- No critical Windows-only application blockers detected in your current software selection.';
+      : '- Review the requirements of each essential app directly with its publisher.';
 
   return {
     model: 'Offline Migration Auditor',
-    text: `### 1. Top Software & Hardware Risks\n${blockerSection}\n\n### 2. Required Action Plan (${plan.installMethod ?? 'Selected Path'})\n${actions.map((a) => `- ${a}`).join('\n')}\n\n### 3. Readiness Snapshot\n- Backups verified: \`${plan.backupsCompleted ?? '0/5'}\` · Pre-install checks: \`${plan.readinessCompleted ?? '0/5'}\`\n- Recovery step: Always preserve a copy of your BitLocker key and offline data backup so reverting takes minutes.\n\n> *Static offline pre-flight analysis — verify exact PCI/USB IDs on \`/compatibility\`.*`,
+    text: `### 1. Top Software & Hardware Risks\n${blockerSection}\n\n### 2. Required Action Plan (${plan.installMethod ?? 'Selected Path'})\n${actions.map((a) => `- ${a}`).join('\n')}\n\n### 3. Readiness Snapshot\n- Backups verified: \`${plan.backupsCompleted ?? '0/5'}\` · Pre-install checks: \`${plan.readinessCompleted ?? '0/5'}\`\n- Recovery step: Always preserve a copy of your BitLocker key and offline data backup before changing disks. Test restoring a file before you proceed.\n\n> *Static offline pre-flight analysis — verify exact PCI/USB IDs on \`/compatibility\`.*`,
   };
 }

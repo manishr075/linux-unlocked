@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Verified upstream Linux inputs and the generated browser VM
+.vm-input/
+public/machine/

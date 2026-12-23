@@ -615,6 +615,7 @@ export const ExperiencePage: React.FC = () => {
             <div className="reader-tag">03 / Desktop</div>
             <h1>Desktop simulator</h1>
             <p>Try Linux apps and layouts. Files are shared with the terminal until you reload the page.</p>
+            <Link className="inline-link mt-3" to="/try">Open the live Linux desktop ↗</Link>
           </div>
         </div>
 

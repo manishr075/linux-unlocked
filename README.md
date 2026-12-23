@@ -1,88 +1,64 @@
-# Linux Unlocked — *Learn Linux by doing*
+# Linux Unlocked
 
-Rotate a Three.js workstation, open its case and follow the boot process from firmware to a Linux desktop. Try commands and explore a simulated PC in your browser. No installation or account is needed.
+[Visit Linux Unlocked](https://manishr075.github.io/linux-unlocked/) · [Try Linux](https://manishr075.github.io/linux-unlocked/try/) · [Check my apps](https://manishr075.github.io/linux-unlocked/#fit)
 
-Start at home and try `pwd` or `ls`. Files you create are shared between the homepage terminal, Terminal Playground and Desktop Simulator until you reload the page. The first unfinished lesson, quiz answers and preferences are remembered on this device.
+Try a real Linux desktop in a browser, check the apps you rely on and plan a switch you can reverse. No account or install is needed.
 
-Use **Explore** for the Linux Atlas, distribution quiz, app alternatives, hardware lab and migration tools. Press **Ctrl+K** (or **⌘K**) for search and **Alt+M** to switch between User and Dev modes.
+## Start here
 
-## Features & 10 Routes
+- **Try Linux** boots a disposable Tiny Core Linux PC. Change a note in Editor, save it, find it in Files and read it back with `cat ~/Documents/hello.txt`. Restarting, reloading or leaving the page discards guest files.
+- **Check my apps** carries the selected requirements into the migration planner. The checks cover everyday software, proctored exams, design tools, Office documents, games, calls and development. Test a real project or a practice exam before giving up a working setup.
+- **Try a live USB** when you are ready to test your actual hardware. Back up first. Creating boot media overwrites the selected USB device. Check the destination and leave the installer closed during your test.
 
-| Route | Title | Highlights |
-| --- | --- | --- |
-| `/` | Home | Interactive CRT workstation, four boot stages, four first commands, lesson resume, desktop layout previews, distro matcher and searchable app alternatives. The 3D motherboard loads near the viewport. Dev mode adds shaders, physics, X-ray, hardware probes and a guided tour. |
-| `/discover` | Discover Linux | 12 structured modules with live Beginner / Practical / Technical depth switching, scenario questions with feedback, runnable examples, interactive architecture diagrams, misconceptions, citations, and local progress persistence |
-| `/learn` | Linux Atlas | 14-category technical encyclopedia with search, depth toggle, scrollspy Table of Contents, reading progress bar, bookmarks, and recently viewed tracking |
-| `/experience` | Desktop Simulator | Browser-safe multi-window desktop environment with draggable/resizable windows, auto-tiling layout mode (`Tiling / COSMIC`), `WS1`/`WS2` workspace switcher, `Alt+Tab` window cycling, GNOME topbar clock, switchable desktop presets (Cinnamon, GNOME, KDE, Tiling), and 6 apps sharing an in-memory VFS & live package state synced with CLI `apt`/`dnf`/`flatpak` |
-| `/terminal` | Terminal Playground | In-memory VFS shell supporting 34 safe POSIX, package, service & hardware-sim commands (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `echo`, `grep`, `head`, `tail`, `wc`, `tree`, `cp`, `mv`, `rm`, `chmod`, `whoami`, `uname`, `history`, `fastfetch`, `lspci`, `lsusb`, `lscpu`, `lsblk`, `free`, `ps`, `dmesg`, `apt`, `dnf`, `flatpak`, `systemctl`, `help`, `clear`, `reset`), pipes (`\|`), chaining (`&&`), Tab completion, interactive visual `chmod` permission matrix, live command breakdown, 6-step beginner tutorial, and 4 intermediate missions |
-| `/distributions` | Distribution Explorer | 9 distributions with custom SVG emblems, tag & search filters, technical dossiers, up-to-4 comparison matrix with shareable URLs (`?compare=...`), and a 6-question weighted recommendation quiz |
-| `/compatibility` | Compatibility Guide | 10 hardware & software categories, 4 explicit evidence statuses (icon + color + text), companion links (**ProtonDB**, **AreWeAntiCheatYet**, **DistroSea**, **linux-hardware.org**), offline deterministic Hardware Probe Decoder (`lspci -nnk`, `lsusb`, Windows Hardware IDs -> direct `linux-hardware.org` device links, plus IPU6, Qualcomm Wi-Fi & DisplayLink detection), and a 4-step Live USB self-check guide |
-| `/migration` | Migration Planner | Mandatory safety banner, 8 persisted steps, interactive SSD partition sizer + live format safety table (including **No-USB Partition Install** via internal `FAT32` staging + 5-step sequence + distro-aware **GRUB2 Loopback Configurator**), interactive **UEFI & Live Media Boot Simulator** (USB vs Internal FAT32 Partition + firmware boot key reference + `Intel VMD/RST`, `Fast Startup`, `Secure Boot` MOK flags), automatic hardware compatibility cross-check, honest trade-offs (Adobe CC, Excel VBA, kernel anti-cheat), backup & readiness checklists, Print & Markdown (`.md`) export, plus SSE-streamed Deep-Thinking AI Audit (with offline pre-flight synthesis fallback on static hosts) |
-| `/about` | About & Privacy | Neutrality policy, WCAG 2.2 AA accessibility statement, live inspectable `localStorage` viewer, JSON export/import, and one-click reset |
-| `/sources` | Source Registry | Filterable catalog of 16 primary upstream documentation sources (kernel.org, GNU, ArchWiki, Debian, Fedora, Ubuntu, freedesktop.org, ProtonDB, LVFS, etc.) |
+## Routes
 
-Additional global capabilities:
-- **Global Search (`Ctrl+K` / `Cmd+K`)**: Lazy-loaded Fuse.js fuzzy search across all 6 content domains with full keyboard (`↑`/`↓`/`Enter`/`Esc`) navigation.
-- **Linux Mentor AI Drawer**: Server-proxied streaming (SSE) Gemini assistant with XSS-safe Markdown rendering, supporting Fast (`gemini-3.1-flash-lite`), Balanced (`gemini-4-hydrogen`), and Deep Thinking (`gemini-4-hydrogen` with `ThinkingLevel.HIGH`) modes.
-- **100% Self-Hosted Fonts, Dynamic Route Meta & Offline PWA**: `@fontsource` Inter, Space Grotesk, and JetBrains Mono bundled locally with zero external font CDN calls, per-route `<title>` / `<meta description>` synchronization, and `vite-plugin-pwa` offline app-shell caching with interactive update/offline status notifications (`/api/*` routes excluded).
+| Route | What it does |
+| --- | --- |
+| `/` | Rotate a Three.js workstation, follow the four boot stages, check your apps, resume lessons, try four commands and compare layouts. Dev mode adds an illustrated system call trace, browser capabilities, a graphics reference and a practice terminal. |
+| `/try` | Start a real, emulated x86 Linux desktop, change its wallpaper, edit text and inspect live processes. |
+| `/discover` | Work through 12 lessons with three explanation levels, checks and diagrams. |
+| `/learn` | Browse the Linux Atlas, search, bookmark and revisit articles. |
+| `/experience` | Preview Cinnamon, GNOME, KDE and tiling layouts in a simulated desktop. |
+| `/terminal` | Practise shell commands, permissions, pipes, package management and missions in a simulated filesystem. |
+| `/distributions` | Take the six-question quiz and compare distributions. |
+| `/compatibility` | Check hardware and software records. Decode device IDs locally and follow links to relevant hardware tests. |
+| `/migration` | Review apps, backups, recovery, boot media and installation options. Print or export a Markdown plan. |
+| `/about` | Inspect, export, import or reset local progress. |
+| `/sources` | Follow references to the upstream documentation. |
 
-## Local Development Setup
+The homepage practice terminal, Terminal Playground and Desktop Simulator share their own in-memory practice filesystem. It is separate from the live Linux guest. Progress, bookmarks, layout preferences and switch plans use browser storage. Press **Ctrl+K** or **⌘K** for search and **Alt+M** to switch modes.
 
-### Prerequisites
-- Node.js 22.18+ (or Bun 1.x / `tsx`)
+## Develop
 
-### Environment Variables
-Copy `.env.example` to `.env` and configure:
-```env
-GEMINI_API_KEY="your-gemini-api-key"
-APP_URL="http://localhost:3000"
-```
-> Note: `GEMINI_API_KEY` is read strictly on the Node.js server (`server.ts`) and never exposed to client bundles. All educational content, 3D visuals, terminal, desktop simulator, quiz, and migration planner work offline/locally without an API key; only the optional Linux Mentor / Quick Explainer / Deep Audit endpoints require `GEMINI_API_KEY`.
+Use Node.js 22.18+ with Zstandard support, Bun 1.x and curl. The first dev or production build needs internet access to fetch about 25 MB of pinned Linux and firmware inputs. Allow a minute or two for the one-time emulated boot.
 
-### Commands
-```bash
-# Install dependencies (using Bun or npm)
-bun install
-
-# Run full-stack development server (Express + Vite middleware on port 3000)
+```sh
+bun install --frozen-lockfile
 bun run dev
-
-# Run pure-logic & server API unit tests (29 tests)
-bun run test
-
-# Type-check with TypeScript strict mode & lint with ESLint (React Hooks + jsx-a11y)
-bun run lint
-
-# Build production client bundle (with PWA & self-hosted fonts) + bundled dist/server.js
-bun run build
-
-# Build for subpath static hosting (e.g., GitHub Pages at /linux-unlocked/)
-VITE_BASE_PATH=/linux-unlocked/ bun run build
-
-# Start compiled production server on Node 20+
-NODE_ENV=production bun run start
-
-# Run headless Chromium/Brave CDP end-to-end QA suite across all 10 routes & 5 viewports
-QA_BROWSER_BIN="$(command -v google-chrome || command -v chromium)" bun run qa
 ```
 
-## Interface and assets
+Open http://localhost:3000/. Most features run entirely in the browser. The optional server-side mentor can use a Gemini API key from a local `.env` based on `.env.example`. Static builds use local reference material. Keep keys outside client code and public directories.
 
-- The mobile lesson and Atlas pickers keep the current article near the top. The phone desktop shows the active app at full width. Tap a taskbar tab to switch or minimise it.
-- The theme uses Tailwind tokens in `src/index.css` and local styles in `src/styles/`. The bundled workstation and motherboard WebP views come from the same procedural models. They keep the boot sequence and component selection available without WebGL.
-- `scripts/qa-e2e.mjs` exercises the boot sequence, command practice, lesson scenarios, lesson handoff, 3D workbench and tools. Set `QA_SCREENSHOT_DIR` to a local folder for browser captures.
+```sh
+bun run lint
+bun run test
+bun run build
+QA_BROWSER_BIN="$(command -v google-chrome || command -v chromium)" bun run qa
+NODE_ENV=production bun run start
+```
 
-## Architecture Overview
+The Chromium tests exercise 11 routes at five widths, WebGL, lesson progress, app selections and the VM. A real shell must modify a file in the guest for the live test to pass. Set `QA_SCREENSHOT_DIR` to save local browser captures.
 
-- **Frontend**: React 19, TypeScript (`strict: true`), Tailwind CSS v4, Motion (`motion/react` `LazyMotion`), React Router v7 (`basename={import.meta.env.BASE_URL}`), Three.js (`MotherboardScene.ts` async-loaded after WebGL probe), Fuse.js (`search.ts` lazy-loaded on `Ctrl+K`), Lucide icons, self-hosted `@fontsource` typography, and `vite-plugin-pwa`.
-- **Pure Logic & API Engines**:
-  - `src/engines/vfs.ts`: Deterministic in-memory virtual filesystem, quoted shell tokenizer, pipe (`|`) & `&&` execution, `grep` & hardware-probe commands, root/self-nesting guardrails, Tab autocomplete, beginner tutorials, and intermediate mission verifiers.
-  - `src/engines/hardwareDecoder.ts`: Offline deterministic parser for `lspci -nnk`, `lsusb`, and Windows Device Manager Hardware IDs with direct `linux-hardware.org` device links.
-  - `src/engines/grubLoopback.ts`: Distro-aware GRUB2 loopback generator (`ubuntu-mint`, `fedora`, `debian-live`, `arch`) and interactive GPT partition layout sizer for `No-USB Partition Install`.
-  - `src/engines/offlineMentor.ts`: Deterministic local fallback synthesizer for Ask Mentor, Quick Summary, and Migration Audit when hosted statically (e.g., [GitHub Pages](https://manishr075.github.io/linux-unlocked/)) without a live `/api/ai/*` server.
-  - `src/data/distributions.ts`: Pure weighted distribution scoring engine (`scoreDistributions`).
-  - `src/studio/` builds the CRT, keyboard, circuit board and animated phosphor screen in Three.js. Drag or use the arrow keys to turn it, and press Home to reset. The loop stops offscreen, in background tabs and with reduced motion. Software rendering starts paused.
-  - `src/engines/MotherboardScene.ts`: Procedural 8-component 3D ATX motherboard with GLSL copper trace pulse shaders, procedural CanvasTextures, CAD workbench grid/ring, `RoomEnvironment` IBL, X-Ray CAD Blueprint edges, 3D-to-2D projected callout anchors, exploded view damping & scrubbing, idle render pause, and explicit GPU resource disposal.
-- **Static Hosting Support**: Includes `public/_redirects` + `public/_headers` (Cloudflare Pages / Netlify) and `.github/workflows/deploy-pages.yml` (automated Vite subpath build & deployment to GitHub Pages).
-- **Backend (`server.ts` -> `dist/server.js`)**: Express server on port 3000 serving Vite in development (or `dist/` with immutable asset caching & security headers in production) and rate-limited `/api/ai/*` endpoints supporting SSE streaming.
-- **Persistence**: Typed client-side `localStorage` under `linux-unlocked-state-v1` with live inspection, JSON export/import, and reset on `/about`.
+## Inside the sandbox
+
+1. `scripts/guest/inputs.mjs` checks SHA-256 digests and caches upstream binaries in `.vm-input/`. A changed download fails verification. The ISO extents in `ramdisk.mjs` are specific to this release. Recheck them when upgrading the ISO.
+2. `scripts/build-machine.mjs` assembles the RAM disk, boots Linux in the pinned v86 version and checks both the VGA mode and the guest's readiness message. It writes a compressed clean snapshot, runtime and manifest under `public/machine/`. Neither generated directory belongs in Git. The boot result is reused while the engine and guest recipe match.
+3. Only **Start Linux** requests the runtime and snapshot, approximately 34 MB in total. The PWA excludes these assets and iframe navigations from its app-shell cache. The starter page can work offline even if the machine cannot start.
+4. `useLinuxSession.ts` transfers public bytes into a sandboxed frame with an opaque origin. The emulator has 192 MiB of guest RAM, 8 MiB of video RAM, no network card, no host drives, no shared clipboard and no remote backend. The browser needs additional memory for emulation. It pauses the guest when the tab is hidden.
+5. The guest's serial script accepts a fixed menu of actions. Text input travels as keyboard events. The guest reports a kernel version and whether the sample file changed. Do not enter sensitive information or use the demo to analyse untrusted software.
+
+See [machine sources and notices](public/machine-sources.txt) for upstream software. The two wallpapers are generated from the original pixel landscape in `scripts/guest/wallpaper.mjs`. The CRT uses the Three.js scene in `src/studio/` and static views on devices without WebGL.
+
+## Publishing
+
+The existing GitHub Pages workflow builds with `VITE_BASE_PATH=/linux-unlocked/` on pushes to `master`. It serves the app as static files with a dedicated entry for `/try/` and a 404 fallback for other deep links. A pull request runs CI separately. For a root-domain host, use `bun run build` without the base path and serve `dist/` with a single-page fallback. Do not rewrite existing files under `machine/` to the app shell.

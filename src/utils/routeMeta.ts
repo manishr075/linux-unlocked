@@ -9,11 +9,12 @@ export interface RouteMetaEntry {
 const DEFAULT_META: RouteMetaEntry = {
   title: 'Linux Unlocked — Learn Linux by doing',
   description:
-    'Take apart a 3D computer, watch Linux boot and practice commands in a browser terminal. Explore 12 lessons, try a desktop and compare Linux distributions.',
+    'Run a real Linux desktop in your browser. Check your apps, try commands and compare distributions before changing your computer.',
 };
 
 export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
   '/': DEFAULT_META,
+  '/try': {title: 'Try Linux in your browser — Linux Unlocked', description: 'Start a Tiny Core Linux virtual machine. Edit a file, try the shell and explore a real Linux desktop in your browser.'},
   '/discover': {
     title: 'Discover Linux Architecture & Fundamentals — Linux Unlocked',
     description:
@@ -47,7 +48,7 @@ export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
   '/migration': {
     title: '8-Step Migration Planner & Live USB Boot Lab — Linux Unlocked',
     description:
-      'Plan a zero-regret switch with BitLocker/Fast Startup safeguards, disk layout preview, UEFI Live USB boot simulator, Markdown export, and Deep AI Audit.',
+      'Plan a backup, review your apps, practise booting a live USB and export a personal checklist.',
   },
   '/about': {
     title: 'About, Neutrality & Local Data Controls — Linux Unlocked',
@@ -65,7 +66,7 @@ export function useDocumentRouteMeta() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const entry = ROUTE_META_MAP[pathname] ?? DEFAULT_META;
+    const entry = ROUTE_META_MAP[pathname.replace(/\/$/, '') || '/'] ?? DEFAULT_META;
     document.title = entry.title;
     const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (descEl) {

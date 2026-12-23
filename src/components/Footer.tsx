@@ -93,7 +93,7 @@ export const Footer: React.FC = () => {
                   Terminal playground
                 </Link>
               </li>
-              <li><Link className="hover:text-paper" to="/#hardware">Hardware lab</Link></li>
+              <li><Link className="hover:text-paper" to="/try">Live Linux desktop</Link></li>
             </ul>
           </div>
 

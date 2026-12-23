@@ -473,10 +473,10 @@ export const MigrationPage: React.FC = () => {
               <div>
                 <div className="text-xs font-mono text-kernel-light">STEP 03 OF 08</div>
                 <h2 className="text-xl font-semibold text-paper mt-1">
-                  Software Inventory & Honest Trade-Off Review
+                  Which apps need a test?
                 </h2>
                 <p className="text-xs sm:text-sm text-userspace mt-1">
-                  Check every tool category you rely on weekly. Real blockers (Adobe CC, Excel VBA macros, kernel anti-cheat) are flagged explicitly.
+                  Your home page choices appear here. Select anything else you need for school, work or play.
                 </p>
               </div>
 
@@ -674,7 +674,7 @@ export const MigrationPage: React.FC = () => {
                         <span className="text-sm font-semibold text-paper">{opt.title}</span>
                         <span
                           className={`text-xs font-mono ${
-                            opt.riskLevel === 'Zero Disk Risk'
+                            opt.riskLevel === 'No install required'
                               ? 'text-[#34D399]'
                               : opt.riskLevel === 'Low Risk'
                                 ? 'text-kernel-light'

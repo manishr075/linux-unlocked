@@ -17,7 +17,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Daily Essentials',
     linuxStatus: 'Native on Linux',
     alternative: 'Native Firefox, Chromium, Chrome, or Brave',
-    honestNote: 'Works identically; sync bookmarks and passwords before migrating.',
+    honestNote: 'Open your usual sites, try your password manager and check any work extensions before you move.',
   },
   {
     id: 'ms-office',
@@ -25,8 +25,15 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Productivity',
     linuxStatus: 'Blocker / Trade-off',
     alternative: 'LibreOffice, OnlyOffice, or Microsoft 365 Web',
-    honestNote:
-      'Standard .docx/.xlsx files work well in OnlyOffice and LibreOffice, but complex Excel VBA macros, Power Query, and strict corporate desktop formatting remain real blockers.',
+    honestNote: 'Open a copy of a real assignment or spreadsheet in LibreOffice or Microsoft 365 on the web. Compare the formatting. Excel for the web cannot run VBA macros.',
+  },
+  {
+    id: 'exam-tools',
+    name: 'Proctored exams and lockdown browsers',
+    category: 'School & work',
+    linuxStatus: 'Blocker / Trade-off',
+    alternative: 'An approved campus machine or a supported device',
+    honestNote: 'Check the exact exam software with your school. Respondus LockDown Browser does not list Linux. Keep an approved device and try a practice exam before the deadline.',
   },
   {
     id: 'adobe-cc',
@@ -34,8 +41,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Creative',
     linuxStatus: 'Blocker / Trade-off',
     alternative: 'DaVinci Resolve (video), Krita, GIMP, Inkscape, Darktable',
-    honestNote:
-      'No native Linux support and Wine is unreliable. If client workflows mandate Adobe CC files daily, keep a Windows dual-boot or dedicated workstation.',
+    honestNote: 'If you need desktop Photoshop, Illustrator or Premiere for client files, keep a supported system. Try Krita, Inkscape or Kdenlive on a copy of a project.',
   },
   {
     id: 'anticheat-games',
@@ -43,8 +49,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Gaming',
     linuxStatus: 'Blocker / Trade-off',
     alternative: 'Dual-boot Windows or verify alternatives on AreWeAntiCheatYet.com',
-    honestNote:
-      'Kernel-level anti-cheat actively refuses to run on Linux/Proton. No workaround exists without publisher opt-in.',
+    honestNote: 'Check each game with its publisher. Anti-cheat support depends on the title. Keep Windows for required games that do not support Linux or Proton.',
   },
   {
     id: 'steam-games',
@@ -52,8 +57,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Gaming',
     linuxStatus: 'Strong Alternative',
     alternative: 'Native Steam client + Steam Play Proton',
-    honestNote:
-      'Most single-player and co-op games work smoothly via Proton. Check specific titles on ProtonDB.com.',
+    honestNote: 'Look up your favourite games on ProtonDB. Match recent reports to your graphics card and check controllers, saves and multiplayer separately.',
   },
   {
     id: 'dev-tools',
@@ -61,8 +65,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Development',
     linuxStatus: 'Native on Linux',
     alternative: 'Native Linux binaries + native Docker / Podman',
-    honestNote:
-      'Usually faster and cleaner on Linux than Windows/macOS because containers run natively without a VM.',
+    honestNote: 'Clone a small project and run its tests. Check any required IDE extensions, compilers and device drivers.',
   },
   {
     id: 'comms',
@@ -70,8 +73,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Communication',
     linuxStatus: 'Native on Linux',
     alternative: 'Official Flatpak or native packages',
-    honestNote:
-      'Full Wayland screen sharing works cleanly via PipeWire on current Discord, Zoom, and browser clients.',
+    honestNote: 'Start a test call. Share a window, play audio and see if the other person can hear it. Try your Bluetooth headset too.',
   },
   {
     id: 'video-audio',
@@ -79,7 +81,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
     category: 'Media & 3D',
     linuxStatus: 'Native on Linux',
     alternative: 'Official Linux releases & verified Flathub packages',
-    honestNote: 'First-class native support with hardware-accelerated encoding and PipeWire audio routing.',
+    honestNote: 'Record a short clip in OBS and export a sample project. Check your codecs, plugins and GPU encoder.',
   },
 ];
 
@@ -110,13 +112,13 @@ export const BACKUP_CHECKLIST_ITEMS = [
     title: 'Verify Your Backup Can Actually Be Read',
     detail:
       'An untested backup is not a backup. Plug the external drive into another device or open sample files to verify integrity before formatting any partition.',
-    critical: false,
+    critical: true,
   },
   {
     id: 'backup-windows-usb',
     title: 'Create a Windows/macOS Recovery Media (Optional Safety Net)',
     detail:
-      'Having a spare USB recovery drive guarantees you can return to your previous OS cleanly anytime if a work or hardware requirement changes.',
+      'Recovery media can help reinstall your previous OS. Keep a separate verified backup of your files.',
     critical: false,
   },
 ];
@@ -124,7 +126,7 @@ export const BACKUP_CHECKLIST_ITEMS = [
 export interface InstallOptionSpec {
   id: MigrationPlanState['installMethod'];
   title: string;
-  riskLevel: 'Zero Disk Risk' | 'Low Risk' | 'Moderate Risk' | 'High Data-Loss Risk Without Backup';
+  riskLevel: 'No install required' | 'Low Risk' | 'Moderate Risk' | 'High Data-Loss Risk Without Backup';
   bestFor: string;
   pros: string[];
   cons: string[];
@@ -134,15 +136,15 @@ export const INSTALL_OPTIONS: InstallOptionSpec[] = [
   {
     id: 'Live USB',
     title: 'Live USB Session (Try Without Installing)',
-    riskLevel: 'Zero Disk Risk',
-    bestFor: 'First-time hardware check (Wi-Fi, audio, sleep, display) with zero changes to your drive.',
+    riskLevel: 'No install required',
+    bestFor: 'A first hardware test. Stay in the live session and leave the installer closed.',
     pros: [
-      'Touches zero partitions on your internal SSD.',
-      'Tests real hardware drivers (lspci, lsusb, Wi-Fi, speakers) in 5 minutes.',
+      'Try the desktop without partitioning your internal drive.',
+      'Check Wi-Fi, audio, sleep and external monitors on your own computer.',
     ],
     cons: [
-      'Runs slower from USB flash speed and resets changes on reboot.',
-      'Not intended for long-term daily work.',
+      'Creating the USB overwrites the selected device. Check its name and capacity first.',
+      'A live session can still write to mounted drives. Avoid changing files there.',
     ],
   },
   {
@@ -151,7 +153,7 @@ export const INSTALL_OPTIONS: InstallOptionSpec[] = [
     riskLevel: 'Low Risk',
     bestFor: 'Learning the desktop, package managers, and terminal safely inside your current OS.',
     pros: [
-      'Instant snapshots and zero partitioning risk.',
+      'Use a virtual disk and take a snapshot before experimenting.',
       'Run Linux side-by-side with existing Windows/macOS apps.',
     ],
     cons: [
@@ -233,7 +235,7 @@ export const DEFAULT_MIGRATION_STATE: MigrationPlanState = {
   hardwareFormFactor: 'Laptop',
   gpuVendor: 'AMD Radeon',
   wifiChipset: 'Intel AX / BE',
-  selectedSoftware: ['browser', 'dev-tools', 'comms', 'steam-games'],
+  selectedSoftware: [],
   targetDistroId: 'fedora',
   backupChecklist: {
     'backup-321': false,
