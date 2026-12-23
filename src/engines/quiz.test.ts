@@ -224,3 +224,14 @@ test('Inline 68-byte WebAssembly benchmark & browser runtime capability probes e
   assert.equal(typeof report.webgpuSupported, 'boolean');
   assert.equal(typeof report.cssScrollDrivenSupported, 'boolean');
 });
+
+test('Switch checks start empty and exam requirements survive export and the offline review', () => {
+  assert.deepEqual(DEFAULT_MIGRATION_STATE.selectedSoftware, []);
+  const markdown = generateMigrationMarkdown({ ...DEFAULT_MIGRATION_STATE, selectedSoftware: ['exam-tools'] });
+  assert.match(markdown, /Blockers Flagged \(1\)/);
+  assert.match(markdown, /LockDown Browser/);
+  const audit = generateOfflineMigrationAudit({selectedSoftware:['Proctored exams and lockdown browsers']});
+  assert.match(audit.text, /practice exam/);
+  const results = searchAllDomains('Tiny Core');
+  assert.ok(results['Discover Lessons'].some((item) => item.route === '/try'));
+});

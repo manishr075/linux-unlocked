@@ -233,20 +233,6 @@ export interface TerminalResult {
   packageChange?: { action: 'install' | 'remove'; pkgId: string };
 }
 
-export interface HardwareComponentSpec {
-  id: string;
-  name: string;
-  shortLabel: string;
-  subsystem: string;
-  kernelInterface: string;
-  busPath: string;
-  role: string;
-  linuxCommand: string;
-  cameraOffset: [number, number, number];
-  explodedY: number;
-  anchor: [number, number, number];
-}
-
 export interface DesktopWindowState {
   id: string;
   appId: 'files' | 'terminal' | 'editor' | 'monitor' | 'software' | 'settings';

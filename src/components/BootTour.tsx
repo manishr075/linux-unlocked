@@ -8,10 +8,8 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Terminal,
+  ListChecks,
 } from 'lucide-react';
-import { DISCOVER_MODULES } from '../data/discover';
-import { useAppStore } from '../store/AppStoreContext';
 import type { attachWorkstation } from '../studio/controller';
 
 const sequence = [
@@ -160,8 +158,6 @@ function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) 
 }
 
 export function BootTour() {
-  const { state } = useAppStore();
-  const next = DISCOVER_MODULES.find((m) => !state.completedDiscoverIds.includes(m.id));
   const [step, setStep] = useState(0);
   const [tour, setTour] = useState(false);
   const steps = useRef<HTMLElement>(null);
@@ -193,7 +189,7 @@ export function BootTour() {
         <section className="intro-copy" aria-labelledby="hero-heading">
           <div>
             <div className="studio-tag">
-              <i /> Interactive Linux lab
+              <i /> Try it before you switch
             </div>
             <h1 id="hero-heading">
               <span>Linux</span>{' '}
@@ -202,20 +198,14 @@ export function BootTour() {
               </span>
             </h1>
             <p>
-              Take a computer apart, run your first commands and explore a Linux desktop. Right in your
-              browser.
+              Run a real Linux desktop in your browser. Then check the apps and games you’d miss before you switch.
             </p>
             <div className="hero-actions">
-              <Link className="action primary" to={next ? '/discover?module=' + next.id : '/discover'}>
-                {!next
-                  ? 'Review lessons'
-                  : state.completedDiscoverIds.length
-                    ? 'Resume lessons'
-                    : 'Start learning'}
-                <ArrowUpRight size={20} />
+              <Link className="action primary" to="/try">
+                Try Linux <ArrowUpRight size={20} />
               </Link>
-              <Link className="action" to="/terminal">
-                <Terminal size={19} /> Try terminal
+              <Link className="action" to="/#fit">
+                <ListChecks size={19} /> Check my apps
               </Link>
             </div>
           </div>
@@ -252,8 +242,8 @@ export function BootTour() {
               </div>
             ))}
           </div>
-          <Link to="/experience" className="inline-link">
-            Open the desktop simulator <ArrowUpRight size={17} />
+          <Link to="/try" className="inline-link">
+            Start a live Linux session <ArrowUpRight size={17} />
           </Link>
         </section>
       </div>

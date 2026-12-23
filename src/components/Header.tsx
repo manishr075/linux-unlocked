@@ -1,23 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  ArrowRightLeft, BookOpen, Boxes, ChevronDown, Code2, Compass, Cpu, FileText,
-  GraduationCap, Home, Info, Menu, Monitor, Route, Search, Sparkles, Terminal, User, X,
+  ArrowRightLeft, BookOpen, Boxes, ChevronDown, Code2, Compass, ListChecks, FileText,
+  GraduationCap, Home, Info, Menu, Monitor, Route, Search, CircleHelp, Terminal, User, X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 
 const PRIMARY = [
   { label: 'Home', to: '/', icon: Home },
+  { label: 'Try Linux', to: '/try', icon: Monitor },
   { label: 'Lessons', to: '/discover', icon: GraduationCap },
   { label: 'Terminal', to: '/terminal', icon: Terminal },
-  { label: 'Desktop', to: '/experience', icon: Monitor },
 ];
 
 const EXPLORE = [
+  { label: 'Check my apps', to: '/#fit', icon: ListChecks },
   { label: 'Linux Atlas', to: '/learn', icon: BookOpen },
   { label: 'Distro explorer', to: '/distributions', icon: Compass },
   { label: 'App alternatives', to: '/#apps', icon: ArrowRightLeft },
-  { label: 'Hardware lab', to: '/#hardware', icon: Cpu },
+  { label: 'Desktop layouts', to: '/experience', icon: Monitor },
   { label: 'Compatibility', to: '/compatibility', icon: Boxes },
   { label: 'Migration planner', to: '/migration', icon: Route },
   { label: 'Sources', to: '/sources', icon: FileText },
@@ -42,7 +43,7 @@ function ModeSwitch() {
         <User size={15} /> User
       </button>
       <button type="button" onClick={() => setSiteMode('dev')} aria-pressed={state.siteMode === 'dev'}
-        title="Technical lessons and hardware workbench (Alt+M)">
+        title="Live Linux lab and system internals (Alt+M)">
         <Code2 size={16} /> Dev
       </button>
     </div>
@@ -96,7 +97,7 @@ export function Header() {
       {(mobile ? [...PRIMARY, ...EXPLORE] : EXPLORE).map(({ label, to, icon: Icon }) => (
         <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}
           onClick={() => {
-            if (to === '/#apps' && state.siteMode === 'dev') setSiteMode('user');
+            if ((to === '/#apps' || to === '/#fit') && state.siteMode === 'dev') setSiteMode('user');
             setMenu(null);
           }}>
           <Icon size={17} /> {label}
@@ -127,7 +128,7 @@ export function Header() {
           <div className="hidden sm:block"><ModeSwitch /></div>
           <button type="button" className="mentor-trigger" onClick={() => setMentorOpen(true)}
             title="Ask Linux Mentor" aria-label="Open Linux Mentor chat">
-            <Sparkles size={18} />
+            <CircleHelp size={18} />
           </button>
           <button type="button" className="mobile-trigger" onClick={e => toggleMenu(e, 'mobile')}
             aria-label={menu === 'mobile' ? 'Close navigation menu' : 'Open navigation menu'}

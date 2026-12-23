@@ -163,6 +163,7 @@ export const TerminalPage: React.FC = () => {
             <div className="reader-tag">02 / Command line</div>
             <h1>Terminal playground</h1>
             <p>Practice {TERMINAL_COMMANDS_LIST.length} commands in a simulation. Your computer’s files stay untouched.</p>
+            <Link className="inline-link mt-3" to="/try">Open the live Linux desktop ↗</Link>
           </div>
         </div>
 

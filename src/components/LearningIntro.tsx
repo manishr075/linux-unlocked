@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, Check, Compass, Monitor, Terminal }
 import { DISCOVER_MODULES } from '../data/discover';
 import { useAppStore } from '../store/AppStoreContext';
 import { QuickTerminal } from './QuickTerminal';
+import { SwitchFit } from './SwitchFit';
 import { BootTour } from './BootTour';
 
 const exercises = [
@@ -18,7 +19,7 @@ function FirstCommands() {
   return (
     <section className="practice site-width" aria-labelledby="practice-heading" id="practice">
       <div>
-        <div className="chapter-label">03 / Shell practice</div>
+        <div className="chapter-label">04 / Shell practice</div>
         <h2 id="practice-heading">
           Your first
           <br /> four commands<span>.</span>
@@ -66,7 +67,7 @@ export function LearningIntro() {
     {
       id: 'book',
       icon: BookOpen,
-      title: 'Linux basics',
+      title: completed && remaining.length ? 'Resume lessons' : 'Linux basics',
       to: nextLesson,
       text: completed
         ? completed + ' of ' + DISCOVER_MODULES.length + ' lessons complete'
@@ -82,9 +83,9 @@ export function LearningIntro() {
     {
       id: 'display',
       icon: Monitor,
-      title: 'Desktop simulator',
+      title: 'Desktop layouts',
       to: '/experience',
-      text: 'Try four window layouts and launch your first Linux apps.',
+      text: 'Compare four ways to arrange your windows in a lightweight simulator.',
     },
     {
       id: 'compass',
@@ -98,8 +99,9 @@ export function LearningIntro() {
   return (
     <>
       <BootTour />
+      <SwitchFit />
       <section className="site-width path-section" aria-labelledby="paths">
-        <div className="chapter-label">02 / Learning paths</div>
+        <div className="chapter-label">03 / Learning paths</div>
         <div className="section-heading">
           <h2 id="paths">
             Choose your path<span>.</span>

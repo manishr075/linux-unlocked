@@ -4,13 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
+    "dev": "node scripts/build-machine.mjs && node --import tsx server.ts",
     "start": "node dist/server.js",
-    "build": "vite build && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
+    "build": "node scripts/build-machine.mjs && vite build && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit && eslint src server.ts",
-    "test": "tsx --test src/engines/*.test.ts",
+    "test": "node --import tsx --test src/engines/*.test.ts",
     "qa": "node scripts/qa-e2e.mjs"
   },
   "dependencies": {
@@ -22,18 +22,16 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.1.1",
-    "cannon-es": "^0.20.0",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "fuse.js": "^7.5.0",
-    "gsap": "^3.15.1",
-    "lenis": "^1.3.30",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "react-router-dom": "^7.18.7",
     "three": "^0.187.0",
+    "v86": "0.5.494",
     "vite": "^8.3.0"
   },
   "devDependencies": {

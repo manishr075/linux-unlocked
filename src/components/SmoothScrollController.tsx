@@ -12,8 +12,8 @@ export function SmoothScrollController() {
     const params = new URLSearchParams(search);
     const mode = params.get('mode');
     if (mode === 'dev' || mode === 'user') setSiteMode(mode);
-    else if (params.has('driver')) setSiteMode('dev');
-  }, [search, setSiteMode]);
+    else if (pathname === '/' && (hash === '#apps' || hash === '#fit')) setSiteMode('user');
+  }, [search, setSiteMode, pathname, hash]);
 
   // Clicking Home from halfway through the tour should also return to the intro.
   const homeKey = pathname === '/' && !hash && !search ? key : null;
@@ -24,8 +24,7 @@ export function SmoothScrollController() {
   }, [pathname, homeKey]);
 
   // Lazy routes may still be showing the loading boundary at navigation time.
-  const componentLink = pathname === '/' && new URLSearchParams(search).has('component');
-  const anchor = hash.slice(1) || (componentLink ? 'hardware' : '');
+  const anchor = hash.slice(1);
   useEffect(() => {
     if (!anchor) return;
     const reveal = () => {

@@ -13,7 +13,6 @@ export interface GraphicsTechSpec {
   summary: string;
   linuxStackNote: string;
   rolePattern: string;
-  actionHint?: 'glsl-thermal' | 'glsl-xray' | 'ascii' | 'physics' | 'gsap-tour';
 }
 
 export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
@@ -24,7 +23,7 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: '3D & WebXR',
     liveHere: true,
     summary:
-      'Drives our interactive 3D ATX motherboard scene: beveled ExtrudeGeometry PCBs, twin bent copper heatpipes, brushed metal bump maps, and instanced fin arrays.',
+      'The home page uses Three.js to render a CRT workstation with lighting, a curved screen and an interactive boot sequence.',
     linuxStackNote: 'Firefox / Chromium -> ANGLE / EGL -> Mesa Vulkan or OpenGL -> DRM/KMS',
     rolePattern: 'Core 3D scene graph, ACES Filmic lighting & raycast component picking',
   },
@@ -35,10 +34,9 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: 'GPU & Shaders',
     liveHere: true,
     summary:
-      'Custom vertex & fragment shaders running directly on the GPU. Powers our iridescent silicon chiplets, FLIR Ironbow Thermal IR lens, Fresnel X-Ray, and DMA pulses.',
+      'Vertex shaders position geometry. Fragment shaders set pixel colours, from reflections on glass to the glow of a display.',
     linuxStackNote: 'Compiled by Mesa NIR / SPIR-V (GLSL 4.60 or WGSL via WebGPU Dawn)',
     rolePattern: 'Iridescent materials, thermal fields, Fresnel edge glow & signal pulses',
-    actionHint: 'glsl-thermal',
   },
   {
     id: 'gsap-scrolltrigger',
@@ -47,10 +45,9 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: 'Motion & Typography',
     liveHere: true,
     summary:
-      'Maps continuous scroll position straight into 3D camera orbit azimuth/pitch and exploded chassis depth across the 4 hardware walkthrough stages.',
+      'Link the progress of an animation to scroll position, or play a scene when it enters the viewport.',
     linuxStackNote: 'VSynced frame loop aligned cleanly with Wayland / Mutter / KWin frame callbacks',
     rolePattern: 'Scroll-scrubbed 3D camera trajectories & multi-stage timelines',
-    actionHint: 'gsap-tour',
   },
   {
     id: 'lenis',
@@ -59,7 +56,7 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: 'Motion & Typography',
     liveHere: true,
     summary:
-      'Smooths wheel scrolling on the developer tour. Lessons and other tools use native browser scrolling.',
+      'Interpolates wheel movement over time. Check keyboard navigation and reduced motion before enabling it.',
     linuxStackNote: 'libinput scroll events and browser animation frames',
     rolePattern: 'Damped wheel interpolation synced via lenis.on("scroll", ScrollTrigger.update)',
   },
@@ -70,10 +67,9 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: 'Audio, Physics & Wasm',
     liveHere: true,
     summary:
-      'Rigid-body gravity, angular velocity, and box/plane collision response. Click "Drop Mass" on the 3D PCB to drop calibration copper weights onto the GPU & VRM surfaces.',
+      'A rigid body simulator for objects that bounce, slide or collide under gravity.',
     linuxStackNote: 'Runs deterministically in JS/WASM CPU worker alongside WebGL transforms',
     rolePattern: 'Rigid-body gravity (-9.82 m/s²), restitution & collision manifolds',
-    actionHint: 'physics',
   },
   {
     id: 'canvas-ui',
@@ -85,7 +81,6 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
       'Real-time post-processing passes (ASCII monospace luminance filter, fluid refraction, grain, heatmaps) composited cleanly over WebGL/DOM surfaces.',
     linuxStackNote: 'Canvas2D / WebGL framebuffer blit over compositor layers',
     rolePattern: 'Real-time ASCII glyph quantization & shader post-processing passes',
-    actionHint: 'ascii',
   },
   {
     id: 'webgpu',
@@ -105,7 +100,7 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: 'Audio, Physics & Wasm',
     liveHere: true,
     summary:
-      'Spatial 3D audio synthesizer using PannerNode HRTF ear filtering anchored to PCB component XYZ coordinates and rigid-body mass drop impacts (opt-in toggle).',
+      'A PannerNode positions a sound relative to the listener. Try the spatial tone above with headphones.',
     linuxStackNote: 'Routes through PipeWire / PulseAudio low-latency graph in Linux browsers',
     rolePattern: 'Opt-in HRTF 3D coordinate panning & procedural envelope synthesis',
   },

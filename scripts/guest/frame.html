@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+  />
+  <title>Tiny Core Linux</title>
+  <style>
+    html,
+    body,
+    #display,
+    canvas {
+      margin: 0;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: hidden;
+      background: #061314;
+      user-select: none;
+      touch-action: none;
+      cursor: none;
+    }
+    html.zoom,
+    .zoom body,
+    .zoom #display,
+    .zoom canvas {
+      touch-action: pan-x pan-y;
+    }
+    .zoom body {
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .zoom #display {
+      width: max(800px, 100vw) !important;
+      height: max(600px, 75vw) !important;
+    }
+    #display > div {
+      white-space: pre;
+      font: 12px monospace;
+    }
+  </style>
+  <body>
+    <div id="display">
+      <div></div>
+      <canvas></canvas>
+    </div>
+    <script src="./libv86.js"></script>
+    <script src="./frame.js"></script>
+  </body>
+</html>
