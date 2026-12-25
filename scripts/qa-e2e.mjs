@@ -193,6 +193,13 @@ async function main() {
       '/',
       '/discover',
       '/learn',
+      '/learn/history/',
+      '/learn/achievements/',
+      '/learn/articles/',
+      '/learn/saved/',
+      '/learn/ingenuity/',
+      '/learn/linus-torvalds/',
+      '/learn/linux-boot-architecture/',
       '/try',
       '/experience',
       '/terminal',
@@ -254,6 +261,37 @@ async function main() {
       deviceScaleFactor: 1,
       mobile: false,
     });
+
+    // Search from the index, follow a footnote, and open a saved article across navigations.
+    await client.navigateAndWaitReady(BASE_URL + '/learn/', 300);
+    const atlasCheck = await client.evalJs(`(async () => {
+      const wait = () => new Promise(r => setTimeout(r, 220));
+      const input = document.querySelector('#atlas-search');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Ingenuity');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await wait();
+      const search = location.search.includes('Ingenuity') && !!document.querySelector('.atlas-results a[href="/learn/ingenuity/"]');
+      document.querySelector('.atlas-results a')?.click();
+      await wait();
+      const reader = document.querySelector('#atlas-reader h1')?.textContent === 'Linux on Mars';
+      document.querySelector('[aria-label="Bookmark article"]')?.click();
+      document.querySelector('.atlas-body sup a')?.click();
+      await wait();
+      const citation = location.hash === '#ref-first-flight' && !!document.querySelector('#ref-first-flight a[href^="https://science.nasa.gov/"]');
+      document.querySelector('.atlas-tools nav a')?.click();
+      await wait();
+      document.querySelector('.atlas-nav a[href="/learn/saved/"]')?.click();
+      await wait();
+      const saved = !!document.querySelector('.atlas-results:first-of-type a[href="/learn/ingenuity/"]');
+      document.querySelector('.atlas-nav a[href="/learn/history/"]')?.click();
+      await wait();
+      Array.from(document.querySelectorAll('.atlas-filters button')).find(b => b.textContent === '1990s')?.click();
+      await wait();
+      const years = Array.from(document.querySelectorAll('.atlas-line time'), t => Number(t.textContent));
+      const era = years.includes(1991) && years.every(y => y >= 1990 && y < 2000);
+      return {search,reader,citation,saved,era};
+    })()`);
+    if (!Object.values(atlasCheck).every(Boolean)) throw new Error('Atlas check failed '+JSON.stringify(atlasCheck));
 
     // 1A. Boot the workstation, exercise the terminal and save a real switch requirement.
     await client.navigateAndWaitReady(`${BASE_URL}/`, 1200);
@@ -662,6 +700,7 @@ async function main() {
           totalRouteChecks: routeAudit.length,
           zeroOverflowAllViewports: routeAudit.every((r) => !r.overflow && r.h1Text.length > 0),
           externalFontRequests,
+          atlasCheck,
           userHomeCheck,
           homeCheck,
           machineCheck,

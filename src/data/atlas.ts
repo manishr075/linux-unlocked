@@ -38,7 +38,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'core-idea',
             heading: 'One Simple Pattern Across the Whole System',
             body: [
-              'Instead of inventing a completely different control panel for every part of your computer, Linux models almost everything — your documents, system settings, and even live CPU statistics — as readable files inside folders.',
+              'Linux exposes many kinds of information through files. Open a document and you read data from storage. Read /proc/cpuinfo and the kernel supplies information about the processor on demand.',
               'Once you learn a handful of simple actions like listing folders or reading a text file, those exact same skills work everywhere from a laptop to a cloud server.',
             ],
           },
@@ -54,7 +54,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'everyday-impact',
             heading: 'Predictable Troubleshooting',
             body: [
-              'Because settings are stored in plain text files rather than opaque binary databases, backing up a configuration or understanding why something changed is straightforward and reversible.',
+              'Many programs keep settings in text files. For example, Bash can read shortcuts from ~/.bashrc. Keeping a copy lets you compare edits and restore the version that worked.',
             ],
           },
         ],
@@ -141,7 +141,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'firmware',
             heading: 'Waking Up the Hardware',
             body: [
-              'When you press the power button, small software built into your motherboard (UEFI) checks that RAM, CPU, and storage are healthy, then hands control to a bootloader menu such as GRUB or systemd-boot.',
+              'On many PCs, firmware called UEFI sets up the hardware and launches a boot program such as GRUB. A menu may let you pick between operating systems.',
             ],
           },
           {
@@ -155,7 +155,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'systemd-target',
             heading: 'Starting Services & Login Screen',
             body: [
-              'Once the main drive is ready, Linux starts its first service manager (systemd), which turns on Wi-Fi, audio, and Bluetooth in parallel before presenting your graphical login screen.',
+              'On many distributions the first process is systemd. It starts background services and, on a desktop installation, usually a sign-in screen.',
             ],
             code: 'systemd-analyze\nsystemd-analyze blame | head -n 8',
           },
@@ -167,8 +167,8 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'firmware',
             heading: 'UEFI, Secure Boot & the EFI System Partition',
             body: [
-              'Modern PCs boot via UEFI from a small FAT32 EFI System Partition (ESP, mounted at /boot/efi). Major distributions like Ubuntu, Fedora, and openSUSE sign their shim bootloaders so UEFI Secure Boot works out of the box.',
-              'Installing Without a USB Drive (Internal FAT32 Partition Method): Because UEFI natively reads FAT32 partitions on internal drives too, users without a flash drive can shrink ~10 GB in Disk Management or GParted, format that staging volume as FAT32, extract the Linux ISO (or configure GRUB loopback via Grub2Win / /etc/grub.d/40_custom), boot its EFI file, and install onto a separate ext4/Btrfs partition—keeping the active FAT32 staging partition untouched until reboot.',
+              'UEFI can load boot programs from an EFI System Partition (ESP). Your distribution might mount this at /boot, /boot/efi or /efi. Secure Boot checks signatures before allowing boot code to run.',
+              'To see the boot process without installing a system, select a live USB in the firmware boot menu and choose the live session. Leave the installer closed. The Linux Mint guide below walks through the steps.',
             ],
           },
           {
@@ -220,7 +220,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
       'Dual-booting safely requires understanding the shared EFI System Partition and BitLocker/Secure Boot.',
     ],
     relatedIds: ['atlas-kernel-subsystems', 'atlas-processes-systemd'],
-    sourceIds: ['systemd-io', 'arch-wiki', 'kernel-org'],
+    sourceIds: ['systemd-io', 'arch-wiki', 'kernel-org', 'mint-guide'],
   },
   {
     id: 'atlas-kernel-subsystems',
@@ -268,7 +268,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'rings',
             heading: 'Ring 3 vs Ring 0 Boundaries',
             body: [
-              'User programs execute in Ring 3 and cross into Ring 0 via syscalls (openat, read, write, clone, socket). If a user program crashes, Ring 0 stays untouched.',
+              'On x86, ordinary programs run in Ring 3. System calls such as read and write ask the kernel to perform specific work in Ring 0. An error in one program usually affects only that process.',
             ],
           },
           {
@@ -560,7 +560,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'terminal-vs-shell',
             heading: 'Choosing Between Bash, Zsh, and Fish',
             body: [
-              'Bash is the universal default on nearly every Linux server and script. Zsh adds richer completion and plugin frameworks, while Fish offers friendly autosuggestions out of the box (though Fish syntax is not strictly POSIX-compatible).',
+              'Bash is common on Linux. Zsh offers programmable completion and Fish suggests commands as you type. The shells use different scripting syntax, so check which interpreter a script expects.',
             ],
           },
           {
@@ -586,7 +586,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'startup-files',
             heading: 'Login vs Interactive Non-Login Sourcing Order',
             body: [
-              'Login shells read /etc/profile and ~/.bash_profile; interactive non-login shells read ~/.bashrc. Exporting variables via ~/.profile ensures graphical Wayland sessions inherit them too.',
+              'An interactive Bash login shell reads /etc/profile, then the first readable file among ~/.bash_profile, ~/.bash_login and ~/.profile. An interactive non-login Bash shell normally reads ~/.bashrc. Graphical sessions can use other startup files.',
             ],
             code: 'env | sort | head -n 10',
           },
@@ -704,7 +704,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'encryption-mac',
             heading: 'Protecting Laptops with Disk Encryption',
             body: [
-              'Enabling full-disk encryption (LUKS) during installation ensures that if a laptop is ever lost or stolen, nobody can read your files without your boot passphrase.',
+              'When a laptop is powered off, LUKS can protect the contents of an encrypted volume. Use a strong passphrase and keep a separate backup. Once the volume is unlocked, normal permissions still matter.',
             ],
           },
         ],
@@ -715,7 +715,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'least-privilege',
             heading: 'Signed Repositories & Minimal Attack Surface',
             body: [
-              'Installing software from official repositories and verified Flathub apps eliminates the largest source of consumer malware: Trojanized installers downloaded from search ads.',
+              'Look for software in your distribution’s repositories first. On Flathub, check the publisher and permissions before installing. A verified publisher can still ship software with bugs.',
             ],
           },
           {
@@ -1003,7 +1003,7 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
             id: 'pids',
             heading: 'Every Running App Has an ID',
             body: [
-              'Every open program and background service gets a unique Process ID (PID). All processes descend in a family tree from PID 1 (systemd).',
+              'Processes have an identifier (PID) within their PID namespace. One app can start several processes. The first process, PID 1, is often systemd on a desktop. Other systems use a different init program.',
             ],
           },
           {
@@ -1156,16 +1156,16 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
         sections: [
           {
             id: 'licenses',
-            heading: 'Legal Guarantees Protecting Your Freedom',
+            heading: 'What the kernel license allows',
             body: [
-              'Open-source licenses ensure that Linux cannot be locked behind a paywall or hidden from security auditors. Anyone can study, share, and improve the software.',
+              'The Linux kernel uses version 2 of the GNU General Public License (GPL). A company can sell copies and support. When it distributes a kernel binary, it must also provide access to the corresponding source under the terms of the license.',
             ],
           },
           {
             id: 'standards',
-            heading: 'Keeping Your Files Yours Forever',
+            heading: 'Reading a file years later',
             body: [
-              'Open standards like Markdown, OpenDocument, SVG, and standard video/audio codecs ensure your documents remain readable without relying on a single vendor.',
+              'Open formats such as OpenDocument and SVG let different applications read and write the same kind of file. Test a representative document before switching apps, especially if you depend on precise layouts or fonts.',
             ],
           },
         ],
@@ -1212,6 +1212,6 @@ export const ATLAS_ARTICLES: AtlasArticle[] = [
       'Shared open standards (XDG, POSIX, OCI, Vulkan) keep the diverse Linux ecosystem cohesive.',
     ],
     relatedIds: ['atlas-fundamentals-unix-philosophy', 'atlas-distributions-guide'],
-    sourceIds: ['opensource-org', 'freedesktop', 'gnu-org'],
+    sourceIds: ['gpl-2', 'kernel-license', 'opensource-org', 'freedesktop'],
   },
 ];

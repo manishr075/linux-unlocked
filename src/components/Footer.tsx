@@ -73,9 +73,15 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/learn" className="hover:text-paper transition-colors">
+                <Link to="/learn/" className="hover:text-paper transition-colors">
                   Linux Atlas
                 </Link>
+              </li>
+              <li>
+                <Link to="/learn/history/" className="hover:text-paper transition-colors">History of Linux</Link>
+              </li>
+              <li>
+                <Link to="/learn/achievements/" className="hover:text-paper transition-colors">Achievements</Link>
               </li>
             </ul>
           </div>
@@ -135,7 +141,7 @@ export const Footer: React.FC = () => {
             Distribution names and trademarks belong to their respective upstream projects.
           </p>
           <p className="font-mono">
-            {online ? 'Simulated desktop and terminal' : 'Offline · Using the saved site'}
+            {online ? 'Live Linux and guided simulations' : 'Offline · Using the saved site'}
           </p>
         </div>
       </div>

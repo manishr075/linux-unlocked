@@ -1,3 +1,4 @@
+import { writeReferencePages } from './scripts/atlas-pages.ts';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
@@ -39,7 +40,7 @@ export default defineConfig(() => {
           navigateFallback: `${basePath}index.html`,
           navigateFallbackDenylist: [/^\/api\//, /\/machine\//],
           globIgnores: ["**/machine/**"],
-          globPatterns: ['**/*.{js,css,html,svg,woff2,woff,png,webp}'],
+          globPatterns: ['**/*.{js,css,html,svg,woff2,woff,png,jpg,webp}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
       }),
@@ -54,6 +55,7 @@ export default defineConfig(() => {
             return;
           }
           const distDir = path.resolve(import.meta.dirname, 'dist');
+          writeReferencePages(distDir, basePath);
           // A direct link to the live desktop should return a 200 on GitHub Pages.
           if (basePath !== '/') {
             fs.mkdirSync(path.join(distDir, 'try'), { recursive: true });

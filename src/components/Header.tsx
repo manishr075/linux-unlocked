@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   ArrowRightLeft, BookOpen, Boxes, ChevronDown, Code2, Compass, ListChecks, FileText,
-  GraduationCap, Home, Info, Menu, Monitor, Route, Search, CircleHelp, Terminal, User, X,
+  GraduationCap, History, Home, Info, Menu, Monitor, Route, Search, CircleHelp, Terminal, User, X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 
@@ -10,12 +10,13 @@ const PRIMARY = [
   { label: 'Home', to: '/', icon: Home },
   { label: 'Try Linux', to: '/try', icon: Monitor },
   { label: 'Lessons', to: '/discover', icon: GraduationCap },
+  { label: 'Linux Atlas', to: '/learn', icon: BookOpen },
   { label: 'Terminal', to: '/terminal', icon: Terminal },
 ];
 
 const EXPLORE = [
+  { label: 'History', to: '/learn/history/', icon: History },
   { label: 'Check my apps', to: '/#fit', icon: ListChecks },
-  { label: 'Linux Atlas', to: '/learn', icon: BookOpen },
   { label: 'Distro explorer', to: '/distributions', icon: Compass },
   { label: 'App alternatives', to: '/#apps', icon: ArrowRightLeft },
   { label: 'Desktop layouts', to: '/experience', icon: Monitor },
@@ -53,6 +54,8 @@ function ModeSwitch() {
 export function Header() {
   const { state, setSearchOpen, setMentorOpen, setSiteMode, searchOpen, mentorOpen } = useAppStore();
   const { pathname, key } = useLocation();
+  const currentPath = pathname.replace(/\/$/, '') || '/';
+  const isCurrent = (url: string) => (url.replace(/\/$/, '') || '/') === currentPath;
   const [menu, setMenu] = useState<'mobile' | 'explore' | null>(null);
   const root = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -95,7 +98,7 @@ export function Header() {
   const links = (mobile: boolean) => (
     <div className="menu-links">
       {(mobile ? [...PRIMARY, ...EXPLORE] : EXPLORE).map(({ label, to, icon: Icon }) => (
-        <Link key={to} to={to} aria-current={pathname === to ? 'page' : undefined}
+        <Link key={to} to={to} aria-current={isCurrent(to) ? 'page' : undefined}
           onClick={() => {
             if ((to === '/#apps' || to === '/#fit') && state.siteMode === 'dev') setSiteMode('user');
             setMenu(null);
@@ -114,7 +117,7 @@ export function Header() {
           {PRIMARY.map(({ to, label }) => <NavLink key={to} to={to}>{label}</NavLink>)}
           <div className="relative flex">
             <button type="button" onClick={e => toggleMenu(e, 'explore')} aria-expanded={menu === 'explore'}
-              className={EXPLORE.some(item => item.to === pathname) ? 'active' : ''}>
+              className={!pathname.startsWith('/learn') && EXPLORE.some(item => isCurrent(item.to)) ? 'active' : ''}>
               Explore <ChevronDown size={15} />
             </button>
             {menu === 'explore' && <div className="explore-menu">{links(false)}</div>}

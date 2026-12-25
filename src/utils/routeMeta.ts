@@ -14,16 +14,20 @@ const DEFAULT_META: RouteMetaEntry = {
 
 export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
   '/': DEFAULT_META,
-  '/try': {title: 'Try Linux in your browser — Linux Unlocked', description: 'Start a Tiny Core Linux virtual machine. Edit a file, try the shell and explore a real Linux desktop in your browser.'},
+  '/try': {
+    title: 'Try Linux in your browser — Linux Unlocked',
+    description:
+      'Start a Tiny Core Linux virtual machine. Edit a file, try the shell and explore a real Linux desktop in your browser.',
+  },
   '/discover': {
     title: 'Discover Linux Architecture & Fundamentals — Linux Unlocked',
     description:
       'Explore 12 Linux lessons with diagrams, short scenarios and working command examples. Switch between beginner, practical and technical explanations.',
   },
   '/learn': {
-    title: 'Linux Atlas Encyclopedia (14 Categories) — Linux Unlocked',
+    title: 'Linux Atlas — Linux Unlocked',
     description:
-      'Comprehensive vendor-neutral Linux reference covering kernels, permissions, processes, networking, Flatpak/repos, audio/PipeWire, and recovery.',
+      'A searchable Linux encyclopedia with a timeline, achievements, technical guides and original sources.',
   },
   '/experience': {
     title: 'Browser Desktop Simulator (Cinnamon, GNOME, KDE, Tiling) — Linux Unlocked',
@@ -56,9 +60,8 @@ export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
       'Vendor-neutral editorial standards, WCAG 2.2 AA accessibility commitment, live localStorage inspection, JSON export/import, and reset.',
   },
   '/sources': {
-    title: 'Primary Upstream Source Registry — Linux Unlocked',
-    description:
-      'Browse upstream technical sources across kernel.org, GNU, ArchWiki, Debian, Fedora, Ubuntu, freedesktop.org, ProtonDB, and LVFS.',
+    title: 'Sources and documentation — Linux Unlocked',
+    description: 'Books, manuals, historical archives, project documentation and community help.',
   },
 };
 
@@ -66,16 +69,21 @@ export function useDocumentRouteMeta() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const entry = ROUTE_META_MAP[pathname.replace(/\/$/, '') || '/'] ?? DEFAULT_META;
-    document.title = entry.title;
-    const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (descEl) {
-      descEl.content = entry.description;
-    }
-    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.content = entry.title;
-    }
+    let stale = false;
+    const apply = (entry: RouteMetaEntry) => {
+      if (stale) return;
+      document.title = entry.title;
+      document.querySelector('meta[name="description"]')?.setAttribute('content', entry.description);
+      document.querySelector('meta[property="og:description"]')?.setAttribute('content', entry.description);
+      document.querySelector('meta[property="og:title"]')?.setAttribute('content', entry.title);
+    };
+    if (pathname.startsWith('/learn/')) {
+      void import('../data/library').then(({ atlasMeta }) =>
+        apply(atlasMeta(pathname.split('/')[2] || 'overview')),
+      );
+    } else apply(ROUTE_META_MAP[pathname.replace(/\/$/, '') || '/'] ?? DEFAULT_META);
+    return () => {
+      stale = true;
+    };
   }, [pathname]);
 }
-

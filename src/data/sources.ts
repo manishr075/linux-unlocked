@@ -1,4 +1,5 @@
 import type { SourceReference } from '../types';
+import { REFERENCES } from './references.ts';
 
 export const SOURCES: SourceReference[] = [
   {
@@ -12,12 +13,12 @@ export const SOURCES: SourceReference[] = [
   },
   {
     id: 'gnu-org',
-    name: 'GNU Operating System Documentation',
-    publisher: 'Free Software Foundation',
+    name: 'GNU Coreutils manual pages',
+    publisher: 'Debian Manpages',
     domain: 'Kernel & Core',
-    url: 'https://www.gnu.org/manual/',
+    url: 'https://manpages.debian.org/trixie/coreutils/',
     scope:
-      'Reference manuals for GNU Coreutils, Bash, GCC, glibc, and the GNU General Public License (GPL).',
+      'Find the options for everyday commands such as ls, cat, wc, chmod and uname.',
   },
   {
     id: 'arch-wiki',
@@ -51,9 +52,9 @@ export const SOURCES: SourceReference[] = [
     name: 'Ubuntu Official Documentation',
     publisher: 'Canonical Ltd.',
     domain: 'Distributions',
-    url: 'https://help.ubuntu.com/',
+    url: 'https://ubuntu.com/desktop/docs/en/latest/',
     scope:
-      'Long-Term Support (LTS) lifecycle guides, Hardware Enablement (HWE) kernels, and desktop administration.',
+      'Getting started with Ubuntu Desktop, updates, drivers and administration.',
   },
   {
     id: 'freedesktop',
@@ -145,6 +146,7 @@ export const SOURCES: SourceReference[] = [
     scope:
       'Formal definition of open-source software licensing (GPL, MIT, Apache 2.0, BSD) and governance standards.',
   },
+  ...REFERENCES,
 ];
 
 export const SOURCE_BY_ID: Record<string, SourceReference> = Object.fromEntries(

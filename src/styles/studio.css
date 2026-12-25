@@ -234,3 +234,18 @@
 @media (prefers-reduced-motion:reduce) {
   .studio-controls .motion-toggle { display:none; }
 }
+
+/* A story from the Atlas */
+.history-window { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6%; align-items: center; padding-block: clamp(52px,6vw,112px); border-top: 1px solid var(--line); }
+.history-window h2 { font: 550 clamp(46px,5vw,80px)/1.02 var(--font-body); letter-spacing: -.063em; }
+.history-window p { max-width: 29em; font-size: clamp(16px,1.22vw,19px); line-height: 1.65; color: var(--text-secondary); margin: 22px 0 27px; }
+.history-window > div > div:last-child { display: flex; flex-wrap: wrap; gap: 18px 29px; }
+.history-window a:last-child { color: var(--paper); }
+.history-window figure { position: relative; border-radius: 14px; overflow: hidden; }
+.history-window img { width: 100%; height: auto; transform: scale(1.12); }
+.history-window figcaption { position: absolute; inset: auto 0 0; color: white; font: 11px var(--font-mono); padding: 45px 16px 14px; background: linear-gradient(transparent,#130e0cc9); }
+@media(max-width: 820px) {
+  .history-window { grid-template-columns: 1fr; gap: 26px; }
+  .history-window br { display: none; }
+  .history-window figcaption { font-size:10px; }
+}
