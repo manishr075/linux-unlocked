@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { m } from 'motion/react';
 import { Brain, RotateCcw, Send, Square, Trash2, X, Zap } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 import type { MentorMode } from '../types/api';
@@ -247,9 +246,7 @@ export const LinuxMentorDrawer: React.FC = () => {
                     }`}
                   >
                     {active && (
-                      <m.span
-                        layoutId="mentor-mode-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      <span
                         className="absolute inset-0 rounded-md bg-kernel"
                       />
                     )}

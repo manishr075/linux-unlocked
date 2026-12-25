@@ -75,7 +75,13 @@ The Chromium tests exercise 18 routes at five widths, Atlas search, bookmarks, f
 4. `useLinuxSession.ts` transfers public bytes into a sandboxed frame with an opaque origin. The emulator has 192 MiB of guest RAM, 8 MiB of video RAM, no network card, no host drives, no shared clipboard and no remote backend. The browser needs additional memory for emulation. It pauses the guest when the tab is hidden.
 5. The guest's serial script accepts a fixed menu of actions. Text input travels as keyboard events. The guest reports a kernel version and whether the sample file changed. Do not enter sensitive information or use the demo to analyse untrusted software.
 
-See [machine sources and notices](public/machine-sources.txt) for upstream software. The two wallpapers are generated from the original pixel landscape in `scripts/guest/wallpaper.mjs`. The CRT uses the Three.js scene in `src/studio/` and static views on devices without WebGL.
+See [machine sources and notices](public/machine-sources.txt) for upstream software. The two guest wallpapers come from `scripts/guest/wallpaper.mjs`.
+
+### Homepage rendering
+
+- The desktop loads as a WebP poster. **Explore in 3D** or a pause at the boot sequence loads the interactive workstation in `src/studio/`. Reduced motion and data saving keep automatic activation off. The four illustrated stages also work offline.
+- Visitors can choose Moonrise, Sunset or a plain background. The choice is stored with their desktop preferences. Run `node scripts/horizon.mjs` with ImageMagick installed to regenerate the two homepage landscapes. Normal builds use the checked-in WebPs.
+- The service worker caches the app and reference material using one HTML shell for offline navigation. The generated Atlas pages remain available for direct links and crawlers. The 3D code is cached on demand.
 
 ## Publishing
 

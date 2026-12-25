@@ -39,8 +39,18 @@ export default defineConfig(() => {
         workbox: {
           navigateFallback: `${basePath}index.html`,
           navigateFallbackDenylist: [/^\/api\//, /\/machine\//],
-          globIgnores: ["**/machine/**"],
-          globPatterns: ['**/*.{js,css,html,svg,woff2,woff,png,jpg,webp}'],
+          // React supplies the offline Atlas from one shell. Deep-link HTML is for
+          // direct online visits and crawlers. Keep the VM and WebGL off the cold path.
+          globPatterns: ['index.html', '**/*.{js,css,svg,woff2,png,jpg,webp}'],
+          globIgnores: [
+            '**/machine/**', '**/workstation-0.webp', '**/vendor-three*.js', '**/controller-*.js',
+            '**/*-latin-ext-*.woff2', '**/*-vietnamese-*.woff2',
+          ],
+          runtimeCaching: [{
+            urlPattern: /\/assets\/(?:vendor-three(?:-core)?|controller)-[\w-]+\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'linux-workstation', expiration: { maxEntries: 9 } },
+          }],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
       }),
@@ -78,11 +88,6 @@ export default defineConfig(() => {
                 name: 'vendor-react',
                 test: /node_modules\/(react|react-dom|react-router|scheduler)/,
                 priority: 30,
-              },
-              {
-                name: 'vendor-motion',
-                test: /node_modules\/(motion|framer-motion)/,
-                priority: 25,
               },
               {
                 name: 'vendor-three-core',

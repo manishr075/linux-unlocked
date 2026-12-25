@@ -31,7 +31,13 @@
 .machine-hint { margin-top:13px; font-size:13px; }
 .lab-guide,.machine-next { max-width:100%; }
 .lab-guide h2,.machine-next h2 { font:600 clamp(30px,3vw,52px)/1.06 var(--font-body); letter-spacing:-.055em; text-wrap:balance; }
-.lab-guide h2 { margin:12px 0 26px; }
+.lab-progress { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.lab-progress .chapter-label { margin:0; }
+.lab-progress > span { font:500 12px var(--font-mono); color:var(--muted); }
+.lab-guide h2 { margin:17px 0 25px; }
+.lab-guide li[data-done=true] { border-top-color:#89ac55; }
+.lab-guide li[data-done=true] h3 svg { display:inline; color:var(--signal); width:18px; height:18px; margin-left:12px; }
+.lab-guide .lab-finish { margin-bottom:20px; padding:12px 18px; border-left:2px solid var(--signal); background:#1a2213; }
 .lab-guide h2 span,.machine-links,.lab-guide .save-result { color:var(--signal); }
 .lab-guide ol { counter-reset:steps; }
 .lab-guide li { position:relative; padding:18px 0 18px 40px; border-top:1px solid var(--rim); }
@@ -78,7 +84,24 @@
   .live-page .machine-cover { padding-bottom:12%; }
   .live-page .machine-cover::before { background:linear-gradient(transparent 25%,#03111030 51%,#031011eb 92%); }
 }
-.machine { scroll-margin:90px 0 12px; }
+.machine { scroll-margin-block:4px 12px; }
+@media (min-width:941px) and (max-height:820px) {
+  .live-page { padding-block:20px; }
+  .live-page h1 { font-size:clamp(42px, 4.3vw, 56px); }
+  .live-page > header:first-child { margin-bottom:20px; }
+  .lab-guide h2 { margin:12px 0 18px; }
+  .lab-guide li { padding-block:12px; }
+  .lab-guide li::before { top:17px; }
+  .lab-guide li p { line-height:1.5; }
+  .lab-guide button { margin-top:3px; }
+  .live-page .machine-cover { padding-bottom:14%; }
+}
+@media (max-width: 540px) {
+  .lab-guide button { min-height:44px; }
+  .live-page .machine-cover span { font-size:11px; }
+  .live-page .machine-cover { padding-bottom:8%; }
+  .machine-cover .action { border-radius:12px; }
+}
 @media (min-width:941px) {
   .lab-guide { max-width:500px; }
 }

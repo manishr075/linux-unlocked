@@ -35,6 +35,7 @@ export const GlobalSearchModal: React.FC = () => {
 
 const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [query, setQuery] = useState('');
+  const [unavailable, setUnavailable] = useState(false);
   const [searchFn, setSearchFn] = useState<SearchEngineFn | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
@@ -45,11 +46,13 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   // Lazily load Fuse.js + 6-domain search corpus when modal mounts, restoring focus cleanly on close
   useEffect(() => {
     let mounted = true;
-    void import('../engines/search').then((mod) => {
-      if (mounted) {
-        setSearchFn(() => mod.searchAllDomains);
-      }
-    });
+    void import('../engines/search')
+      .then((mod) => {
+        if (mounted) setSearchFn(() => mod.searchAllDomains);
+      })
+      .catch(() => {
+        if (mounted) setUnavailable(true);
+      });
     return () => {
       mounted = false;
     };
@@ -134,7 +137,11 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
         <div ref={resultsRef} id="search-results" role={flatHits.length ? 'listbox' : undefined}
           aria-label={flatHits.length ? 'Search results' : undefined} className="max-h-[62dvh] overflow-y-auto p-4 space-y-5">
-          {!query.trim() ? (
+          {unavailable ? (
+            <div role="alert" className="py-6 text-center text-sm text-userspace">
+              Search couldn’t load. Check your connection and reload this page.
+            </div>
+          ) : !query.trim() ? (
             <div className="space-y-4">
               <p className="text-xs font-mono text-muted">
                 Try a topic
@@ -154,7 +161,7 @@ const GlobalSearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             </div>
           ) : !searchFn ? (
             <div className="py-10 text-center text-xs font-mono text-userspace">
-              Loading local search index...
+              Loading search…
             </div>
           ) : domainsWithHits.length === 0 ? (
             <div className="py-10 text-center space-y-2">

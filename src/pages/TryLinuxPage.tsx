@@ -40,6 +40,10 @@ export default function TryLinuxPage() {
   const [value, setValue] = useState('');
   const [night, setNight] = useState(false);
   const [last, setLast] = useState('');
+  const [opened, setOpened] = useState({ files: false, read: false });
+  // Saving is confirmed by the guest. The two shortcuts record requests to open apps.
+  const steps = [saved === true, opened.files, opened.read];
+  const progress = steps.filter(Boolean).length;
   const working = running && !paused;
   const loading = status.phase === 'loading' || status.phase === 'starting';
   useEffect(() => {
@@ -57,7 +61,9 @@ export default function TryLinuxPage() {
     if (running) stage.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }, [running]);
   function action(id: string, label?: string) {
+    if (!working) return;
     send('action', id);
+    if (id === 'files' || id === 'read') setOpened((old) => ({ ...old, [id]: true }));
     if (label) {
       stage.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       frame.current?.focus({ preventScroll: true });
@@ -69,6 +75,7 @@ export default function TryLinuxPage() {
     setZoom(false);
     setTyping(false);
     setNight(false);
+    setOpened({ files: false, read: false });
     setValue('');
     setLast('');
     start();
@@ -83,7 +90,9 @@ export default function TryLinuxPage() {
       <header>
         <div className="reader-tag">Linux lab &nbsp;/&nbsp; Live desktop</div>
         <h1>Try Linux</h1>
-        <p>A real Tiny Core Linux desktop in this tab. No account or installation needed.</p>
+        <p>
+          Open apps, browse files and run commands on a real Tiny Core Linux desktop in this tab.
+        </p>
       </header>
       <div className="machine-grid">
         <div>
@@ -272,16 +281,19 @@ export default function TryLinuxPage() {
           </p>
         </div>
         <aside className="lab-guide" aria-label="First Linux session">
-          <div className="chapter-label">First experiment</div>
+          <div className="lab-progress">
+            <div className="chapter-label">First experiment</div>
+            <span role="status">{progress} of 3 steps</span>
+          </div>
           <h2>
             One file, three apps<span>.</span>
           </h2>
           <ol>
-            <li>
-              <h3>Write a note</h3>
+            <li data-done={steps[0]}>
+              <h3>Write a note{steps[0] && <Check aria-label="Saved" />}</h3>
               <p>
-                Open the editor, add a line to <code>hello.txt</code> and press <kbd>Ctrl S</kbd>. On Mac, use
-                Control.
+                Add a line to <code>hello.txt</code>. Press <kbd>Ctrl S</kbd> in the editor, then check your
+                save below.
               </p>
               <div>
                 <button disabled={!working} onClick={() => action('editor', 'Editor')}>
@@ -301,17 +313,17 @@ export default function TryLinuxPage() {
                 ) : null}
               </p>
             </li>
-            <li>
-              <h3>Find it in Documents</h3>
+            <li data-done={steps[1]}>
+              <h3>Find it in Documents{steps[1] && <Check aria-label="Files requested" />}</h3>
               <p>
-                Look for your file in the home folder of <code>tc</code>, your Linux user.
+                Look for <code>hello.txt</code> in the Documents folder of your Linux user, <code>tc</code>.
               </p>
               <button disabled={!working} onClick={() => action('files', 'Files')}>
                 Show files <ArrowUpRight />
               </button>
             </li>
-            <li>
-              <h3>Read it in Terminal</h3>
+            <li data-done={steps[2]}>
+              <h3>Read it in Terminal{steps[2] && <Check aria-label="Read command sent" />}</h3>
               <p>
                 The command <code>cat</code> prints the saved file. See whether your new line made it.
               </p>
@@ -320,6 +332,12 @@ export default function TryLinuxPage() {
               </button>
             </li>
           </ol>
+          {working && progress === 3 && (
+            <p className="lab-finish">
+              See your line in the terminal? All three apps used the same file. Try editing it again and run{' '}
+              <code>cat ~/Documents/hello.txt</code> to see the difference.
+            </p>
+          )}
           {running && (
             <div className="lab-extras">
               <button disabled={!working} onClick={() => action('system', 'System info')}>
@@ -337,8 +355,8 @@ export default function TryLinuxPage() {
           <h2>Could this be your daily desktop?</h2>
           <p>
             Tiny Core is a small Linux distribution built for speed. Everyday desktops like Mint and Fedora
-            look different. This virtual PC has 192 MB of RAM, no internet and no access to your drives. Use a
-            live USB to test your actual Wi-Fi, sound and graphics.
+            look different. This virtual PC has 192 MB of RAM, no internet and no access to your drives. Use
+            a live USB to test your actual Wi-Fi, sound and graphics.
           </p>
           <div className="machine-links">
             <Link to="/experience">Preview four layouts</Link>

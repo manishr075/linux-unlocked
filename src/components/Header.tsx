@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   ArrowRightLeft, BookOpen, Boxes, ChevronDown, Code2, Compass, ListChecks, FileText,
-  GraduationCap, History, Home, Info, Menu, Monitor, Route, Search, CircleHelp, Terminal, User, X,
+  GraduationCap, History, Trophy, Home, Info, Menu, Monitor, Route, Search, CircleHelp, Terminal, User, X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 
@@ -14,14 +14,18 @@ const PRIMARY = [
   { label: 'Terminal', to: '/terminal', icon: Terminal },
 ];
 
-const EXPLORE = [
-  { label: 'History', to: '/learn/history/', icon: History },
+const SWITCH = [
   { label: 'Check my apps', to: '/#fit', icon: ListChecks },
   { label: 'Distro explorer', to: '/distributions', icon: Compass },
   { label: 'App alternatives', to: '/#apps', icon: ArrowRightLeft },
-  { label: 'Desktop layouts', to: '/experience', icon: Monitor },
   { label: 'Compatibility', to: '/compatibility', icon: Boxes },
   { label: 'Migration planner', to: '/migration', icon: Route },
+];
+
+const REFERENCE = [
+  { label: 'Linux history', to: '/learn/history/', icon: History },
+  { label: 'Achievements', to: '/learn/achievements/', icon: Trophy },
+  { label: 'Desktop layouts', to: '/experience', icon: Monitor },
   { label: 'Sources', to: '/sources', icon: FileText },
   { label: 'About & local data', to: '/about', icon: Info },
 ];
@@ -95,9 +99,10 @@ export function Header() {
     setMenu(menu === name ? null : name);
   };
 
-  const links = (mobile: boolean) => (
-    <div className="menu-links">
-      {(mobile ? [...PRIMARY, ...EXPLORE] : EXPLORE).map(({ label, to, icon: Icon }) => (
+  const links = (group: string, items: typeof PRIMARY) => (
+    <div className="menu-links" role="group" aria-label={group}>
+      <span aria-hidden="true">{group}</span>
+      {items.map(({ label, to, icon: Icon }) => (
         <Link key={to} to={to} aria-current={isCurrent(to) ? 'page' : undefined}
           onClick={() => {
             if ((to === '/#apps' || to === '/#fit') && state.siteMode === 'dev') setSiteMode('user');
@@ -117,15 +122,18 @@ export function Header() {
           {PRIMARY.map(({ to, label }) => <NavLink key={to} to={to}>{label}</NavLink>)}
           <div className="relative flex">
             <button type="button" onClick={e => toggleMenu(e, 'explore')} aria-expanded={menu === 'explore'}
-              className={!pathname.startsWith('/learn') && EXPLORE.some(item => isCurrent(item.to)) ? 'active' : ''}>
+              className={!pathname.startsWith('/learn') && [...SWITCH, ...REFERENCE].some(item => isCurrent(item.to)) ? 'active' : ''}>
               Explore <ChevronDown size={15} />
             </button>
-            {menu === 'explore' && <div className="explore-menu">{links(false)}</div>}
+            {menu === 'explore' && <div className="explore-menu">
+              {links('Plan a switch', SWITCH)}
+              {links('Explore Linux', REFERENCE)}
+            </div>}
           </div>
         </nav>
         <div className="header-actions">
           <button type="button" className="search-trigger" aria-keyshortcuts="Control+K Meta+K"
-            onClick={() => setSearchOpen(true)} onFocus={() => void import('../engines/search')}>
+            onClick={() => setSearchOpen(true)} onFocus={() => void import('../engines/search').catch(() => {})}>
             <Search size={17} /><span className="sr-only min-[1241px]:not-sr-only">Search</span>{' '}<kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
           </button>
           <div className="hidden sm:block"><ModeSwitch /></div>
@@ -145,7 +153,9 @@ export function Header() {
           <div className="sm:hidden flex items-center justify-between pb-3">
             <span className="text-sm text-slate-300">Interface mode</span><ModeSwitch />
           </div>
-          {links(true)}
+          {links('Start here', PRIMARY)}
+          {links('Plan a switch', SWITCH)}
+          {links('Explore Linux', REFERENCE)}
         </nav>
       )}
     </header>
