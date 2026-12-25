@@ -7,6 +7,8 @@ import { QuickTerminal } from './QuickTerminal';
 import { SwitchFit } from './SwitchFit';
 import { BootTour } from './BootTour';
 
+const marsImage=import.meta.env.BASE_URL+'atlas/ingenuity.webp';
+
 const exercises = [
   ['whoami', 'Find your username', 'The shell prints the account running the command.'],
   ['pwd', 'Locate yourself', 'Print the full path to your current directory.'],
@@ -100,13 +102,28 @@ export function LearningIntro() {
     <>
       <BootTour />
       <SwitchFit />
+      <section aria-labelledby="history-heading" className="site-width history-window">
+        <div>
+          <div className="chapter-label">From the Linux Atlas</div>
+          <h2 id="history-heading">Linux flew<br/> on Mars<span>.</span></h2>
+          <p>NASA planned five flights. Ingenuity made 72. Find out what the helicopter’s Linux computer did above the surface of Mars.</p>
+          <div>
+            <Link to="/learn/ingenuity/" className="inline-link">Read the story <ArrowUpRight size={17}/></Link>
+            <Link to="/learn/history/" className="inline-link">Explore Linux history <ArrowRight size={17}/></Link>
+          </div>
+        </div>
+        <figure>
+          <img width="1600" height="939" loading="lazy" alt="Illustration of the Ingenuity helicopter in flight over Mars" src={marsImage}/>
+          <figcaption>Artist’s concept · NASA/JPL-Caltech</figcaption>
+        </figure>
+      </section>
       <section className="site-width path-section" aria-labelledby="paths">
         <div className="chapter-label">03 / Learning paths</div>
         <div className="section-heading">
           <h2 id="paths">
             Choose your path<span>.</span>
           </h2>
-          <Link className="inline-link" to="/learn">
+          <Link className="inline-link" to="/learn/">
             Browse Linux Atlas <ArrowUpRight size={16} />
           </Link>
         </div>

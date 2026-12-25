@@ -204,3 +204,12 @@ button:disabled { cursor: not-allowed; }
   }
   .sim-window { animation: open-window .22s var(--ease); }
 }
+
+/* Text edition served directly by Pages when JavaScript is off. */
+.atlas-static { width: min(92%,48rem); margin: 2rem auto; line-height: 1.8; overflow-wrap: anywhere; }
+.atlas-static h1 { margin-block: 1em; font-size: 2rem; line-height: 1.22; }
+.atlas-static h2 { margin: 1.4em 0 .5em; font-size: 1.4rem; }
+.atlas-static p { margin-block: 1em; }
+.atlas-static a { color: var(--signal); text-decoration: underline; }
+.atlas-static ol { list-style: decimal; padding-inline-start: 2em; }
+.atlas-static pre { white-space: pre-wrap; }

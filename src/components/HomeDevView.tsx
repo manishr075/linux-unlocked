@@ -325,10 +325,10 @@ export function HomeDevView() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              to="/discover"
+              to="/learn/history/"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-paper text-canvas text-xs font-semibold"
             >
-              <BookOpen className="w-3.5 h-3.5" /> 12-Module Track
+              <BookOpen className="w-3.5 h-3.5" /> History of Linux
             </Link>
             <Link
               to="/sources"

@@ -1,164 +1,110 @@
-import React, { useMemo, useState } from 'react';
-import { BookOpen, ExternalLink, Search } from 'lucide-react';
-import { SOURCES } from '../data/sources';
-import type { SourceReference } from '../types';
+import { ArrowLeft, ArrowUpRight, Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { SOURCES, SOURCE_BY_ID } from '../data/sources';
+import '../styles/sources.css';
 
-const DOMAINS: SourceReference['domain'][] = [
-  'Kernel & Core',
-  'Distributions',
-  'Desktop & Packaging',
-  'Hardware & Firmware',
-  'Gaming & Compatibility',
-  'Ecosystem & Standards',
+const sections = Array.from(new Set(SOURCES.map((item) => item.domain))).sort();
+const picks = [
+  ['tlcl', 'Learn the shell'],
+  ['man-pages', 'Look up a command'],
+  ['mint-guide', 'Try a live USB'],
+  ['arch-wiki', 'Troubleshoot Linux'],
+  ['linux4noobs', 'Ask a question'],
+  ['kernel-patches', 'Contribute a patch'],
 ];
 
-export const SourcesPage: React.FC = () => {
-  const [selectedDomain, setSelectedDomain] = useState<SourceReference['domain'] | 'All'>('All');
-  const [query, setQuery] = useState('');
-
-  const filteredSources = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return SOURCES.filter((src) => {
-      if (selectedDomain !== 'All' && src.domain !== selectedDomain) return false;
-      if (!q) return true;
-      return (
-        src.name.toLowerCase().includes(q) ||
-        src.publisher.toLowerCase().includes(q) ||
-        src.domain.toLowerCase().includes(q) ||
-        src.scope.toLowerCase().includes(q)
-      );
-    });
-  }, [selectedDomain, query]);
-
+export function SourcesPage() {
+  const [params, setParams] = useSearchParams();
+  const filter = sections.find((domain) => domain === params.get('group')) || '';
+  const query = params.get('q') || '';
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const matches = SOURCES.filter((src) => {
+    if (filter && src.domain !== filter) return false;
+    const text = [src.name, src.publisher, src.scope, src.domain, src.url].join(' ').toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+  const pages = sections
+    .map((domain) => ({ domain, items: matches.filter((src) => src.domain === domain) }))
+    .filter((section) => section.items.length);
+  function change(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: key === 'q' });
+  }
   return (
-    <div className="site-width work-page py-10 sm:py-14 space-y-10">
-      {/* Header */}
-      <header className="space-y-4 border-b border-subtle pb-8">
-        <p className="reader-tag">
-          {SOURCES.length} references
-        </p>
-        <h1>
-          Sources & documentation
-        </h1>
-        <p className="text-sm sm:text-base text-userspace max-w-3xl leading-relaxed">
-          Check the guides against project manuals, standards and hardware databases.
+    <div className="site-width work-page registry">
+      <header>
+        <Link className="inline-link" to="/learn/">
+          <ArrowLeft size={16} /> Linux Atlas
+        </Link>
+        <h1>Sources &amp; documentation</h1>
+        <p>
+          Start with the manual for your version. Community answers are useful leads when you can compare
+          the hardware, software and date.
         </p>
       </header>
-
-      {/* Filter Bar */}
-      <section className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="relative w-full md:max-w-md">
-            <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search sources by project, publisher, or topic..."
-              aria-label="Search source registry"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-subtle text-paper placeholder-muted focus:outline-none focus:border-kernel"
-            />
-          </div>
-          <span className="text-xs font-mono text-userspace">
-            {filteredSources.length} of {SOURCES.length} sources displayed
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter sources by domain">
-          <button
-            type="button"
-            aria-pressed={selectedDomain === 'All'}
-            onClick={() => setSelectedDomain('All')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
-              selectedDomain === 'All'
-                ? 'bg-kernel border-kernel text-ink'
-                : 'bg-surface border-subtle text-userspace hover:text-paper'
-            }`}
-          >
-            All Domains
-          </button>
-          {DOMAINS.map((domain) => {
-            const active = selectedDomain === domain;
+      <div className="source-options">
+        <label>
+          <Search size={19} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => change('q', e.target.value)}
+            placeholder="Title, publisher or topic"
+            aria-label="Search source registry"
+          />
+        </label>
+        <select
+          aria-label="Filter sources by topic"
+          value={filter}
+          onChange={(e) => change('group', e.target.value)}
+        >
+          <option value="">All topics</option>
+          {sections.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+        <span role="status">
+          {matches.length} of {SOURCES.length} sources
+        </span>
+        {(filter || query) && <button onClick={() => setParams({})}>Reset</button>}
+      </div>
+      {!filter && !query && (
+        <nav className="source-picks" aria-label="Start with a task">
+          {picks.map(([id, label]) => {
+            const src = SOURCE_BY_ID[id];
             return (
-              <button
-                key={domain}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedDomain(domain)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors ${
-                  active
-                    ? 'bg-kernel border-kernel text-ink'
-                    : 'bg-surface border-subtle text-userspace hover:text-paper'
-                }`}
-              >
-                {domain}
-              </button>
+              <a href={src.url} target="_blank" rel="noopener noreferrer" key={id}>
+                <span>
+                  {label} <ArrowUpRight size={16} />
+                </span>
+                {src.name}
+              </a>
             );
           })}
-        </div>
-      </section>
-
-      {/* Sources Table / Cards */}
-      {filteredSources.length === 0 ? (
-        <div className="rounded-lg border border-subtle bg-surface p-8 text-center space-y-3">
-          <p className="text-sm text-userspace">No sources match your current filter.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedDomain('All');
-              setQuery('');
-            }}
-            className="px-3 py-1.5 text-xs font-medium rounded-md bg-elevated border border-active text-paper"
-          >
-            Reset Filters
-          </button>
-        </div>
-      ) : (
-        <div className="rounded-lg border border-subtle bg-surface overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[700px]">
-            <thead>
-              <tr className="border-b border-subtle bg-canvas text-[11px] font-mono uppercase text-muted">
-                <th className="p-4 w-64">Source & Publisher</th>
-                <th className="p-4 w-44">Domain</th>
-                <th className="p-4">Verification Scope</th>
-                <th className="p-4 w-36 text-right">Official URL</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-subtle text-xs sm:text-sm">
-              {filteredSources.map((src) => (
-                <tr key={src.id} className="hover:bg-elevated/50 transition-colors align-top">
-                  <td className="p-4">
-                    <div className="font-semibold text-paper flex items-start gap-2">
-                      <BookOpen className="w-4 h-4 text-kernel-light shrink-0 mt-0.5" />
-                      <span>{src.name}</span>
-                    </div>
-                    <div className="text-xs font-mono text-muted mt-1 pl-6">
-                      {src.publisher}
-                    </div>
-                  </td>
-                  <td className="p-4 font-mono text-xs text-[#A78BFA] whitespace-nowrap">
-                    {src.domain}
-                  </td>
-                  <td className="p-4 text-xs text-userspace leading-relaxed">
-                    {src.scope}
-                  </td>
-                  <td className="p-4 text-right whitespace-nowrap">
-                    <a
-                      href={src.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-kernel-light hover:underline"
-                    >
-                      Visit Source
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        </nav>
       )}
+      {pages.map(({ domain, items }) => (
+        <section key={domain}>
+          <h2>{domain}</h2>
+          <ul>
+            {items.map((item) => (
+              <li id={'source-' + item.id} key={item.id}>
+                <a target="_blank" rel="noopener noreferrer" href={item.url}>
+                  <div>
+                    <h3>{item.name}</h3>
+                    <small>{item.publisher}</small>
+                  </div>
+                  <p>{item.scope}</p>
+                  <ArrowUpRight size={21} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!pages.length && <p>No sources match. Try a publisher such as NASA, or clear the filters.</p>}
     </div>
   );
-};
+}

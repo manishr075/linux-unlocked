@@ -1,6 +1,6 @@
 # Linux Unlocked
 
-[Visit Linux Unlocked](https://manishr075.github.io/linux-unlocked/) · [Try Linux](https://manishr075.github.io/linux-unlocked/try/) · [Check my apps](https://manishr075.github.io/linux-unlocked/#fit)
+[Visit Linux Unlocked](https://manishr075.github.io/linux-unlocked/) · [Try Linux](https://manishr075.github.io/linux-unlocked/try/) · [Check my apps](https://manishr075.github.io/linux-unlocked/#fit) · [Linux Atlas](https://manishr075.github.io/linux-unlocked/learn/)
 
 Try a real Linux desktop in a browser, check the apps you rely on and plan a switch you can reverse. No account or install is needed.
 
@@ -17,16 +17,34 @@ Try a real Linux desktop in a browser, check the apps you rely on and plan a swi
 | `/` | Rotate a Three.js workstation, follow the four boot stages, check your apps, resume lessons, try four commands and compare layouts. Dev mode adds an illustrated system call trace, browser capabilities, a graphics reference and a practice terminal. |
 | `/try` | Start a real, emulated x86 Linux desktop, change its wallpaper, edit text and inspect live processes. |
 | `/discover` | Work through 12 lessons with three explanation levels, checks and diagrams. |
-| `/learn` | Browse the Linux Atlas, search, bookmark and revisit articles. |
+| `/learn/` | Search 35 Linux Atlas articles, open a featured story or discover a random entry. |
+| `/learn/history/` | Explore 19 milestones from 1969 to 2026 by decade. |
+| `/learn/achievements/` | See ten examples from school labs, engineering, gaming and science. |
+| `/learn/articles/` and `/learn/saved/` | Browse the A–Z index, filter by subject and revisit articles. |
+| `/learn/<slug>/` | Read, bookmark, print or share a specific article. |
 | `/experience` | Preview Cinnamon, GNOME, KDE and tiling layouts in a simulated desktop. |
 | `/terminal` | Practise shell commands, permissions, pipes, package management and missions in a simulated filesystem. |
 | `/distributions` | Take the six-question quiz and compare distributions. |
 | `/compatibility` | Check hardware and software records. Decode device IDs locally and follow links to relevant hardware tests. |
 | `/migration` | Review apps, backups, recovery, boot media and installation options. Print or export a Markdown plan. |
 | `/about` | Inspect, export, import or reset local progress. |
-| `/sources` | Follow references to the upstream documentation. |
+| `/sources` | Search 74 references, from original announcements to manuals, books and communities. |
 
 The homepage practice terminal, Terminal Playground and Desktop Simulator share their own in-memory practice filesystem. It is separate from the live Linux guest. Progress, bookmarks, layout preferences and switch plans use browser storage. Press **Ctrl+K** or **⌘K** for search and **Alt+M** to switch modes.
+
+## The Linux Atlas
+
+[Start with Linux](https://manishr075.github.io/linux-unlocked/learn/linux/) · [Follow the timeline](https://manishr075.github.io/linux-unlocked/learn/history/) · [Explore achievements](https://manishr075.github.io/linux-unlocked/learn/achievements/) · [Find a reference](https://manishr075.github.io/linux-unlocked/sources/)
+
+Search for a name, a year such as 1991 or a topic such as Mars. Open a numbered citation to see the source and publisher. Use **Suggest a correction on GitHub** to open a draft issue with the article title and space for evidence. Follow a related link to change subjects, or use the year links to move through the timeline. The 14 technical guides have beginner, practical and technical editions. Bookmarks and the last six articles you read stay in this browser.
+
+### Adding a reference article
+
+1. Add a stable ID, publisher, title, HTTPS URL and a short description to `src/data/references.ts`. Prefer release notes, original announcements, project manuals and research papers. Mark community resources as places to ask questions or find leads.
+2. Add the article to `src/data/chronicle.ts`. Give each section a heading, body and source IDs. Link to another entry with `[readable text](article-id)`. A year adds a milestone to History. A highlight adds an item to Achievements.
+3. Run the tests and build below. The build generates a directory for each entry, including the text, references and page metadata. Keep published slugs stable. Older links using `/learn?article=…` still open the guide.
+
+The [Ingenuity illustration](https://science.nasa.gov/photojournal/ingenuity-mars-helicopter-in-flight-artists-concept/) (PIA23961) and [first-flight photograph](https://science.nasa.gov/photojournal/ingenuitys-first-black-and-white-image-from-the-air/) (PIA24584) are credited to NASA/JPL-Caltech.
 
 ## Develop
 
@@ -47,7 +65,7 @@ QA_BROWSER_BIN="$(command -v google-chrome || command -v chromium)" bun run qa
 NODE_ENV=production bun run start
 ```
 
-The Chromium tests exercise 11 routes at five widths, WebGL, lesson progress, app selections and the VM. A real shell must modify a file in the guest for the live test to pass. Set `QA_SCREENSHOT_DIR` to save local browser captures.
+The Chromium tests exercise 18 routes at five widths, Atlas search, bookmarks, footnotes, history filters, WebGL, lesson progress, app selections and the VM. A real shell must modify a file in the guest for the live test to pass. Set `QA_SCREENSHOT_DIR` to save local browser captures.
 
 ## Inside the sandbox
 

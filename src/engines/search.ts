@@ -1,7 +1,8 @@
 import Fuse from 'fuse.js';
 import type { SearchDocument } from '../types';
 import { DISCOVER_MODULES } from '../data/discover';
-import { ATLAS_ARTICLES } from '../data/atlas';
+import { entries, articlePath } from '../data/library';
+import { SOURCES } from '../data/sources';
 import { DISTRIBUTIONS } from '../data/distributions';
 import { COMPATIBILITY_ENTRIES } from '../data/compatibility';
 import { TERMINAL_COMMAND_DOCS, TERMINAL_COMMANDS_LIST } from './vfs';
@@ -38,14 +39,55 @@ export function buildSearchCorpus(): SearchDocument[] {
     });
   }
 
-  for (const a of ATLAS_ARTICLES) {
+  docs.push(
+    {
+      id: 'linux-history',
+      domain: 'Linux Atlas',
+      title: 'History of Linux',
+      subtitle: 'Browse the Linux timeline by year and decade.',
+      keywords: 'Linux history timeline origins Unix GNU Linus',
+      route: '/learn/history/',
+    },
+    {
+      id: 'linux-achievements',
+      domain: 'Linux Atlas',
+      title: 'Linux achievements',
+      subtitle: 'Linux in schools, gaming, supercomputers and space.',
+      keywords: 'achievements milestones Linux impact',
+      route: '/learn/achievements/',
+    },
+    {
+      id: 'linux-sources',
+      domain: 'Linux Atlas',
+      title: 'Sources and documentation',
+      subtitle: 'Manuals, historical archives, communities and books.',
+      keywords: 'sources guides help references books',
+      route: '/sources/',
+    },
+  );
+  for (const a of entries) {
     docs.push({
-      id: `atlas-${a.id}`,
+      id: 'atlas-' + a.id,
       domain: 'Linux Atlas',
       title: a.title,
-      subtitle: `${a.category} — ${a.summary}`,
-      keywords: [a.title, a.category, a.summary, ...a.keyTakeaways].join(' '),
-      route: `/learn?article=${a.id}`,
+      subtitle: [a.year, a.category, a.summary].filter(Boolean).join(' · '),
+      keywords: [
+        a.id,
+        a.year,
+        a.highlight,
+        ...('depths' in a ? a.keyTakeaways : a.sections.map((s) => s.heading)),
+      ].join(' '),
+      route: articlePath(a),
+    });
+  }
+  for (const src of SOURCES) {
+    docs.push({
+      id: 'source-' + src.id,
+      domain: 'Linux Atlas',
+      title: src.name,
+      subtitle: 'Source · ' + src.publisher,
+      keywords: [src.name, src.publisher].join(' '),
+      route: '/sources/?q=' + encodeURIComponent(src.name),
     });
   }
 
@@ -139,13 +181,19 @@ const FUSE = new Fuse(CORPUS, {
 
 export function searchAllDomains(query: string): Record<SearchDocument['domain'], SearchDocument[]> {
   const trimmed = query.trim();
-  const hits = trimmed ? FUSE.search(trimmed, { limit: 24 }).map(r => r.item) : [];
+  const hits = trimmed ? FUSE.search(trimmed, { limit: 24 }).map((r) => r.item) : [];
   // A command name should always come before lessons that mention the command.
-  const exactCommand = CORPUS.find(item => item.id === 'cmd-' + trimmed.toLowerCase());
-  if (exactCommand) {
-    const index = hits.indexOf(exactCommand);
+  const q = trimmed.toLowerCase();
+  const article = entries.find(
+    (e) => e.id === q || e.title.toLowerCase() === q || (e.year && String(e.year) === q),
+  );
+  const exact =
+    CORPUS.find((item) => item.id === 'cmd-' + q) ??
+    (article && CORPUS.find((item) => item.id === 'atlas-' + article.id));
+  if (exact) {
+    const index = hits.indexOf(exact);
     if (index !== -1) hits.splice(index, 1);
-    hits.unshift(exactCommand);
+    hits.unshift(exact);
   }
 
   const grouped: Record<SearchDocument['domain'], SearchDocument[]> = {
@@ -158,8 +206,8 @@ export function searchAllDomains(query: string): Record<SearchDocument['domain']
   };
 
   // Keep groups in relevance order, including empty domains for callers that index by name.
-  const rankedDomains = new Set(hits.map(item => item.domain));
+  const rankedDomains = new Set(hits.map((item) => item.domain));
   for (const item of hits) grouped[item.domain].push(item);
-  const ranked = Object.fromEntries([...rankedDomains].map(key => [key, grouped[key]]));
+  const ranked = Object.fromEntries([...rankedDomains].map((key) => [key, grouped[key]]));
   return { ...ranked, ...grouped };
 }

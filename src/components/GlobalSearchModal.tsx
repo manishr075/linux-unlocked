@@ -9,11 +9,11 @@ const QUICK_SUGGESTIONS = [
   'kernel',
   'Wayland',
   'Fedora',
-  'NVIDIA',
+  'History of Linux',
   'BitLocker',
   'grep',
   'permissions',
-  'Flatpak',
+  'Mars',
 ];
 
 type SearchEngineFn = (query: string) => Record<SearchDocument['domain'], SearchDocument[]>;

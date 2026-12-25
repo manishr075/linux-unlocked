@@ -11,6 +11,9 @@ export interface SourceReference {
     | 'Desktop & Packaging'
     | 'Hardware & Firmware'
     | 'Gaming & Compatibility'
+    | 'History & archives'
+    | 'Linux in use'
+    | 'Books & help'
     | 'Ecosystem & Standards';
   url: string;
   scope: string;

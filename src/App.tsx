@@ -73,7 +73,7 @@ export default function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/try" element={<TryLinuxPage />} />
                     <Route path="/discover" element={<DiscoverPage />} />
-                    <Route path="/learn" element={<LearnPage />} />
+                    <Route path="/learn/:slug?" element={<LearnPage />} />
                     <Route path="/experience" element={<ExperiencePage />} />
                     <Route path="/terminal" element={<TerminalPage />} />
                     <Route path="/distributions" element={<DistributionsPage />} />
