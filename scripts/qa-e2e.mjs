@@ -298,6 +298,13 @@ async function main() {
     await client.captureIfRequested('home-user-1440.png');
     const userHomeCheck = await client.evalJs(`(async () => {
       const model = document.querySelector('.studio-model');
+      const lightweight = model?.dataset.renderer === 'idle' &&
+        !performance.getEntriesByType('resource').some(r => r.name.includes('/vendor-three'));
+      document.querySelector('.scene-switch [aria-label="Plain background"]')?.click();
+      await new Promise(r => setTimeout(r, 100));
+      const plain = document.querySelector('.studio')?.dataset.scene === 'plain' &&
+        !document.querySelector('.horizon img');
+      document.querySelector('.scene-switch [aria-label="Moonrise"]')?.click();
       document.getElementById('boot')?.scrollIntoView({ behavior: 'instant' });
       const steps = document.querySelectorAll('.step-list button');
       steps[2]?.click();
@@ -338,12 +345,13 @@ async function main() {
       await new Promise(r => setTimeout(r, 80));
       const translatorHasLsblk = document.body.textContent.includes('GParted / GNOME Disks');
       return {
-        kernelView, finishedPractice, ranCommand, pathCount: paths.length, hasUserView,
+        lightweight, plain, kernelView, finishedPractice, ranCommand, pathCount: paths.length, hasUserView,
         primary, switchCheck, translatorHasLsblk,
       };
     })()`);
     await client.captureIfRequested('switch-1440.png');
     if (
+      !userHomeCheck.lightweight || !userHomeCheck.plain ||
       !userHomeCheck.kernelView || !userHomeCheck.finishedPractice || !userHomeCheck.ranCommand ||
       userHomeCheck.pathCount !== 4 || !userHomeCheck.hasUserView || !userHomeCheck.switchCheck ||
       userHomeCheck.primary !== '/try' || !userHomeCheck.translatorHasLsblk
@@ -407,12 +415,18 @@ async function main() {
         button('Check save')?.click();
       }
       const wrote=document.querySelector('.save-result')?.textContent.includes('saved your change');
+      const saveStep = document.querySelector('.lab-guide li')?.dataset.done === 'true';
+      button('Show files')?.click();
+      await delay(150);
+      button('Read note')?.click();
+      await delay(150);
+      const shortcuts = document.querySelectorAll('.lab-guide li[data-done="true"]').length === 3;
       document.querySelector('[aria-label="Pause Linux"]')?.click();
       await delay(200);
       const paused=!!document.querySelector('.machine-cover')&&button('Terminal')?.disabled;
       document.querySelector('[aria-label="Resume Linux"]')?.click();
       await delay(500);
-      return {idle,kernel,sandbox,clean,wrote,paused,resumed:!document.querySelector('.machine-cover')};
+      return {idle,kernel,sandbox,clean,wrote,saveStep,shortcuts,paused,resumed:!document.querySelector('.machine-cover')};
     })()`);
     if(machineCheck.error||machineCheck.sandbox!=='allow-scripts'||!Object.values(machineCheck).every(Boolean))
       throw new Error('Live Linux check: '+JSON.stringify(machineCheck));
@@ -740,4 +754,3 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
-

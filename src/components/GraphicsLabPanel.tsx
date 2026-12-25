@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { m } from 'motion/react';
 import {
   Activity,
   ChevronDown,
@@ -247,7 +246,7 @@ export const GraphicsLabPanel: React.FC = () => {
 
             <svg viewBox="0 0 100 100" className="w-16 h-16 shrink-0" aria-hidden="true">
               <circle cx="50" cy="50" r="38" fill="none" stroke="#27272A" strokeWidth="6" />
-              <m.circle
+              <circle
                 cx="50"
                 cy="50"
                 r="38"
@@ -256,11 +255,11 @@ export const GraphicsLabPanel: React.FC = () => {
                 strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray="239"
-                animate={{ strokeDashoffset: 239 - (239 * activeMachine.rpm) / 100 }}
-                transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                strokeDashoffset={239 - (239 * activeMachine.rpm) / 100}
+                className="rpm-gauge"
                 transform="rotate(-90 50 50)"
               />
-              <m.line
+              <line
                 x1="50"
                 y1="50"
                 x2="50"
@@ -268,9 +267,8 @@ export const GraphicsLabPanel: React.FC = () => {
                 stroke="#FAFAFA"
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                style={{ originX: '50px', originY: '50px' }}
-                animate={{ rotate: activeMachine.angle }}
-                transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                style={{ transformOrigin: '50px 50px', transform: `rotate(${activeMachine.angle}deg)` }}
+                className="rpm-gauge"
               />
             </svg>
           </div>

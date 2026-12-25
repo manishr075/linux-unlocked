@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { m } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -163,12 +162,9 @@ export const DiscoverPage: React.FC = () => {
             </div>
 
             {/* Depth-Specific Explanation Body */}
-            <m.div
+            <div
               key={`${mod.id}-${depth}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24 }}
-              className="space-y-4 pt-2"
+              className="enter-content space-y-4 pt-2"
               data-testid="discover-depth-body"
               data-depth={depth}
             >
@@ -185,7 +181,7 @@ export const DiscoverPage: React.FC = () => {
                   {p}
                 </p>
               ))}
-            </m.div>
+            </div>
 
             {/* Depth-Specific Code Example */}
             {depthContent.codeExample && (

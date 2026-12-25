@@ -38,6 +38,13 @@ export function attachWorkstation(
     if (!frame && !document.hidden && visible && width && !signal.aborted)
       frame = requestAnimationFrame(render);
   }
+  // Once the case is open, the diagram can sleep until the next input.
+  // Waking it on scroll also covers the transition back into the hero.
+  let animateUntil = 0;
+  function wake() {
+    animateUntil = performance.now() + 1800;
+    invalidate();
+  }
   function render(now: number) {
     frame = 0;
     if (signal.aborted || !visible || document.hidden || !width) return;
@@ -69,7 +76,7 @@ export function attachWorkstation(
       ready = true;
       onReady();
     }
-    if (!still) invalidate();
+    if (!still && (progress < 1 || now < animateUntil)) invalidate();
   }
   const resize = new ResizeObserver(([entry]) => {
     const w = entry.contentRect.width;
@@ -79,17 +86,20 @@ export function attachWorkstation(
   resize.observe(canvas);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    invalidate();
+    if (visible) wake();
   });
   observer.observe(canvas);
+  window.addEventListener('scroll', () => {
+    if (!paused && !media.matches && visible && getReveal() < 1) wake();
+  }, { signal, passive: true });
   function reset() {
     rotation = tilt = parallax = elevation = 0;
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
-    invalidate();
+    wake();
   }
   function nudge(delta: number) {
     rotation += delta;
-    invalidate();
+    wake();
   }
   canvas.addEventListener(
     'pointerdown',
@@ -107,7 +117,7 @@ export function attachWorkstation(
       if (drag && e.pointerId === drag.pointer) {
         rotation = drag.turn + ((e.clientX - drag.x) * 5.4) / canvas.clientWidth;
         tilt = Math.max(-0.24, Math.min(0.34, drag.tilt + (e.clientY - drag.y) * 0.0045));
-        invalidate();
+        wake();
       } else if (e.pointerType === 'mouse') {
         parallax = (e.offsetX / canvas.clientWidth - 0.5) * 0.272;
         elevation = (e.offsetY / canvas.clientHeight - 0.5) * 0.127;
@@ -126,11 +136,12 @@ export function attachWorkstation(
     'lostpointercapture',
     () => {
       drag = undefined;
+      wake();
     },
     { signal },
   );
-  document.addEventListener('visibilitychange', invalidate, { signal });
-  media.addEventListener('change', invalidate, { signal });
+  document.addEventListener('visibilitychange', wake, { signal });
+  media.addEventListener('change', wake, { signal });
   canvas.addEventListener('webglcontextlost', onLoss, { signal });
   return {
     nudge,
@@ -144,7 +155,7 @@ export function attachWorkstation(
     },
     pause(value: boolean) {
       paused = value;
-      invalidate();
+      wake();
     },
     destroy() {
       abort.abort();

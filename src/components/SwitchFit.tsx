@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowDown,
   ArrowUpRight,
   Check,
   Code2,
@@ -48,6 +49,10 @@ export function SwitchFit() {
   const selected = state.migration.selectedSoftware;
   const items = MIGRATION_SOFTWARE_CATALOG.filter((item) => selected.includes(item.id));
   const blockers = items.filter((item) => item.linuxStatus === 'Blocker / Trade-off');
+  function clearChoices() {
+    updateMigration({ selectedSoftware: selected.filter(value => !choices.some(([id]) => id === value)) });
+    document.querySelector<HTMLButtonElement>('.fit-options button')?.focus({ preventScroll: true });
+  }
   function toggle(id: string) {
     updateMigration({
       selectedSoftware: selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id],
@@ -61,7 +66,7 @@ export function SwitchFit() {
           What do you need to keep<span>?</span>
         </h2>
         <p className="tool-copy">
-          Pick the things you rely on. We’ll add them to your switch plan on this device.
+          Choose what you use every day. Your picks are saved in your switch plan on this device.
         </p>
         <div className="fit-options" role="group" aria-label="Things I use">
           {choices.map(([id, label, Icon]) => {
@@ -75,11 +80,21 @@ export function SwitchFit() {
             );
           })}
         </div>
-        <Link to="/#apps" className="inline-link">
-          Search by app name <ArrowRight size={16} />
-        </Link>
+        <div className="fit-actions">
+          {items.length > 0 && (
+            <>
+              <a href="#fit-result" className="inline-link fit-jump">
+                View results ({items.length}) <ArrowDown size={16} />
+              </a>
+              <button onClick={clearChoices}>Clear choices</button>
+            </>
+          )}
+          <Link to="/#apps" className="inline-link">
+            Search by app name <ArrowRight size={16} />
+          </Link>
+        </div>
       </div>
-      <div className="fit-result" data-warning={blockers.length > 0}>
+      <div className="fit-result" id="fit-result" tabIndex={-1} data-warning={blockers.length > 0}>
         <div role="status">
           <div className="fit-tag">
             {!items.length
@@ -109,7 +124,7 @@ export function SwitchFit() {
             </p>
           )}
         </div>
-        {items.map((item) => {
+        {[...blockers, ...items.filter(item => !blockers.includes(item))].map((item) => {
           const source = sources[item.id];
           const warning = blockers.includes(item);
           return (

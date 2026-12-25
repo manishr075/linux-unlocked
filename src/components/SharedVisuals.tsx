@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { m } from 'motion/react';
 import { Zap } from 'lucide-react';
 import type { DiscoverModule, ExplanationDepth } from '../types';
 import { postJsonOrSse } from '../utils/aiStream';
@@ -34,9 +33,7 @@ export const DepthSwitcher: React.FC<{
             }`}
           >
             {active && (
-              <m.span
-                layoutId="depth-switcher-pill"
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              <span
                 className="absolute inset-0 rounded-md bg-kernel"
               />
             )}
@@ -349,16 +346,14 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
         {spec.nodes.map((node, idx) => {
           const active = idx === clampedIdx;
           return (
-            <m.button
+            <button
               key={node.label}
               type="button"
               role="option"
               aria-selected={active}
               onClick={() => setSelectedIdx(idx)}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.28, delay: idx * 0.05 }}
-              className="w-full text-left flex items-stretch gap-3 group"
+              className="enter-content w-full text-left flex items-stretch gap-3 group"
+              style={{ animationDelay: `${idx * 45}ms` }}
             >
               <div className="flex flex-col items-center w-6 shrink-0 pt-2">
                 <span
@@ -382,7 +377,7 @@ export const DiscoverDiagram: React.FC<{ type: DiscoverModule['diagramType'] }> 
                 <span className="text-sm font-medium text-paper">{node.label}</span>
                 <span className="text-xs font-mono text-userspace">{node.sub}</span>
               </div>
-            </m.button>
+            </button>
           );
         })}
       </div>

@@ -252,6 +252,7 @@ export interface DesktopWindowState {
 }
 
 export interface DesktopPreferences {
+  scene?: 'moonrise' | 'sunset' | 'plain';
   wallpaper: 'graphite-grid' | 'kernel-slate' | 'alpine-dusk' | 'blueprint-navy';
   accent: 'blue' | 'violet' | 'emerald' | 'cyan';
   taskbarPosition: 'bottom' | 'top';

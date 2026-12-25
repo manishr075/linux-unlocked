@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Compass, Monitor, Terminal } from 'lucide-react';
-import { DISCOVER_MODULES } from '../data/discover';
+import { lessonChecks } from '../data/lessonChecks';
 import { useAppStore } from '../store/AppStoreContext';
 import { QuickTerminal } from './QuickTerminal';
 import { SwitchFit } from './SwitchFit';
 import { BootTour } from './BootTour';
 
-const marsImage=import.meta.env.BASE_URL+'atlas/ingenuity.webp';
+const marsImage = import.meta.env.BASE_URL + 'atlas/ingenuity-preview.webp';
 
 const exercises = [
   ['whoami', 'Find your username', 'The shell prints the account running the command.'],
@@ -62,9 +62,11 @@ function FirstCommands() {
 
 export function LearningIntro() {
   const { state } = useAppStore();
-  const remaining = DISCOVER_MODULES.filter((m) => !state.completedDiscoverIds.includes(m.id));
-  const completed = DISCOVER_MODULES.length - remaining.length;
-  const nextLesson = remaining.length ? '/discover?module=' + remaining[0].id : '/discover';
+  // The checks follow the lesson order. Leave the full lesson text on the reader route.
+  const lessons = Object.keys(lessonChecks);
+  const remaining = lessons.filter((id) => !state.completedDiscoverIds.includes(id));
+  const completed = lessons.length - remaining.length;
+  const nextLesson = remaining.length ? '/discover?module=' + remaining[0] : '/discover';
   const paths = [
     {
       id: 'book',
@@ -72,7 +74,7 @@ export function LearningIntro() {
       title: completed && remaining.length ? 'Resume lessons' : 'Linux basics',
       to: nextLesson,
       text: completed
-        ? completed + ' of ' + DISCOVER_MODULES.length + ' lessons complete'
+        ? completed + ' of ' + lessons.length + ' lessons complete'
         : 'Learn what a kernel does and how the parts of a Linux system fit together.',
     },
     {
@@ -113,7 +115,7 @@ export function LearningIntro() {
           </div>
         </div>
         <figure>
-          <img width="1600" height="939" loading="lazy" alt="Illustration of the Ingenuity helicopter in flight over Mars" src={marsImage}/>
+          <img width="800" height="470" loading="lazy" fetchPriority="low" decoding="async" alt="Illustration of the Ingenuity helicopter in flight over Mars" src={marsImage}/>
           <figcaption>Artist’s concept · NASA/JPL-Caltech</figcaption>
         </figure>
       </section>

@@ -8,8 +8,15 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Box,
+  Moon,
+  Sunset,
+  CircleOff,
+  Power,
+  Clock3,
   ListChecks,
 } from 'lucide-react';
+import { useAppStore } from '../store/AppStoreContext';
 import type { attachWorkstation } from '../studio/controller';
 
 const sequence = [
@@ -39,13 +46,74 @@ const sequence = [
   },
 ];
 
-function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) {
+const scenes = [
+  ['moonrise', 'Moonrise', Moon],
+  ['sunset', 'Sunset', Sunset],
+  ['plain', 'Plain background', CircleOff],
+] as const;
+
+function saveData() {
+  return !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+}
+
+function SceneSwitch({ scene }: { scene: string }) {
+  const { updateDesktopPrefs } = useAppStore();
+  return (
+    <div role="group" aria-label="Background scene" className="scene-switch">
+      {scenes.map(([value, label, Icon]) => (
+        <button
+          key={value}
+          aria-pressed={scene === value}
+          aria-label={label}
+          title={label}
+          onClick={() => updateDesktopPrefs({ scene: value })}
+        >
+          <Icon size={17} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<number>; scene: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<ReturnType<typeof attachWorkstation> | null>(null);
-  const [mode, setMode] = useState<'loading' | 'live' | 'poster'>('loading');
+  const [renderer, setMode] = useState<'idle' | 'live' | 'poster'>('idle');
+  const [requested, setRequested] = useState(false);
+  const mode = requested && renderer === 'idle' ? 'loading' : renderer;
+  const focusModel = useRef(false);
+  const enable = () => setRequested(true);
+  // A jump to the app checker can skip this entire section. Let the reader
+  // settle on a visible boot diagram before starting WebGL automatically.
+  useEffect(() => {
+    if (
+      requested ||
+      !phase ||
+      !navigator.onLine ||
+      saveData() ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const target = canvas.current;
+    if (!target || !window.IntersectionObserver) return;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(timer);
+        if (entry.intersectionRatio >= 0.25) timer = window.setTimeout(enable, 240);
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(target);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [phase, requested]);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (!requested) return;
     const target = canvas.current!;
     let cancelled = false;
     const fallback = () => {
@@ -54,14 +122,13 @@ function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) 
       engine.current?.destroy();
       engine.current = null;
     };
-    const net = navigator as Navigator & { connection?: { saveData?: boolean } };
     const load = async () => {
-      if (net.connection?.saveData || !window.WebGL2RenderingContext) return fallback();
+      if (!window.WebGL2RenderingContext) return fallback();
       try {
-        if (!target.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' }))
-          return fallback();
         const { attachWorkstation } = await import('../studio/controller');
         if (cancelled) return;
+        if (!target.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' }))
+          return fallback();
         engine.current = attachWorkstation(
           target,
           () => reveal.current,
@@ -82,7 +149,13 @@ function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) 
       engine.current?.destroy();
       engine.current = null;
     };
-  }, [reveal]);
+  }, [reveal, requested]);
+  useEffect(() => {
+    if (mode === 'live' && focusModel.current) {
+      canvas.current?.focus({ preventScroll: true });
+      focusModel.current = false;
+    }
+  }, [mode]);
   useEffect(() => {
     engine.current?.setPhase(phase);
   }, [phase, mode]);
@@ -102,11 +175,20 @@ function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) 
         <div className="studio-object">
           {!live && (
             <img
-              src={assetRoot + 'workstation-' + phase + '.webp'}
+              src={assetRoot + (phase ? 'workstation-' + phase + '.webp' : 'desk.webp')}
               fetchPriority="high"
               width="1392"
               height="1243"
               alt={description}
+            />
+          )}
+          {mode === 'idle' && (
+            <button
+              type="button"
+              tabIndex={-1}
+              className="activate-model"
+              onClick={enable}
+              aria-label="Activate 3D workstation"
             />
           )}
           <canvas
@@ -114,7 +196,7 @@ function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) 
             role="img"
             aria-label={description}
             aria-hidden={!live}
-            aria-describedby="rotate-help"
+            aria-describedby={live ? 'rotate-help' : undefined}
             tabIndex={live ? 0 : -1}
             onKeyDown={(event) => {
               if (!live || !['ArrowLeft', 'ArrowRight', 'Home'].includes(event.key)) return;
@@ -126,7 +208,24 @@ function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) 
         </div>
       </div>
       <div className="studio-controls">
-        <span className="studio-legend">{phase ? sequence[phase - 1].tag : 'LU–01'}</span>
+        {phase ? (
+          <span className="studio-legend">{sequence[phase - 1].tag}</span>
+        ) : (
+          <SceneSwitch scene={scene} />
+        )}
+        {mode === 'idle' && (
+          <button
+            type="button"
+            className="load-3d"
+            onClick={(e) => {
+              focusModel.current = e.detail === 0;
+              enable();
+            }}
+          >
+            <Box size={17} /> Explore in 3D
+          </button>
+        )}
+        {mode === 'loading' && <span role="status">Loading 3D…</span>}
         {live ? (
           <>
             <span id="rotate-help">
@@ -149,21 +248,25 @@ function Model({ phase, reveal }: { phase: number; reveal: RefObject<number> }) 
               {paused ? <Play size={15} /> : <Pause size={15} />}
             </button>
           </>
-        ) : (
-          <span>{phase ? 'Boot sequence' : 'Linux workstation'}</span>
-        )}
+        ) : mode === 'poster' ? (
+          <span role="status">Static view · 3D unavailable</span>
+        ) : null}
       </div>
     </div>
   );
 }
 
 export function BootTour() {
+  const { state } = useAppStore();
+  const picked = state.desktopPrefs.scene;
+  const scene = scenes.find(([v]) => v === picked)?.[0] ?? (saveData() ? 'plain' : 'moonrise');
   const [step, setStep] = useState(0);
   const [tour, setTour] = useState(false);
   const steps = useRef<HTMLElement>(null);
   // Keep per-frame scroll data out of React state. Only the midpoint changes the UI.
   const reveal = useRef(0);
   useEffect(() => {
+    let showingSteps = false;
     const update = () => {
       const section = steps.current;
       if (!section) return;
@@ -172,7 +275,10 @@ export function BootTour() {
       const distance = Math.min(window.innerHeight * 0.36, 280);
       const t = Math.max(0, Math.min(1, 0.5 + (middle - top) / distance));
       reveal.current = t * t * (3 - 2 * t);
-      setTour(t >= 0.5);
+      if (showingSteps !== t >= 0.5) {
+        showingSteps = t >= 0.5;
+        setTour(showingSteps);
+      }
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -184,12 +290,24 @@ export function BootTour() {
   }, []);
 
   return (
-    <div className="studio">
+    <div className="studio" data-scene={scene}>
+      <div className="horizon" aria-hidden="true">
+        {scene !== 'plain' && (
+          <img
+            key={scene}
+            fetchPriority="high"
+            src={import.meta.env.BASE_URL + scene + '.webp'}
+            width="920"
+            height="480"
+            alt=""
+          />
+        )}
+      </div>
       <div className="site-width boot-tour">
         <section className="intro-copy" aria-labelledby="hero-heading">
           <div>
             <div className="studio-tag">
-              <i /> Try it before you switch
+              <i /> The interactive Linux guide
             </div>
             <h1 id="hero-heading">
               <span>Linux</span>{' '}
@@ -198,25 +316,34 @@ export function BootTour() {
               </span>
             </h1>
             <p>
-              Run a real Linux desktop in your browser. Then check the apps and games you’d miss before you switch.
+              Boot a real Linux desktop in your browser. Try the terminal and check your everyday apps.
             </p>
             <div className="hero-actions">
               <Link className="action primary" to="/try">
-                Try Linux <ArrowUpRight size={20} />
+                <Power size={19} strokeWidth={2.4} /> Try Linux
               </Link>
               <Link className="action" to="/#fit">
                 <ListChecks size={19} /> Check my apps
               </Link>
             </div>
+            <div className="hero-note">No installation or sign-up required</div>
           </div>
-          <a className="boot-link" href="#boot">
-            <span>
-              <ArrowDown size={17} />
-            </span>{' '}
-            Scroll to boot
-          </a>
+          <div className="intro-links">
+            <a className="boot-link" href="#boot">
+              <span>
+                <ArrowDown size={17} />
+              </span>{' '}
+              How Linux boots
+            </a>
+            <Link to="/learn/history/" className="boot-link">
+              <span>
+                <Clock3 size={17} />
+              </span>{' '}
+              Linux history
+            </Link>
+          </div>
         </section>
-        <Model phase={tour ? step + 1 : 0} reveal={reveal} />
+        <Model phase={tour ? step + 1 : 0} reveal={reveal} scene={scene} />
         <section id="boot" className="boot-steps" ref={steps} aria-labelledby="boot-heading">
           <div className="chapter-label">01 / Boot sequence</div>
           <h2 id="boot-heading">

@@ -165,7 +165,9 @@ function SwitchTools() {
               onClick={() => setLook(item)}>{item.label}</button>)}
           </div>
           <p className="tool-copy"><strong>{look.distro}</strong> · {look.note}</p>
-          <div aria-hidden="true" className={'layout-preview alpine-dusk ' + look.id}>
+          <div aria-hidden="true" className={'layout-preview ' + look.id}>
+            <img className="layout-landscape" src={import.meta.env.BASE_URL + 'valley.webp'}
+              loading="lazy" decoding="async" width="2172" height="724" alt="" />
             <div className="preview-bar"><i /><i /><i /><i /></div>
             <div className="preview-window" /><div className="preview-window" />
           </div>

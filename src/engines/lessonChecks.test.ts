@@ -6,8 +6,8 @@ import { DISCOVER_MODULES } from '../data/discover';
 import { lessonChecks } from '../data/lessonChecks';
 import { createInitialVfs, executeShellCommand } from './vfs';
 
-test('each lesson has a scenario with three distinct, usable answers', () => {
-  assert.deepEqual(Object.keys(lessonChecks).sort(), DISCOVER_MODULES.map((m) => m.id).sort());
+test('each lesson has a matching scenario in reading order with three distinct, usable answers', () => {
+  assert.deepEqual(Object.keys(lessonChecks), DISCOVER_MODULES.map((m) => m.id));
   for (const c of Object.values(lessonChecks)) {
     assert.equal(new Set(c.answers).size, 3);
     assert.ok(c.answers[c.correct]);

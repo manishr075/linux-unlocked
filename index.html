@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0c0b" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Start both hero images before React on a first visit. Returning readers
+      // may have selected a different scene or interface.
+      if (location.pathname === '%BASE_URL%' && !location.search && !location.hash) {
+        let firstVisit = false;
+        try { firstVisit = !localStorage.getItem('linux-unlocked-state-v1'); } catch {}
+        if (firstVisit) {
+          const images = navigator.connection?.saveData ? ['desk'] : ['moonrise', 'desk'];
+          for (const name of images) {
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.fetchPriority = 'high';
+            link.href = '%BASE_URL%' + name + '.webp';
+            document.head.append(link);
+          }
+        }
+      }
+    </script>
     <title>Linux Unlocked — Learn Linux by doing</title>
     <meta
       name="description"

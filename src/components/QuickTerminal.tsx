@@ -22,7 +22,7 @@ function SystemInfo() {
   };
   return (
     <div className="fetch-info">
-      <img src={import.meta.env.BASE_URL + 'penguin.webp'} alt="" width="136" height="160" />
+      <img loading="lazy" decoding="async" src={import.meta.env.BASE_URL + 'penguin.webp'} alt="" width="136" height="160" />
       <div>
         <div className="fetch-name">learner<span>@</span>linux</div>
         {Object.entries(info).map(([key, value]) => <div key={key}><b>{key}</b> {value}</div>)}
