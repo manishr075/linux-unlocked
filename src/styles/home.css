@@ -275,7 +275,7 @@
 @media screen {
   .learning-home .path-section,
   .learning-home .history-window,
-  .learning-home .home-tools > section {
+  .learning-home .home-tools > section:first-child {
     content-visibility:auto;
     contain-intrinsic-block-size:auto 490px;
   }

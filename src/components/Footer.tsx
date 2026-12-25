@@ -37,21 +37,18 @@ export const Footer: React.FC = () => {
             <p className="text-sm text-userspace leading-relaxed max-w-sm">
               Learn Linux in your browser. Your lessons, bookmarks and preferences are saved on this device.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+            <div className="pt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               <button
                 type="button"
                 onClick={() => setMentorOpen(true)}
-                className="text-xs font-medium text-kernel-light hover:underline"
+                className="min-h-11 text-sm font-medium text-kernel-light hover:underline"
               >
                 Open Linux Mentor
               </button>
-              <span className="text-subtle" aria-hidden="true">
-                ·
-              </span>
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 text-xs text-userspace hover:text-[#F59E0B] transition-colors"
+                className="min-h-11 inline-flex items-center gap-1.5 text-sm text-userspace hover:text-[#F59E0B] transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 {confirmReset ? 'Click again to clear all local progress' : 'Reset local data'}
@@ -61,7 +58,7 @@ export const Footer: React.FC = () => {
 
           <div className="md:col-span-3 space-y-2.5">
             <h2 className="text-xs uppercase tracking-widest font-mono text-kernel-light">Learn</h2>
-            <ul className="space-y-2 text-sm text-userspace">
+            <ul className="text-sm text-userspace [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-10 md:[&_a]:min-h-8">
               <li>
                 <Link to="/" className="hover:text-paper transition-colors">
                   Home
@@ -88,7 +85,7 @@ export const Footer: React.FC = () => {
 
           <div className="md:col-span-3 space-y-2.5">
             <h2 className="text-xs uppercase tracking-widest font-mono text-kernel-light">Practice</h2>
-            <ul className="space-y-2 text-sm text-userspace">
+            <ul className="text-sm text-userspace [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-10 md:[&_a]:min-h-8">
               <li>
                 <Link to="/experience" className="hover:text-paper transition-colors">
                   Desktop simulator
@@ -105,7 +102,7 @@ export const Footer: React.FC = () => {
 
           <div className="md:col-span-3 space-y-2.5">
             <h2 className="text-xs uppercase tracking-widest font-mono text-kernel-light">Switch</h2>
-            <ul className="space-y-2 text-sm text-userspace">
+            <ul className="text-sm text-userspace [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-10 md:[&_a]:min-h-8">
               <li>
                 <Link to="/distributions" className="hover:text-paper transition-colors">
                   Distro explorer

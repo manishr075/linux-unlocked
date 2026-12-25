@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -46,12 +47,13 @@ const sources: Record<string, [string, string]> = {
 
 export function SwitchFit() {
   const { state, updateMigration } = useAppStore();
+  const options = useRef<HTMLDivElement>(null);
   const selected = state.migration.selectedSoftware;
   const items = MIGRATION_SOFTWARE_CATALOG.filter((item) => selected.includes(item.id));
   const blockers = items.filter((item) => item.linuxStatus === 'Blocker / Trade-off');
   function clearChoices() {
     updateMigration({ selectedSoftware: selected.filter(value => !choices.some(([id]) => id === value)) });
-    document.querySelector<HTMLButtonElement>('.fit-options button')?.focus({ preventScroll: true });
+    options.current?.querySelector('button')?.focus({ preventScroll: true });
   }
   function toggle(id: string) {
     updateMigration({
@@ -68,7 +70,7 @@ export function SwitchFit() {
         <p className="tool-copy">
           Choose what you use every day. Your picks are saved in your switch plan on this device.
         </p>
-        <div className="fit-options" role="group" aria-label="Things I use">
+        <div className="fit-options" ref={options} role="group" aria-label="Things I use">
           {choices.map(([id, label, Icon]) => {
             const active = selected.includes(id);
             return (
