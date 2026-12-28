@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   ArrowRightLeft, BookOpen, Boxes, ChevronDown, Code2, Compass, ListChecks, FileText,
-  GraduationCap, History, Trophy, Home, Info, Menu, Monitor, Route, Search, CircleHelp, Terminal, User, X,
+  Gamepad2, GraduationCap, History, Trophy, Home, Info, Menu, Monitor, Route, Search, CircleHelp, Terminal, User, X,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
 
@@ -16,6 +16,7 @@ const PRIMARY = [
 
 const SWITCH = [
   { label: 'Check my apps', to: '/#fit', icon: ListChecks },
+  { label: 'Check my games', to: '/games/', icon: Gamepad2 },
   { label: 'Distro explorer', to: '/distributions', icon: Compass },
   { label: 'App alternatives', to: '/#apps', icon: ArrowRightLeft },
   { label: 'Compatibility', to: '/compatibility', icon: Boxes },

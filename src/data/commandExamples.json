@@ -1,0 +1,149 @@
+{
+  "commit": "d45a9a9ab7ea07a1c97d49eb82943cc0368deadd",
+  "examples": [
+    {
+      "name": "ls",
+      "task": "List all files, including hidden files",
+      "command": "ls -a /home/learner",
+      "source": "common/ls.md#L10"
+    },
+    {
+      "name": "ls",
+      "task": "Show owners, permissions and sizes, including hidden files",
+      "command": "ls -la /home/learner",
+      "source": "common/ls.md#L18"
+    },
+    {
+      "name": "pwd",
+      "task": "Print the current directory",
+      "command": "pwd",
+      "source": "common/pwd.md#L6"
+    },
+    {
+      "name": "cat",
+      "task": "Read the file that identifies this Linux distribution",
+      "command": "cat /etc/os-release",
+      "source": "common/cat.md#L6"
+    },
+    {
+      "name": "echo",
+      "task": "Print a message in the terminal",
+      "command": "echo \"Hello Linux\"",
+      "source": "common/echo.md#L7"
+    },
+    {
+      "name": "grep",
+      "task": "Find the distribution name in the OS release file",
+      "command": "grep \"NAME\" /etc/os-release",
+      "source": "common/grep.md#L7"
+    },
+    {
+      "name": "grep",
+      "task": "Find PipeWire messages in the system log",
+      "command": "grep \"PipeWire\" /var/log/syslog",
+      "source": "common/grep.md#L7"
+    },
+    {
+      "name": "head",
+      "task": "Output the first few lines of a file",
+      "command": "head -n 3 /var/log/syslog",
+      "source": "common/head.md#L6"
+    },
+    {
+      "name": "tail",
+      "task": "Read the last three lines of the system log",
+      "command": "tail -n 3 /var/log/syslog",
+      "source": "common/tail.md#L15"
+    },
+    {
+      "name": "wc",
+      "task": "Count all lines in a file",
+      "command": "wc -l /var/log/syslog",
+      "source": "common/wc.md#L6"
+    },
+    {
+      "name": "wc",
+      "task": "Count all words in a file",
+      "command": "wc -w /etc/os-release",
+      "source": "common/wc.md#L10"
+    },
+    {
+      "name": "uname",
+      "task": "Print kernel name",
+      "command": "uname",
+      "source": "common/uname.md#L7"
+    },
+    {
+      "name": "uname",
+      "task": "Print all available system information",
+      "command": "uname -a",
+      "source": "common/uname.md#L11"
+    },
+    {
+      "name": "fastfetch",
+      "task": "Display system information",
+      "command": "fastfetch",
+      "source": "common/fastfetch.md#L6"
+    },
+    {
+      "name": "ps",
+      "task": "List all running processes",
+      "command": "ps aux",
+      "source": "common/ps.md#L6"
+    },
+    {
+      "name": "lspci",
+      "task": "Show a brief list of devices",
+      "command": "lspci",
+      "source": "linux/lspci.md#L6"
+    },
+    {
+      "name": "lsusb",
+      "task": "List all the USB devices available",
+      "command": "lsusb",
+      "source": "linux/lsusb.md#L6"
+    },
+    {
+      "name": "lscpu",
+      "task": "Display information about all CPUs",
+      "command": "lscpu",
+      "source": "linux/lscpu.md#L6"
+    },
+    {
+      "name": "lsblk",
+      "task": "List all storage devices in a tree-like format",
+      "command": "lsblk",
+      "source": "linux/lsblk.md#L6"
+    },
+    {
+      "name": "lsblk",
+      "task": "Output info about filesystems",
+      "command": "lsblk -f",
+      "source": "linux/lsblk.md#L18"
+    },
+    {
+      "name": "free",
+      "task": "Read memory usage in human-friendly units",
+      "command": "free -h",
+      "source": "linux/free.md#L14"
+    },
+    {
+      "name": "apt",
+      "task": "Search packages by name or description",
+      "command": "apt search obs",
+      "source": "linux/apt.md#L12"
+    },
+    {
+      "name": "flatpak",
+      "task": "List installed applications, ignoring runtimes",
+      "command": "flatpak list --app",
+      "source": "linux/flatpak.md#L14"
+    },
+    {
+      "name": "systemctl",
+      "task": "Check the status of the PipeWire audio service",
+      "command": "systemctl status pipewire",
+      "source": "linux/systemctl.md#L15"
+    }
+  ]
+}

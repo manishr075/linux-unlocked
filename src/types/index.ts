@@ -266,6 +266,7 @@ export interface PersistedStoreState {
   preferredDepth: ExplanationDepth;
   completedDiscoverIds: string[];
   bookmarkedAtlasIds: string[];
+  savedGames: string[];
   recentAtlasIds: string[];
   completedTutorialSteps: string[];
   completedMissionIds?: string[];

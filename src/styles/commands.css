@@ -1,0 +1,37 @@
+#command-reference { background:var(--surface-primary); padding:clamp(14px,2vw,22px); border-radius:14px; border:1px solid var(--line); }
+.reference-heading, .command-find, .reference-chips, .command-syntax, .command-example > div, .command-credit {
+  display:flex; align-items:center; gap:8px;
+}
+.reference-heading, .command-syntax, .command-credit { flex-wrap:wrap; justify-content:space-between; }
+.reference-heading h2 { font:600 20px/1.25 var(--font-body); letter-spacing:-.04em; }
+.reference-heading span { color:var(--signal); font:500 12px var(--font-mono); }
+.command-find { background:var(--ink); margin-top:16px; border:1px solid #454b40; padding:0 12px; color:var(--text-secondary); border-radius:9px; }
+.command-find:focus-within { border-color:var(--signal); }
+.command-find input { flex:1; height:44px; min-width:0; font-size:16px; color:var(--paper); }
+.command-find input:focus-visible { outline:none; }
+.command-find input::-webkit-search-cancel-button { appearance:none; }
+.command-find button { display:grid; place-items:center; width:36px; min-height:40px; }
+.reference-empty { margin-top:16px; color:var(--text-secondary); font-size:14px; }
+.reference-chips { gap:5px; flex-wrap:wrap; margin-block:15px 19px; }
+.reference-chips button { padding:6px 10px; min-height:34px; font:500 12px var(--font-mono); border-radius:6px; color:#c8cec3; background:#1d211b; border:1px solid #353a30; }
+.reference-chips button:hover, .command-example button:hover { border-color:var(--signal); }
+.reference-chips button[aria-pressed=true] { color:var(--ink); background:var(--signal); }
+.command-guide { border-top:1px solid var(--line); padding-top:12px; }
+.command-guide p { color:#c6ccbf; font-size:14px; line-height:1.6; text-wrap:pretty; }
+.command-syntax { margin-bottom:6px; }
+.command-syntax code { overflow-wrap:anywhere; font-size:14px; color:var(--signal); }
+.command-syntax button { min-height:36px; color:var(--paper); font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+.command-example { margin-top:18px; }
+.command-example p { margin-bottom:6px; color:var(--paper); font-weight:500; }
+.command-example > div { border-radius:9px; background:#090b09; padding:6px 7px 6px 13px; border:1px solid #30352c; gap:5px; }
+.command-example code { flex:1; min-width:0; overflow-wrap:anywhere; font-size:13px; color:#d3efaf; }
+.command-example button { border:1px solid #454d3b; border-radius:6px; display:flex; align-items:center; justify-content:center; min-height:38px; min-width:38px; font-weight:600; gap:7px; }
+.command-example .run-example { color:var(--ink); font-size:13px; padding-inline:12px; background:var(--signal); }
+.command-example .run-example:hover { background:#d8ff99; }
+.command-credit { font-size:12px; color:#b5b9af; margin-top:14px; gap:2px 14px; }
+.command-credit a { display:inline-flex; align-items:center; gap:3px; color:var(--signal); min-height:30px; }
+@media (max-width:480px) {
+  .command-example > div { flex-wrap:wrap; justify-content:flex-end; }
+  .command-example code { flex:1 0 100%; padding-block:6px; }
+  .reference-chips button { min-height:38px; }
+}

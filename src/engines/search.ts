@@ -1,4 +1,5 @@
 import Fuse from 'fuse.js';
+import { gameMatches } from './gameReports';
 import type { SearchDocument } from '../types';
 import { DISCOVER_MODULES } from '../data/discover';
 import { entries, articlePath } from '../data/library';
@@ -17,6 +18,22 @@ export function buildSearchCorpus(): SearchDocument[] {
       subtitle: 'Boot Tiny Core Linux and use a real terminal and file manager.',
       keywords: 'live linux virtual machine desktop sandbox v86 tiny core emulator',
       route: '/try',
+    },
+    {
+      id: 'game-reports',
+      domain: 'Compatibility',
+      title: 'Check game compatibility',
+      subtitle: 'Search multiplayer games and save anti-cheat reports.',
+      keywords: 'games gaming steam proton anti-cheat',
+      route: '/games/',
+    },
+    {
+      id: 'tldr-examples',
+      domain: 'Terminal Commands',
+      title: 'Command examples from tldr-pages',
+      subtitle: 'Find a task, try a command and inspect the output.',
+      keywords: 'tldr terminal examples command reference cheat sheet',
+      route: '/terminal/#command-reference',
     },
     {
       id: 'switch-fit',
@@ -182,13 +199,25 @@ const FUSE = new Fuse(CORPUS, {
 export function searchAllDomains(query: string): Record<SearchDocument['domain'], SearchDocument[]> {
   const trimmed = query.trim();
   const hits = trimmed ? FUSE.search(trimmed, { limit: 24 }).map((r) => r.item) : [];
+  // Look up games separately so service variants keep their individual reports.
+  if (trimmed.length >= 3) {
+    const titles = gameMatches(trimmed).slice(0, 3).map((game): SearchDocument => ({
+      id: 'game-' + game.slug,
+      domain: 'Compatibility',
+      title: game.name,
+      subtitle: 'Game report · ' + game.status + ' · ' + game.protection,
+      keywords: game.name,
+      route: '/games/?q=' + encodeURIComponent(game.name),
+    }));
+    if (titles.length) hits.unshift(...titles);
+  }
   // A command name should always come before lessons that mention the command.
   const q = trimmed.toLowerCase();
   const article = entries.find(
     (e) => e.id === q || e.title.toLowerCase() === q || (e.year && String(e.year) === q),
   );
   const exact =
-    CORPUS.find((item) => item.id === 'cmd-' + q) ??
+    CORPUS.find((item) => item.id === (q === 'tldr' ? 'tldr-examples' : 'cmd-' + q)) ??
     (article && CORPUS.find((item) => item.id === 'atlas-' + article.id));
   if (exact) {
     const index = hits.indexOf(exact);

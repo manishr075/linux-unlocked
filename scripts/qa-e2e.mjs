@@ -205,6 +205,7 @@ async function main() {
       '/terminal',
       '/distributions',
       '/compatibility',
+      '/games/',
       '/migration',
       '/about',
       '/sources',
@@ -520,6 +521,41 @@ async function main() {
       throw new Error(`Terminal & Intermediate Missions check failed: ${JSON.stringify(terminalCheck)}`);
     }
 
+    // Community reference. Only a click can submit a reviewed command.
+    const examplesCheck = await client.evalJs(`(async () => {
+      const ref = document.querySelector('#command-reference');
+      const delay = () => new Promise(resolve => setTimeout(resolve,150));
+      Array.from(ref.querySelectorAll('.reference-chips button')).find(b => b.textContent === 'grep')?.click();
+      await delay();
+      const output = document.querySelector('[data-testid="terminal-output"]');
+      const before = output.innerText;
+      ref.querySelector('.command-example button[title]')?.click();
+      await delay();
+      const editing = document.querySelector('[aria-label="Terminal command input"]').value.includes('/etc/os-release') && output.innerText === before;
+      ref.querySelector('.run-example')?.click();
+      await delay();
+      return {editing, ran: output.innerText.includes('PRETTY_NAME') && output.innerText !== before};
+    })()`);
+    if (!examplesCheck.editing || !examplesCheck.ran) throw Error('Example check failed ' + JSON.stringify(examplesCheck));
+
+    await client.navigateAndWaitReady(`${BASE_URL}/games/?q=cs2`, 550);
+    const reportsCheck = await client.evalJs(`(async () => {
+      const delay = () => new Promise(resolve => setTimeout(resolve,200));
+      const game = () => document.querySelector('.report-name')?.textContent;
+      const variants = game() === 'Counter-Strike 2' && document.querySelectorAll('.report').length > 1;
+      document.querySelector('.report-toggle')?.click();
+      document.querySelector('.game-save')?.click();
+      await delay();
+      const opened = !!document.querySelector('.report-details:not([hidden]) a[href^="https://areweanticheatyet.com/game/"]');
+      document.querySelector('.my-games')?.click();
+      await delay();
+      const saved = game() === 'Counter-Strike 2' && document.querySelectorAll('.report').length === 1;
+      document.querySelector('.game-save')?.click();
+      await delay();
+      return {variants, opened, saved, removed: !!document.querySelector('.game-empty')};
+    })()`);
+    if (!Object.values(reportsCheck).every(Boolean)) throw Error('Game reports failed ' + JSON.stringify(reportsCheck));
+
     // 4. Desktop Simulator: Auto-Tiling, WS2 Workspace Switch, Software Sync & Text Editor Save
     await client.navigateAndWaitReady(`${BASE_URL}/experience`, 150);
     const expCheck = await client.evalJs(`(async () => {
@@ -720,6 +756,8 @@ async function main() {
           machineCheck,
           discoverCheck,
           terminalCheck,
+          examplesCheck,
+          reportsCheck,
           expCheck,
           compatCheck,
           migCheck,

@@ -307,11 +307,11 @@ export const COMPATIBILITY_ENTRIES: CompatibilityEntry[] = [
   },
   {
     id: 'comp-app-anticheat',
-    name: 'Kernel Anti-Cheat Multiplayer Games (Valorant, Fortnite, Destiny 2, LoL Vanguard)',
+    name: 'Multiplayer games with anti-cheat (Valorant, Destiny 2, League of Legends)',
     category: 'Essential applications',
     status: 'Known issues',
     notes:
-      'Games requiring Windows Ring 0 anti-cheat drivers actively block Linux/Proton sessions unless the publisher explicitly enables Linux support.',
+      'Online modes can have different anti-cheat requirements. Check the specific title, competitive service and publisher support before switching.',
     workaround: 'Verify every multiplayer game you play on AreWeAntiCheatYet.com before wiping Windows.',
     verifiedDate: '2026-03-09',
     sourceLabel: 'Are We Anti-Cheat Yet?',

@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -478,6 +478,7 @@ export const MigrationPage: React.FC = () => {
                 <p className="text-xs sm:text-sm text-userspace mt-1">
                   Your home page choices appear here. Select anything else you need for school, work or play.
                 </p>
+                <Link className="inline-link mt-3" to="/games/">Check individual games <ArrowRight size={15} /></Link>
               </div>
 
               <div className="space-y-3">

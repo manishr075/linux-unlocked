@@ -140,6 +140,8 @@ export const CompatibilityPage: React.FC = () => {
           Check Linux support for your apps and devices. Filter by evidence level or look up the hardware IDs on your computer.
         </p>
 
+        <Link to="/games/" className="inline-link">Check game and anti-cheat support <ArrowRight size={16} /></Link>
+
         {/* Explicit Status Filter Bar (Icon + Color + Text — WCAG compliant) */}
         <div
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2"

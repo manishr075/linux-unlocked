@@ -26,6 +26,7 @@ export const DEFAULT_PERSISTED_STATE: PersistedStoreState = {
   preferredDepth: 'beginner',
   completedDiscoverIds: [],
   bookmarkedAtlasIds: [],
+  savedGames: [],
   recentAtlasIds: [],
   completedTutorialSteps: [],
   completedMissionIds: [],
@@ -45,6 +46,9 @@ function mergePersistedState(parsed: Partial<PersistedStoreState>): PersistedSto
   return {
     ...DEFAULT_PERSISTED_STATE,
     ...parsed,
+    savedGames: Array.isArray(parsed.savedGames)
+      ? [...new Set(parsed.savedGames.filter((slug) => typeof slug === 'string'))]
+      : [],
     completedTutorialSteps: Array.isArray(parsed.completedTutorialSteps)
       ? parsed.completedTutorialSteps
       : DEFAULT_PERSISTED_STATE.completedTutorialSteps,
@@ -87,6 +91,7 @@ interface AppStoreContextValue {
   setPreferredDepth: (depth: ExplanationDepth) => void;
   toggleDiscoverComplete: (moduleId: string) => void;
   toggleAtlasBookmark: (articleId: string) => void;
+  toggleGame: (slug: string) => void;
   recordAtlasView: (articleId: string) => void;
   setQuizAnswer: (questionId: string, optionId: string) => void;
   resetQuizAnswers: () => void;
@@ -201,6 +206,15 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         : [...prev.bookmarkedAtlasIds, articleId];
       return { ...prev, bookmarkedAtlasIds };
     });
+  }, []);
+
+  const toggleGame = useCallback((slug: string) => {
+    setState(prev => ({
+      ...prev,
+      savedGames: prev.savedGames.includes(slug)
+        ? prev.savedGames.filter(id => id !== slug)
+        : [...prev.savedGames, slug],
+    }));
   }, []);
 
   const recordAtlasView = useCallback((articleId: string) => {
@@ -434,6 +448,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setPreferredDepth,
       toggleDiscoverComplete,
       toggleAtlasBookmark,
+      toggleGame,
       recordAtlasView,
       setQuizAnswer,
       resetQuizAnswers,
@@ -470,6 +485,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setPreferredDepth,
       toggleDiscoverComplete,
       toggleAtlasBookmark,
+      toggleGame,
       recordAtlasView,
       setQuizAnswer,
       resetQuizAnswers,
