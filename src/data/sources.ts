@@ -12,6 +12,14 @@ export const SOURCES: SourceReference[] = [
       'Authoritative upstream documentation for kernel subsystems, driver models, sysfs/procfs, filesystems, and hardware enablement.',
   },
   {
+    id: 'tldr-pages',
+    name: 'tldr-pages',
+    publisher: 'tldr-pages team and contributors',
+    domain: 'Kernel & Core',
+    url: 'https://github.com/tldr-pages/tldr',
+    scope: 'Short, community-written command examples. The terminal reference adapts selected examples for the simulated shell under CC BY 4.0.',
+  },
+  {
     id: 'gnu-org',
     name: 'GNU Coreutils manual pages',
     publisher: 'Debian Manpages',
@@ -99,7 +107,7 @@ export const SOURCES: SourceReference[] = [
     domain: 'Gaming & Compatibility',
     url: 'https://areweanticheatyet.com/',
     scope:
-      'Tracks kernel-level anti-cheat compatibility across Linux and Steam Deck for multiplayer titles.',
+      'Community reports about anti-cheat support for multiplayer games. The game checker uses a dated snapshot of this project.',
   },
   {
     id: 'fwupd-lvfs',

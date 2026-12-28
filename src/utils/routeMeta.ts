@@ -44,6 +44,10 @@ export const ROUTE_META_MAP: Record<string, RouteMetaEntry> = {
     description:
       'Compare Linux distributions across release models, desktops, hardware support, trade-offs, and a transparent weighted fit quiz.',
   },
+  '/games': {
+    title: 'Game compatibility on Linux — Linux Unlocked',
+    description: 'Look up community anti-cheat reports by game, compare online modes and save your shortlist before switching to Linux.',
+  },
   '/compatibility': {
     title: 'Hardware & Software Compatibility + Probe Decoder — Linux Unlocked',
     description:

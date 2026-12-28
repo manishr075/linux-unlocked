@@ -45,7 +45,7 @@ export const MIGRATION_SOFTWARE_CATALOG: SoftwareTradeoffItem[] = [
   },
   {
     id: 'anticheat-games',
-    name: 'Competitive Anti-Cheat Games (Valorant, Fortnite, LoL, Destiny 2)',
+    name: 'Competitive games with anti-cheat (Valorant, League of Legends, Destiny 2)',
     category: 'Gaming',
     linuxStatus: 'Blocker / Trade-off',
     alternative: 'Dual-boot Windows or verify alternatives on AreWeAntiCheatYet.com',

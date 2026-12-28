@@ -1,6 +1,6 @@
 # Linux Unlocked
 
-[Visit Linux Unlocked](https://manishr075.github.io/linux-unlocked/) · [Try Linux](https://manishr075.github.io/linux-unlocked/try/) · [Check my apps](https://manishr075.github.io/linux-unlocked/#fit) · [Linux Atlas](https://manishr075.github.io/linux-unlocked/learn/)
+[Visit Linux Unlocked](https://manishr075.github.io/linux-unlocked/) · [Try Linux](https://manishr075.github.io/linux-unlocked/try/) · [Check my apps](https://manishr075.github.io/linux-unlocked/#fit) · [Linux Atlas](https://manishr075.github.io/linux-unlocked/learn/) · [Check my games](https://manishr075.github.io/linux-unlocked/games/)
 
 Try a real Linux desktop in a browser, check the apps you rely on and plan a switch you can reverse. No account or install is needed.
 
@@ -23,12 +23,14 @@ Try a real Linux desktop in a browser, check the apps you rely on and plan a swi
 | `/learn/articles/` and `/learn/saved/` | Browse the A–Z index, filter by subject and revisit articles. |
 | `/learn/<slug>/` | Read, bookmark, print or share a specific article. |
 | `/experience` | Preview Cinnamon, GNOME, KDE and tiling layouts in a simulated desktop. |
+| `/games/` | Search 1,167 dated community anti-cheat reports. Compare modes and save games on this device. |
+| `/terminal/#command-reference` | Find 24 examples adapted from tldr-pages, edit them, or run them in the simulator. |
 | `/terminal` | Practise shell commands, permissions, pipes, package management and missions in a simulated filesystem. |
 | `/distributions` | Take the six-question quiz and compare distributions. |
 | `/compatibility` | Check hardware and software records. Decode device IDs locally and follow links to relevant hardware tests. |
 | `/migration` | Review apps, backups, recovery, boot media and installation options. Print or export a Markdown plan. |
 | `/about` | Inspect, export, import or reset local progress. |
-| `/sources` | Search 74 references, from original announcements to manuals, books and communities. |
+| `/sources` | Search 75 references, from original announcements to manuals, books and communities. |
 
 The homepage practice terminal, Terminal Playground and Desktop Simulator share their own in-memory practice filesystem. It is separate from the live Linux guest. Progress, bookmarks, layout preferences and switch plans use browser storage. Press **Ctrl+K** or **⌘K** for search and **Alt+M** to switch modes.
 
@@ -86,3 +88,21 @@ See [machine sources and notices](public/machine-sources.txt) for upstream softw
 ## Publishing
 
 The existing GitHub Pages workflow builds with `VITE_BASE_PATH=/linux-unlocked/` on pushes to `master`. It serves the app as static files with a dedicated entry for `/try/` and a 404 fallback for other deep links. A pull request runs CI separately. For a root-domain host, use `bun run build` without the base path and serve `dist/` with a single-page fallback. Do not rewrite existing files under `machine/` to the app shell.
+
+## Community data
+
+[Are We Anti-Cheat Yet?](https://github.com/AreWeAntiCheatYet/AreWeAntiCheatYet) supplies the game names and status reports under the MIT licence. Each entry links to the full community report. The snapshot date is the source commit date. An individual entry can be older. Confirm the modes you use with the publisher.
+
+The command reference adapts selected [tldr-pages](https://github.com/tldr-pages/tldr) examples for the teaching shell under CC BY 4.0. The [credits and licence notices](public/community-credits.txt) ship with the site. Upstream shell snippets are never evaluated. A user must choose to run a locally reviewed command.
+
+Both datasets are pinned and checked in, so normal builds don't depend on upstream services. To refresh, clone both projects or their forks next to this repository. Review the source changes, update the two commit IDs and verify example choices in `scripts/import-community.mjs`. Then run the following from Linux Unlocked.
+
+```sh
+node scripts/import-community.mjs ../AreWeAntiCheatYet ../tldr
+bun run lint
+bun run test
+bun run build
+bun run qa
+```
+
+Review the generated diff and update the counts above if needed. Forks can serve as the two local Git remotes without changing the public attribution links.

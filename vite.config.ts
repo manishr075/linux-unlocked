@@ -41,7 +41,7 @@ export default defineConfig(() => {
           navigateFallbackDenylist: [/^\/api\//, /\/machine\//],
           // React supplies the offline Atlas from one shell. Deep-link HTML is for
           // direct online visits and crawlers. Keep the VM and WebGL off the cold path.
-          globPatterns: ['index.html', '**/*.{js,css,svg,woff2,png,jpg,webp}'],
+          globPatterns: ['index.html', 'community-credits.txt', '**/*.{js,css,svg,woff2,png,jpg,webp}'],
           globIgnores: [
             '**/machine/**', '**/workstation-0.webp', '**/vendor-three*.js', '**/controller-*.js',
             '**/*-latin-ext-*.woff2', '**/*-vietnamese-*.woff2',
@@ -66,10 +66,11 @@ export default defineConfig(() => {
           }
           const distDir = path.resolve(import.meta.dirname, 'dist');
           writeReferencePages(distDir, basePath);
-          // A direct link to the live desktop should return a 200 on GitHub Pages.
-          if (basePath !== '/') {
-            fs.mkdirSync(path.join(distDir, 'try'), { recursive: true });
-            fs.copyFileSync(path.join(distDir, 'index.html'), path.join(distDir, 'try/index.html'));
+          // Serve shareable links directly, including filters and terminal examples.
+          for (const route of ['try', 'games', 'terminal']) {
+            const folder = path.join(distDir, route);
+            fs.mkdirSync(folder, { recursive: true });
+            fs.copyFileSync(path.join(distDir, 'index.html'), path.join(folder, 'index.html'));
           }
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');

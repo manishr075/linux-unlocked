@@ -41,8 +41,7 @@ const sources: Record<string, [string, string]> = {
     'https://support.microsoft.com/en-us/excel/work-with-vba-macros-in-excel-for-the-web',
   ],
   'adobe-cc': ['Adobe requirements', 'https://helpx.adobe.com/creative-cloud/system-requirements.html'],
-  'steam-games': ['Look up a game on ProtonDB', 'https://www.protondb.com/'],
-  'anticheat-games': ['Community anti-cheat reports', 'https://areweanticheatyet.com/'],
+  'steam-games': ['ProtonDB', 'https://www.protondb.com/'],
 };
 
 export function SwitchFit() {
@@ -136,6 +135,9 @@ export function SwitchFit() {
                 {warning && <span>Check first</span>}
               </h4>
               <p>{item.honestNote}</p>
+              {(item.id === 'steam-games' || item.id === 'anticheat-games') && (
+                <Link className="inline-link mr-5" to="/games/">Check individual games <ArrowRight size={15} /></Link>
+              )}
               {source && (
                 <a className="inline-link" href={source[1]} target="_blank" rel="noreferrer">
                   {source[0]} <ArrowUpRight size={14} />

@@ -10,6 +10,7 @@ import { SmoothScrollController } from './components/SmoothScrollController';
 import { PwaStatusBanner } from './components/PwaStatusBanner';
 import { HomePage } from './pages/HomePage';
 
+const GamesPage = lazy(() => import('./pages/GamesPage'));
 const TryLinuxPage = lazy(() => import('./pages/TryLinuxPage'));
 const DiscoverPage = lazy(() =>
   import('./pages/DiscoverPage').then((m) => ({ default: m.DiscoverPage })),
@@ -69,6 +70,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/try" element={<TryLinuxPage />} />
+                <Route path="/games" element={<GamesPage />} />
                 <Route path="/discover" element={<DiscoverPage />} />
                 <Route path="/learn/:slug?" element={<LearnPage />} />
                 <Route path="/experience" element={<ExperiencePage />} />

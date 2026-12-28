@@ -12,6 +12,7 @@ import { WINDOWS_TO_LINUX_TRANSLATOR } from '../data/appTranslator';
 import { COMPONENT_SANDBOX_PROBES } from '../data/hardware';
 import { lessonChecks } from '../data/lessonChecks';
 import type { CommandBreakdown } from '../types';
+import { CommandReference } from '../components/CommandReference';
 import { QuickAiExplainButton } from '../components/SharedVisuals';
 import { shellPath, useShellInput } from '../components/useShellInput';
 
@@ -54,13 +55,6 @@ export const TerminalPage: React.FC = () => {
   const { state, cwd, runCommand } = useAppStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const { input, edit, onKeyDown } = useShellInput();
-  const [referenceQuery, setReferenceQuery] = useState('');
-  const searchTerms = referenceQuery.trim().toLowerCase().split(/\s+/);
-  const matches = TERMINAL_COMMANDS_LIST.filter((name) => {
-    const { description, usage } = TERMINAL_COMMAND_DOCS[name];
-    const keywords = (name + ' ' + description + ' ' + usage).toLowerCase();
-    return searchTerms.every((term) => keywords.includes(term));
-  });
   const [showCommands, setShowCommands] = useState(false);
   const [missionTrack, setMissionTrack] = useState<'beginner' | 'intermediate'>('beginner');
   const [permBits, setPermBits] = useState<[number, number, number]>([7, 5, 5]);
@@ -163,7 +157,10 @@ export const TerminalPage: React.FC = () => {
             <div className="reader-tag">02 / Command line</div>
             <h1>Terminal playground</h1>
             <p>Practice {TERMINAL_COMMANDS_LIST.length} commands in a simulation. Your computer’s files stay untouched.</p>
-            <Link className="inline-link mt-3" to="/try">Open the live Linux desktop ↗</Link>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+              <a className="inline-link min-h-9" href="#command-reference">Browse examples ↓</a>
+              <Link className="inline-link min-h-9" to="/try">Open the live Linux desktop ↗</Link>
+            </div>
           </div>
         </div>
 
@@ -296,34 +293,11 @@ export const TerminalPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Supported Commands Strip */}
-          <div className="rounded-lg border border-subtle bg-surface p-4 space-y-2">
-            <div className="flex flex-wrap gap-3 justify-between items-center mb-3">
-              <div>
-                <h2 className="text-sm font-semibold text-paper">Command reference</h2>
-                <p className="text-xs text-muted">Select a command to see how to use it.</p>
-              </div>
-              <input type="search" value={referenceQuery} onChange={(event) => setReferenceQuery(event.target.value)}
-                placeholder="Find a command or task" aria-label="Search command reference"
-                className="text-base sm:text-sm w-full sm:w-56 bg-canvas border border-active rounded-lg px-3 py-2 placeholder-muted" />
-            </div>
-            <div className="flex flex-wrap gap-1.5 font-mono text-xs">
-              <span role="status" className={matches.length ? 'sr-only' : 'text-userspace'}>
-                {matches.length ? matches.length + ' commands found' : 'No match. Try “file” or “memory”.'}
-              </span>
-              {matches.map((cmd) => (
-                <button
-                  key={cmd}
-                  type="button"
-                  onClick={() => runExample(`help ${cmd}`)}
-                  title={TERMINAL_COMMAND_DOCS[cmd].description}
-                  className="px-2.5 py-2 rounded bg-canvas border border-subtle text-userspace hover:text-paper hover:border-active"
-                >
-                  {cmd}
-                </button>
-              ))}
-            </div>
-          </div>
+          <CommandReference run={runExample} prepare={(command) => {
+            edit(command);
+            inputRef.current?.focus({ preventScroll: true });
+            inputRef.current?.scrollIntoView({ block: 'center' });
+          }} />
 
           {/* Interactive chmod Visual Permission Calculator */}
           <div className="rounded-lg border border-subtle bg-surface p-4 space-y-3">

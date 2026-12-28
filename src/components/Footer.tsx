@@ -103,6 +103,7 @@ export const Footer: React.FC = () => {
           <div className="md:col-span-3 space-y-2.5">
             <h2 className="text-xs uppercase tracking-widest font-mono text-kernel-light">Switch</h2>
             <ul className="text-sm text-userspace [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-10 md:[&_a]:min-h-8">
+              <li><Link className="hover:text-paper" to="/games/">Game compatibility</Link></li>
               <li>
                 <Link to="/distributions" className="hover:text-paper transition-colors">
                   Distro explorer
