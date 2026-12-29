@@ -98,6 +98,20 @@ export const AboutPage: React.FC = () => {
         </article>
       </section>
 
+      <section id="model" className="scroll-mt-28 space-y-3 text-sm text-userspace leading-relaxed">
+        <h2 className="text-base font-semibold text-paper">The laptop on the homepage</h2>
+        <p>
+          The interactive model and stills use the{' '}
+          <a className="text-kernel-light underline" href="https://github.com/FrameworkComputer/Framework-Laptop-13/blob/9680262347b80efe2314673bf1f26eb955165fca/Framework%20Laptop%2013%20CAD.stp">
+            Framework Laptop 13 Classic CAD
+          </a>{' '}
+          © 2026 Framework Computer Inc, licensed under{' '}
+          <a className="text-kernel-light underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          We simplified the geometry for the web and added materials, key labels and an illustrated boot sequence.
+          The <Link className="text-kernel-light underline" to="/try">live Linux session</Link> runs separately.
+        </p>
+      </section>
+
       {/* WCAG 2.2 AA Accessibility Statement */}
       <section className="rounded-lg border border-subtle bg-surface p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-2.5">
@@ -110,7 +124,7 @@ export const AboutPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-userspace">
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">Keyboard-First Navigation</strong>
-            Full tab order, visible focus outlines, Escape-to-close modals, <code className="font-mono">Ctrl+K</code> global search, and arrow keys to rotate the workstation. Press Escape to leave the virtual desktop keyboard.
+            Full tab order, visible focus outlines, Escape-to-close modals, <code className="font-mono">Ctrl+K</code> global search, and arrow keys to rotate the laptop. Press Escape to leave the virtual desktop keyboard.
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">No Color-Only Signalling</strong>
@@ -118,7 +132,7 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">Reduced Motion & WebGL Fallback</strong>
-            Respects <code className="font-mono">prefers-reduced-motion</code> and provides static views of the workstation whenever WebGL is unavailable.
+            Respects <code className="font-mono">prefers-reduced-motion</code> and provides static views of the laptop whenever WebGL is unavailable.
           </div>
           <div className="rounded-lg bg-canvas border border-subtle p-3.5">
             <strong className="text-paper block mb-1">Print-Ready Migration Plans</strong>

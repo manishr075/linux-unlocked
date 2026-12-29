@@ -17,32 +17,33 @@ import {
   ListChecks,
 } from 'lucide-react';
 import { useAppStore } from '../store/AppStoreContext';
-import type { attachWorkstation } from '../studio/controller';
+import type { attachLaptop } from '../studio/controller';
+import laptopUrl from '../studio/framework-13.glb?url';
 
 const sequence = [
   {
     title: 'Firmware',
     tag: 'Power on',
     text: 'On a typical UEFI PC, the firmware sets up memory and finds a boot entry on a drive. Linux hasn’t started yet. The firmware is choosing what to run first.',
-    alt: 'The case opens to reveal the mainboard. The display shows the UEFI memory check.',
+    alt: 'The laptop shows a UEFI memory check and looks for boot devices.',
   },
   {
     title: 'Boot loader',
     tag: 'Load the kernel',
     text: 'A boot loader such as GRUB can offer a choice of systems. Pick Linux and it loads the kernel and usually a small starter filesystem, the initramfs, into memory.',
-    alt: 'The monitor displays a boot menu with Linux selected.',
+    alt: 'The laptop displays a GRUB menu with Linux selected.',
   },
   {
     title: 'Linux kernel',
     tag: 'Connect the hardware',
     text: 'The kernel takes control of the CPU, manages memory and starts drivers. Early tools in the initramfs help find and mount the real root filesystem.',
-    alt: 'The processor and memory are visible as Linux detects devices and mounts the root filesystem.',
+    alt: 'The laptop shows the Linux kernel detecting the CPU, loading drivers and mounting the root filesystem.',
   },
   {
     title: 'User space',
     tag: 'Start your session',
     text: 'The first process, often systemd, starts services and a login screen. Sign in and your desktop launches. Your terminal is one of the apps that can now ask the kernel to do work.',
-    alt: 'The computer is assembled. A terminal on the desktop shows the logged-in user.',
+    alt: 'The whoami command in a desktop terminal shows the logged-in user, learner.',
   },
 ];
 
@@ -51,6 +52,13 @@ const scenes = [
   ['sunset', 'Sunset', Sunset],
   ['plain', 'Plain background', CircleOff],
 ] as const;
+
+async function loadArt(name: string) {
+  const image = new Image();
+  image.src = import.meta.env.BASE_URL + name + '.webp';
+  await image.decode();
+  return image;
+}
 
 function saveData() {
   return !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -77,11 +85,12 @@ function SceneSwitch({ scene }: { scene: string }) {
 
 function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<number>; scene: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const engine = useRef<ReturnType<typeof attachWorkstation> | null>(null);
+  const engine = useRef<ReturnType<typeof attachLaptop> | null>(null);
   const [renderer, setMode] = useState<'idle' | 'live' | 'poster'>('idle');
   const [requested, setRequested] = useState(false);
   const mode = requested && renderer === 'idle' ? 'loading' : renderer;
   const focusModel = useRef(false);
+  const latestPhase = useRef(phase);
   const enable = () => setRequested(true);
   // A jump to the app checker can skip this entire section. Let the reader
   // settle on a visible boot diagram before starting WebGL automatically.
@@ -115,9 +124,10 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
   useEffect(() => {
     if (!requested) return;
     const target = canvas.current!;
-    let cancelled = false;
+    const abort = new AbortController();
+    const { signal } = abort;
     const fallback = () => {
-      if (cancelled) return;
+      if (signal.aborted) return;
       setMode('poster');
       engine.current?.destroy();
       engine.current = null;
@@ -125,16 +135,29 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
     const load = async () => {
       if (!window.WebGL2RenderingContext) return fallback();
       try {
-        const { attachWorkstation } = await import('../studio/controller');
-        if (cancelled) return;
         if (!target.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' }))
           return fallback();
-        engine.current = attachWorkstation(
+        const [studio, data, wallpaper, penguin] = await Promise.all([
+          import('../studio/controller'),
+          fetch(laptopUrl, { signal }).then((response) => {
+            if (!response.ok) throw new Error('Laptop download failed');
+            return response.arrayBuffer();
+          }),
+          loadArt('sunset'),
+          loadArt('penguin'),
+        ]);
+        if (signal.aborted) return;
+        const laptop = await studio.decodeLaptop(data);
+        if (signal.aborted) return;
+        engine.current = studio.attachLaptop(
           target,
+          laptop,
+          { wallpaper, penguin },
+          latestPhase.current,
           () => reveal.current,
           fallback,
           () => {
-            if (cancelled) return;
+            if (signal.aborted) return;
             setPaused(engine.current?.initiallyPaused ?? false);
             setMode('live');
           },
@@ -145,7 +168,7 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
     };
     void load();
     return () => {
-      cancelled = true;
+      abort.abort();
       engine.current?.destroy();
       engine.current = null;
     };
@@ -157,6 +180,7 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
     }
   }, [mode]);
   useEffect(() => {
+    latestPhase.current = phase;
     engine.current?.setPhase(phase);
   }, [phase, mode]);
   useEffect(() => {
@@ -167,7 +191,7 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
   const live = mode === 'live';
   const description = phase
     ? sequence[phase - 1].alt
-    : 'An ivory computer with a glowing green pixel penguin on a curved CRT and a mechanical keyboard.';
+    : 'A silver Framework Laptop 13 showing a Linux terminal and a pixel penguin against a sunset.';
   return (
     <div className="studio-model" data-phase={phase} data-renderer={mode}>
       <div className="turntable">
@@ -175,10 +199,10 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
         <div className="studio-object">
           {!live && (
             <img
-              src={assetRoot + (phase ? 'workstation-' + phase + '.webp' : 'desk.webp')}
+              src={assetRoot + (phase ? 'framework-' + phase + '.webp' : 'framework.webp')}
               fetchPriority="high"
-              width="1392"
-              height="1243"
+              width={phase ? 896 : 1008}
+              height={phase ? 800 : 900}
               alt={description}
             />
           )}
@@ -188,7 +212,7 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
               tabIndex={-1}
               className="activate-model"
               onClick={enable}
-              aria-label="Activate 3D workstation"
+              aria-label="Activate 3D laptop"
             />
           )}
           <canvas
@@ -232,11 +256,7 @@ function Model({ phase, reveal, scene }: { phase: number; reveal: RefObject<numb
               <MoveHorizontal size={16} /> Drag to rotate
               <span className="sr-only"> or use the left and right arrow keys. Home resets the view.</span>
             </span>
-            <button
-              onClick={() => engine.current?.reset()}
-              aria-label="Reset workstation view"
-              title="Reset view"
-            >
+            <button onClick={() => engine.current?.reset()} aria-label="Reset laptop view" title="Reset view">
               <RotateCcw size={15} />
             </button>
             <button
@@ -315,9 +335,7 @@ export function BootTour() {
                 Unlocked<b>.</b>
               </span>
             </h1>
-            <p>
-              Boot a real Linux desktop in your browser. Try the terminal and check your everyday apps.
-            </p>
+            <p>Boot a real Linux desktop in your browser. Try the terminal and check your everyday apps.</p>
             <div className="hero-actions">
               <Link className="action primary" to="/try">
                 <Power size={19} strokeWidth={2.4} /> Try Linux

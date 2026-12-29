@@ -1,14 +1,20 @@
-import { createRenderer } from './renderer';
+import { createRenderer, type Laptop } from './renderer';
+import type { Artwork } from './display';
 import { poses } from './poses';
 
+export { decodeLaptop } from './renderer';
+
 // Own the render loop outside React. Static, hidden and off-screen views stop requesting frames.
-export function attachWorkstation(
+export function attachLaptop(
   canvas: HTMLCanvasElement,
+  laptop: Laptop,
+  art: Artwork,
+  initialPhase: number,
   getReveal: () => number,
   onLoss: () => void,
   onReady: () => void,
 ) {
-  const engine = createRenderer(canvas);
+  const engine = createRenderer(canvas, laptop, art);
   // Software rasterizers share the CPU with the rest of the page. Start on demand,
   // keeping drag, keyboard and boot steps live. Play opts into continuous motion.
   const gl = canvas.getContext('webgl2')!;
@@ -24,21 +30,21 @@ export function attachWorkstation(
     time = 0;
   let visible = true,
     paused = software,
-    phase = 0,
-    bootPose = 1;
+    phase = initialPhase,
+    bootPose = initialPhase || 1;
   let rotation = 0,
     tilt = 0,
     parallax = 0,
     elevation = 0;
   let drag: { pointer: number; x: number; y: number; turn: number; tilt: number } | undefined;
-  let [yaw, pitch, roll, open]: readonly number[] = poses[0];
+  let [yaw, pitch, roll, lid]: readonly number[] = poses[initialPhase];
   let bob = 0,
     ready = false;
   function invalidate() {
     if (!frame && !document.hidden && visible && width && !signal.aborted)
       frame = requestAnimationFrame(render);
   }
-  // Once the case is open, the diagram can sleep until the next input.
+  // A settled boot step can sleep until the next input.
   // Waking it on scroll also covers the transition back into the hero.
   let animateUntil = 0;
   function wake() {
@@ -53,25 +59,24 @@ export function attachWorkstation(
     if (!still && !drag && dt < 0.032) return invalidate();
     last = now;
     if (!still) time += dt;
-    // The case opens with the page. Preserve the last boot pose when scrolling
-    // back up so the machine can close from any step without a camera jump.
+    // Keep the last lid and camera angles when scrolling back from any step.
     const progress = still ? Number(phase > 0) : getReveal();
     const start = poses[0];
     const end = poses[bootPose];
     const turn = start[0] + (end[0] - start[0]) * progress;
     const look = start[1] + (end[1] - start[1]) * progress;
     const bank = start[2] + (end[2] - start[2]) * progress;
-    const gap = end[3] * progress;
+    const angle = start[3] + (end[3] - start[3]) * progress;
     const idle = still || drag ? 0 : 1 - progress;
-    const targetYaw = turn + rotation + idle * (parallax + Math.sin(time * 0.53) * 0.045);
+    const targetYaw = turn + rotation + idle * (parallax + Math.sin(time * 0.53) * 0.032);
     const targetTilt = Math.min(0.64, Math.max(0.08, look + tilt + idle * elevation));
     const alpha = still ? 1 : 1 - Math.exp(-(drag ? 24 : 5.8) * dt);
     yaw += (targetYaw - yaw) * alpha;
     pitch += (targetTilt - pitch) * alpha;
     roll += (bank - roll) * alpha;
-    open += (gap - open) * alpha;
-    bob += (idle * Math.sin(time * 1.23) * 0.058 - bob) * alpha;
-    engine.draw(width, yaw, pitch, roll, open, phase, bob, time);
+    lid += (angle - lid) * alpha;
+    bob += (idle * Math.sin(time * 1.23) * 0.0026 - bob) * alpha;
+    engine.draw(width, yaw, pitch, roll, lid, phase, bob);
     if (!ready) {
       ready = true;
       onReady();
@@ -89,9 +94,13 @@ export function attachWorkstation(
     if (visible) wake();
   });
   observer.observe(canvas);
-  window.addEventListener('scroll', () => {
-    if (!paused && !media.matches && visible && getReveal() < 1) wake();
-  }, { signal, passive: true });
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!paused && !media.matches && visible && getReveal() < 1) wake();
+    },
+    { signal, passive: true },
+  );
   function reset() {
     rotation = tilt = parallax = elevation = 0;
     yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
@@ -119,7 +128,7 @@ export function attachWorkstation(
         tilt = Math.max(-0.24, Math.min(0.34, drag.tilt + (e.clientY - drag.y) * 0.0045));
         wake();
       } else if (e.pointerType === 'mouse') {
-        parallax = (e.offsetX / canvas.clientWidth - 0.5) * 0.272;
+        parallax = (e.offsetX / canvas.clientWidth - 0.5) * 0.22;
         elevation = (e.offsetY / canvas.clientHeight - 0.5) * 0.127;
       }
     },
