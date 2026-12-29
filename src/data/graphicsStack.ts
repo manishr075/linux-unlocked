@@ -23,9 +23,9 @@ export const GRAPHICS_STACK_SPECS: GraphicsTechSpec[] = [
     category: '3D & WebXR',
     liveHere: true,
     summary:
-      'The home page uses Three.js to render a CRT workstation with lighting, a curved screen and an interactive boot sequence.',
+      'The home page uses Three.js to render the Framework Laptop 13. Its screen follows the four stages of a Linux boot.',
     linuxStackNote: 'Firefox / Chromium -> ANGLE / EGL -> Mesa Vulkan or OpenGL -> DRM/KMS',
-    rolePattern: 'Core 3D scene graph, ACES Filmic lighting & raycast component picking',
+    rolePattern: 'Compressed glTF geometry, a hinged display and a canvas texture for the screen',
   },
   {
     id: 'glsl-wgsl',

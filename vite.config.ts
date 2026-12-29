@@ -43,11 +43,11 @@ export default defineConfig(() => {
           // direct online visits and crawlers. Keep the VM and WebGL off the cold path.
           globPatterns: ['index.html', 'community-credits.txt', '**/*.{js,css,svg,woff2,png,jpg,webp}'],
           globIgnores: [
-            '**/machine/**', '**/workstation-0.webp', '**/vendor-three*.js', '**/controller-*.js',
+            '**/machine/**', '**/vendor-three*.js', '**/controller-*.js',
             '**/*-latin-ext-*.woff2', '**/*-vietnamese-*.woff2',
           ],
           runtimeCaching: [{
-            urlPattern: /\/assets\/(?:vendor-three(?:-core)?|controller)-[\w-]+\.js$/,
+            urlPattern: /\/assets\/(?:(?:vendor-three(?:-core)?|controller)-[\w-]+\.js|framework-13-[\w-]+\.glb)$/,
             handler: 'CacheFirst',
             options: { cacheName: 'linux-workstation', expiration: { maxEntries: 9 } },
           }],

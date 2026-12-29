@@ -1,8 +1,8 @@
-// [turn, tilt, roll, separation] for the landing view and the four boot steps.
+// Yaw, pitch and roll (radians), then the physical lid angle (degrees).
 export const poses = [
-  [-0.59, 0.3, 0.052, 0],
-  [-0.81, 0.39, 0.02, 1],
-  [-0.15, 0.18, 0, 0.3],
-  [0.59, 0.34, -0.042, 0.92],
-  [0.31, 0.195, -0.014, 0],
+  [-0.46, 0.345, -0.04, 106],
+  [-0.29, 0.25, 0, 98],
+  [-0.04, 0.2, 0, 102],
+  [0.23, 0.23, 0, 105],
+  [0.37, 0.29, 0.035, 108],
 ] as const;

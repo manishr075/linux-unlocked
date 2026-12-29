@@ -157,6 +157,13 @@
   display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
 }
 .studio-object { user-select:none; -webkit-user-select:none; }
+.turntable::before {
+  content:"";
+  position:absolute;
+  inset:84% 10% -2%;
+  background:radial-gradient(ellipse,#0009,transparent 70%);
+  pointer-events:none;
+}
 .studio-object canvas[aria-hidden=true] { opacity:0; pointer-events:none; }
 .studio-object canvas[aria-hidden=false] { cursor:grab; touch-action:pan-y pinch-zoom; }
 .studio-object canvas:active { cursor:grabbing; }
@@ -257,16 +264,25 @@
   .intro-copy .action.primary { padding-inline:22px; }
   .studio-model {
     top:64px; width:100%; height:auto; margin:10px auto 0; z-index:2;
-    background:transparent; transition:background-color .35s;
   }
-  .studio-model:not([data-phase="0"]) { background-color:var(--ink); }
+  .studio-model::before {
+    content:"";
+    position:absolute;
+    inset:0 -8vw -16px;
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(var(--ink) calc(100% - 16px),transparent);
+    opacity:0;
+    transition:opacity .35s;
+  }
+  .studio-model:not([data-phase="0"])::before { opacity:1; }
   .studio-controls .scene-switch button { width:32px; height:32px; }
   .turntable { width:min(100%, 46svh, 550px); }
   .studio-controls { right:auto; bottom:6px; gap:8px; font-size:10px; }
   .studio-controls button { width:36px; height:36px; }
   .studio-controls .load-3d { min-height:40px; }
   .studio-model { padding-bottom:54px; }
-  .studio-controls:has(.scene-switch) #rotate-help {display:none;}
+  .studio-controls:has(.scene-switch) #rotate-help { margin-right:0; }
   .studio-controls { text-align:center; }
   .studio-controls:has(.scene-switch) { letter-spacing:0; }
   .scene-switch { flex-shrink:0; }
@@ -289,6 +305,9 @@
   .learning-home h2:is(#boot-heading,#practice-heading,#paths,#apps-heading,#switch-heading,#fit-heading,.tool-heading) {
     font-size:clamp(33px,9.1vw,46px);
   }
+}
+@media (max-width:355px) {
+  .studio-controls:has(.scene-switch) #rotate-help { display:none; }
 }
 @media (max-width:370px) {
   .intro-copy .action, .intro-copy .action.primary {padding-inline:11px; gap:6px; font-size:13px; }

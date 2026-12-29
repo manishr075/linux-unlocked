@@ -12,7 +12,7 @@
         let firstVisit = false;
         try { firstVisit = !localStorage.getItem('linux-unlocked-state-v1'); } catch {}
         if (firstVisit) {
-          const images = navigator.connection?.saveData ? ['desk'] : ['moonrise', 'desk'];
+          const images = navigator.connection?.saveData ? ['framework'] : ['moonrise', 'framework'];
           for (const name of images) {
             const link = document.createElement('link');
             link.rel = 'preload';

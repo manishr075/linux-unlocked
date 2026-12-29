@@ -294,13 +294,14 @@ async function main() {
     })()`);
     if (!Object.values(atlasCheck).every(Boolean)) throw new Error('Atlas check failed '+JSON.stringify(atlasCheck));
 
-    // 1A. Boot the workstation, exercise the terminal and save a real switch requirement.
+    // 1A. Boot the Framework laptop, exercise the terminal and save a real switch requirement.
     await client.navigateAndWaitReady(`${BASE_URL}/`, 1200);
     await client.captureIfRequested('home-user-1440.png');
     const userHomeCheck = await client.evalJs(`(async () => {
       const model = document.querySelector('.studio-model');
       const lightweight = model?.dataset.renderer === 'idle' &&
-        !performance.getEntriesByType('resource').some(r => r.name.includes('/vendor-three'));
+        model.querySelector('img')?.src.endsWith('/framework.webp') &&
+        !performance.getEntriesByType('resource').some(r => r.name.includes('/vendor-three') || r.name.endsWith('.glb'));
       document.querySelector('.scene-switch [aria-label="Plain background"]')?.click();
       await new Promise(r => setTimeout(r, 100));
       const plain = document.querySelector('.studio')?.dataset.scene === 'plain' &&
@@ -313,7 +314,8 @@ async function main() {
         if (model?.dataset.renderer === 'live' && model.dataset.phase === '3') break;
         await new Promise(r => setTimeout(r, 80));
       }
-      const kernelView = steps.length === 4 && model?.dataset.phase === '3' &&
+      const kernelView = performance.getEntriesByType('resource').some(r => r.name.endsWith('.glb')) &&
+        steps.length === 4 && model?.dataset.phase === '3' &&
         model.dataset.renderer === 'live' && model.querySelector('canvas')?.width > 300 &&
         steps[2]?.getAttribute('aria-expanded') === 'true';
       steps[0]?.click();

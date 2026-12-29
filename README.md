@@ -14,7 +14,7 @@ Try a real Linux desktop in a browser, check the apps you rely on and plan a swi
 
 | Route | What it does |
 | --- | --- |
-| `/` | Rotate a Three.js workstation, follow the four boot stages, check your apps, resume lessons, try four commands and compare layouts. Dev mode adds an illustrated system call trace, browser capabilities, a graphics reference and a practice terminal. |
+| `/` | Rotate a Framework Laptop 13, follow the four boot stages, check your apps, resume lessons, try four commands and compare layouts. Dev mode adds an illustrated system call trace, browser capabilities, a graphics reference and a practice terminal. |
 | `/try` | Start a real, emulated x86 Linux desktop, change its wallpaper, edit text and inspect live processes. |
 | `/discover` | Work through 12 lessons with three explanation levels, checks and diagrams. |
 | `/learn/` | Search 35 Linux Atlas articles, open a featured story or discover a random entry. |
@@ -81,9 +81,15 @@ See [machine sources and notices](public/machine-sources.txt) for upstream softw
 
 ### Homepage rendering
 
-- The desktop loads as a WebP poster. **Explore in 3D** or a pause at the boot sequence loads the interactive workstation in `src/studio/`. Reduced motion and data saving keep automatic activation off. The four illustrated stages also work offline.
+- The laptop loads as a WebP poster. **Explore in 3D** or a pause at the boot sequence loads Three.js and the self-hosted model. Drag or use the left and right arrow keys to rotate. Home restores the current view. Reduced motion and data saving keep automatic activation off. The four illustrated stages also work offline.
 - Visitors can choose Moonrise, Sunset or a plain background. The choice is stored with their desktop preferences. Run `node scripts/horizon.mjs` with ImageMagick installed to regenerate the two homepage landscapes. Normal builds use the checked-in WebPs.
 - The service worker caches the app and reference material using one HTML shell for offline navigation. The generated Atlas pages remain available for direct links and crawlers. The 3D code is cached on demand.
+
+### Framework Laptop 13
+
+The model and five rendered previews are adapted from [Framework Laptop 13 Classic CAD](https://github.com/FrameworkComputer/Framework-Laptop-13/blob/9680262347b80efe2314673bf1f26eb955165fca/Framework%20Laptop%2013%20CAD.stp), © 2026 Framework Computer Inc, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution is also available on the [About page](https://manishr075.github.io/linux-unlocked/about#model) and in the GLB metadata.
+
+The STEP assembly was tessellated with Open Cascade, stripped of hidden details and grouped by surface. We added materials, texture coordinates for the keys and screen, and a hinge pivot. The checked-in `src/studio/framework-13.glb` uses metres, glTF mesh quantization and Meshopt compression. Normal builds need no conversion tools or third-party model requests. Keep the `Hinge`, `Display` and `Keycaps` node names and UVs when editing. The stills in `public/framework*.webp` use the same poses, lighting and illustrated screens as the live renderer. **Try Linux** starts the separate Tiny Core machine.
 
 ## Publishing
 
